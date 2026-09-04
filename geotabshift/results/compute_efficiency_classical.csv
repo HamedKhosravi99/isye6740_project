@@ -1,0 +1,5 @@
+model,kind,train_rows,context_rows,n_features,fit_plus_predict_seconds,test_rows,peak_rss_gb,device
+LogisticRegression,trained,450213,,14,6.8,5200,3.31,cpu
+LightGBM,trained,450213,,14,5.0,5200,2.77,cpu
+CatBoost,trained,450213,,14,37.6,5200,2.77,cpu
+FT-Transformer,trained,450213,,14,560.3,5200,2.57,mps

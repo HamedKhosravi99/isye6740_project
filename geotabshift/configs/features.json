@@ -1,0 +1,87 @@
+{
+  "X_core": {
+    "numeric": [
+      "lat",
+      "lon",
+      "pop_res_m",
+      "admin_tier_num",
+      "log_ghs_pop_2020",
+      "log_n_cells",
+      "log_pop_density",
+      "name_len_latin",
+      "name_len_native",
+      "name_n_tokens_latin",
+      "name_is_latin_script",
+      "abs_lat"
+    ],
+    "categorical": [
+      "name_script",
+      "smod_class"
+    ]
+  },
+  "X_context": {
+    "numeric": [
+      "abs_lat",
+      "admin_tier_num",
+      "country_n_units_log",
+      "has_geonames_id",
+      "has_national_code",
+      "has_population",
+      "has_wikidata_qid",
+      "lat",
+      "log_ghs_pop_2020",
+      "log_n_cells",
+      "log_pop_density",
+      "log_population",
+      "lon",
+      "name_is_latin_script",
+      "name_len_latin",
+      "name_len_native",
+      "name_n_tokens_latin",
+      "pop_res_m",
+      "sovereignty_contested",
+      "tier_share_in_country"
+    ],
+    "categorical": [
+      "language",
+      "name_script",
+      "national_code_scheme",
+      "smod_class"
+    ]
+  },
+  "dropped_redundant": [
+    "population",
+    "ghs_pop_2020",
+    "n_cells",
+    "admin_tier",
+    "tier_rel_depth",
+    "urbanisation",
+    "has_parent_qid",
+    "has_admin_parent",
+    "rollup_into_claimant"
+  ],
+  "dropped_country_label": [
+    "osm_assigned_iso3",
+    "contested_claimants",
+    "contested_territory",
+    "contested_basis"
+  ],
+  "dropped_rule_V": [
+    "contested_de_facto"
+  ],
+  "demoted_rule_S_domain_proxy": [
+    "country_n_units_log",
+    "language",
+    "sovereignty_contested"
+  ],
+  "demoted_rule_R_missing_leak": [
+    "log_population"
+  ],
+  "thresholds": {
+    "rule_S_pct_countries_constant": 90.0,
+    "rule_R_within_stratum_missingness_auroc": 0.6,
+    "rule_V_min_observed_frac": 0.005
+  },
+  "domain": "country_iso3",
+  "target": "observed_official_web_presence"
+}

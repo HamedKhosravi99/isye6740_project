@@ -1,0 +1,44 @@
+{
+  "n_folds": 5,
+  "min_rows": 500,
+  "min_pos": 50,
+  "min_neg": 50,
+  "n_eligible_countries": 69,
+  "fold_table": [
+    {
+      "fold": 0,
+      "n_countries": 13,
+      "n_rows": 128568,
+      "prevalence": 0.21284456474394872
+    },
+    {
+      "fold": 1,
+      "n_countries": 14,
+      "n_rows": 160994,
+      "prevalence": 0.21277811595463186
+    },
+    {
+      "fold": 2,
+      "n_countries": 14,
+      "n_rows": 130230,
+      "prevalence": 0.21286953850879214
+    },
+    {
+      "fold": 3,
+      "n_countries": 14,
+      "n_rows": 135899,
+      "prevalence": 0.21285660674471482
+    },
+    {
+      "fold": 4,
+      "n_countries": 14,
+      "n_rows": 138020,
+      "prevalence": 0.21269381249094335
+    }
+  ],
+  "iid_sizes": {
+    "train": 517842,
+    "val": 73977,
+    "test": 147956
+  }
+}

@@ -1,0 +1,15 @@
+feature_set,model,distance,spearman_rho_ece,p,n
+X_context,CatBoost,d_missing_wmean,0.28659115820241143,0.0169667499549951,69
+X_context,CatBoost,d_combined_wmean,0.3365363536719036,0.004692971633483593,69
+X_context,LightGBM,d_missing_wmean,0.30186335403726716,0.011710207289752058,69
+X_context,LightGBM,d_combined_wmean,0.2666423090975521,0.02678084675301921,69
+X_context,LogisticRegression,d_missing_wmean,0.2700036536353672,0.024852091169134765,69
+X_context,LogisticRegression,d_combined_wmean,0.265911582024114,0.02721645181301411,69
+X_core,CatBoost,d_missing_wmean,0.305699671172817,0.010636807248157765,69
+X_core,CatBoost,d_combined_wmean,0.034234563390573625,0.7800450591507677,69
+X_core,FT-Transformer,d_missing_wmean,0.2408111070515163,0.046237263784594175,69
+X_core,FT-Transformer,d_combined_wmean,0.02181220314212642,0.8588039954798312,69
+X_core,LightGBM,d_missing_wmean,0.2878333942272562,0.016474248114244694,69
+X_core,LightGBM,d_combined_wmean,0.09941541834124956,0.41636934737529513,69
+X_core,LogisticRegression,d_missing_wmean,0.29203507489952507,0.01489831376615594,69
+X_core,LogisticRegression,d_combined_wmean,0.1525027402265254,0.21094454444633545,69

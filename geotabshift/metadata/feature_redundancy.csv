@@ -1,0 +1,13 @@
+a,b,abs_spearman
+population,log_population,1.0
+ghs_pop_2020,log_ghs_pop_2020,1.0
+n_cells,log_n_cells,1.0
+admin_tier_num,tier_rel_depth,0.9910788091050566
+has_wikidata_qid,has_parent_qid,0.985978322528045
+has_parent_qid,has_admin_parent,0.9847240675727386
+population,ghs_pop_2020,0.9754364013864717
+population,log_ghs_pop_2020,0.9754364013864717
+ghs_pop_2020,log_population,0.9754364013864717
+log_population,log_ghs_pop_2020,0.9754364013864717
+has_wikidata_qid,has_admin_parent,0.9709162758616129
+sovereignty_contested,rollup_into_claimant,0.9683240775553577

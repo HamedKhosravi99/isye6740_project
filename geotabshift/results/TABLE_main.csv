@@ -1,0 +1,8 @@
+feature_set,model,macro_auroc_iid,macro_auprc_iid,macro_brier_iid,macro_ece_iid,macro_auroc_ood,macro_auprc_ood,macro_brier_ood,macro_ece_ood,worst_auroc,p10_auroc,delta_ood_auroc
+X_context,CatBoost,0.9513,0.8573,0.0416,0.0236,0.9005,0.7286,0.1055,0.1303,0.6483,0.7628,-0.0508
+X_context,LightGBM,0.958,0.8767,0.0388,0.0213,0.8965,0.7352,0.1126,0.1388,0.6085,0.7454,-0.0615
+X_context,LogisticRegression,0.9202,0.7887,0.0662,0.0542,0.8983,0.7461,0.1122,0.1247,0.6214,0.7537,-0.0219
+X_core,CatBoost,0.9282,0.8124,0.0514,0.0361,0.8537,0.6526,0.1313,0.1728,0.5232,0.6927,-0.0745
+X_core,FT-Transformer,0.9169,0.7853,0.0688,0.0734,0.8574,0.6732,0.154,0.1892,0.5136,0.7009,-0.0595
+X_core,LightGBM,0.9403,0.84,0.0452,0.0276,0.857,0.6676,0.1331,0.1654,0.5398,0.6719,-0.0833
+X_core,LogisticRegression,0.8661,0.7001,0.1069,0.1241,0.8504,0.675,0.1323,0.1567,0.5481,0.6798,-0.0156

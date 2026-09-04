@@ -1,0 +1,2 @@
+feature_set,model,experiment,macro_auroc,macro_auprc,macro_brier,macro_ece,worst_auroc
+X_core,FT-Transformer,CountryOOD,0.7924134545989789,0.6456621883461412,0.16301147304832062,0.18081269388458057,0.20051091647626304

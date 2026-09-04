@@ -1,0 +1,21 @@
+{
+  "R": 3,
+  "lam": 0.7,
+  "selection": "mean macro-country AUROC over validation-fold countries",
+  "grid_R": [
+    3,
+    5,
+    10,
+    25
+  ],
+  "grid_lambda": [
+    0.3,
+    0.5,
+    0.7
+  ],
+  "tuning_model": "TabPFN",
+  "budget": 2000,
+  "diversity": true,
+  "class_balance": true,
+  "stage2_selection": "mean macro-country AUROC over validation-fold countries"
+}

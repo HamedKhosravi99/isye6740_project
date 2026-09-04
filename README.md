@@ -1,0 +1,170 @@
+# ISYE 6740 — GeoTabShift
+
+**Stress-testing tabular foundation models under geographic, missingness and domain shift.**
+
+A leakage-controlled, country-held-out benchmark built on
+*A Census of the World's Local-Government Websites*
+([Zenodo 21765576](https://zenodo.org/records/21765576), v1.2.1),
+following the **CRISP-DM** methodology end to end.
+
+> **Start here:** [`geotabshift/paper/GeoTabShift_CRISPDM_Report.pdf`](geotabshift/paper/GeoTabShift_CRISPDM_Report.pdf)
+> — the single 24-page report, organised by the six CRISP-DM phases.
+
+---
+
+## The question
+
+Tabular foundation models are almost always evaluated on IID splits, which says
+little about deployment into a domain absent from training. Here the **country is
+an explicit deployment domain**: 739,775 administrative units across
+185 countries, held out whole.
+
+## Headline results (14-feature leakage-controlled set)
+
+| Model | IID | Country-OOD | Δ | OOD ECE | Worst country |
+|---|---|---|---|---|---|
+| LightGBM | 0.940 | 0.857 | -0.083 | 0.165 | 0.540 |
+| CatBoost | 0.928 | 0.854 | -0.075 | 0.173 | 0.523 |
+| FT-Transformer | 0.917 | 0.857 | -0.059 | 0.189 | 0.514 |
+| LogisticRegression | 0.866 | 0.850 | -0.016 | 0.157 | 0.548 |
+
+*Macro-averaged over countries; countries, not rows, are the bootstrap unit.*
+
+1. **The dataset is a leakage trap.** 88 of 129 columns exist only
+   because a website was already found. Keeping them gives **AUROC 1.0000**.
+2. **A high leakage-safe IID score is still not a good benchmark.** The controlled
+   set reaches 0.9853 IID — but a bare (country × tier) lookup supplies 0.9686 of it.
+3. **Model ranking collapses under shift.** A 0.074
+   IID spread becomes 0.007 out-of-domain.
+   No pairwise difference survives Holm correction.
+4. **Calibration fails before discrimination**, and *missingness* distance predicts
+   it (ρ 0.24–0.31, p<0.05 all models) where overall domain distance does not.
+5. **Shift-aware retrieval fails.** Our proposed method (SACR) is significantly
+   *worse* than a stratified random context (Holm p = 0.011), replicated on TabDPT.
+6. **Foundation models win on scarce target labels only** — far ahead at K=8,
+   behind boosting when a large source pool is available.
+7. **Calibration is repairable with 8 labels**, ranking provably unchanged
+   (identical AUROC in 195/195 paired fits).
+
+---
+
+## Layout
+
+```
+isye6740_project/
+├── geotabshift_crispdm_research_plan.md    the original research plan this executes
+├── what_hamed_did.md                       author contribution note
+└── geotabshift/
+    ├── run_all.sh                  full pipeline in dependency order
+    ├── requirements.txt            84 pinned packages
+    │
+    ├── paper/
+    │   ├── GeoTabShift_CRISPDM_Report.pdf   ★ the consolidated report (24pp)
+    │   ├── geotabshift_draft.pdf            paper-style manuscript (13pp)
+    │   ├── RESULTS_REPORT.pdf               all result tables (7pp)
+    │   └── LEAKAGE_AUDIT.pdf                leakage certificate (3pp)
+    │
+    ├── LEAKAGE_AUDIT.md            per-feature certificate: does any leakage remain?
+    ├── RESULTS_REPORT.md           every table, generated from results/
+    ├── PLAN_COVERAGE.md            maps each numbered plan step to its artefact
+    ├── README.md                   pipeline-level readme
+    │
+    ├── configs/
+    │   ├── features.json           frozen X_core / X_context  ← the modelling gate
+    │   ├── splits.json             fold definition
+    │   └── sacr.json               SACR hyper-parameters, selected on val folds only
+    │
+    ├── metadata/                   the audit trail
+    │   ├── dataset_version.json    frozen version + verified SHA-256
+    │   ├── schema_audit.csv        dtype, missingness, cardinality per column
+    │   ├── feature_roles.csv       role + reason for all 129 columns
+    │   ├── leakage_report.csv      checks B/C/D per column
+    │   ├── single_feature_screen.csv
+    │   ├── missingness_report.csv  check E: missingness-only predictive power
+    │   ├── adjudication_diagnostics.csv   rules V/S/R outcome per feature
+    │   ├── country_folds.csv       the 5 country folds
+    │   ├── country_regions.csv     geographic macro-regions
+    │   └── quality_filters.csv     label-quality subsets
+    │
+    ├── src/                        one script per CRISP-DM stage (see run_all.sh)
+    │   ├── common.py               loading, typing, missing-value semantics
+    │   ├── feature_semantics.py    leakage check A: provenance classification
+    │   ├── features.py             derived pre-outcome features
+    │   ├── modeling.py             matrices, metrics, macro-country aggregation
+    │   ├── runners.py              model runners
+    │   ├── ft_transformer.py       FT-Transformer wrapper
+    │   ├── tfm.py                  foundation models + context selection + SACR
+    │   ├── tfm_data.py             shared views for the in-context track
+    │   └── step01..step25          the pipeline
+    │
+    ├── results/
+    │   ├── TABLE_main.csv          the headline table
+    │   ├── *.csv                   59 metric tables
+    │   ├── preds/                  per-country predictions, IID + country-OOD
+    │   ├── preds_tfm/              foundation-model predictions
+    │   ├── preds_matched/          classical models on the identical eval rows
+    │   └── preds_region/           region-held-out predictions
+    │
+    ├── figures/                    12 figures (PNG + PDF)
+    └── data/raw/                   ← the census goes here (not redistributed)
+```
+
+## Getting the data
+
+The census is **not** in this repository. It is released under the Open Database
+Licence; unit geometry and many URLs derive from OpenStreetMap, so ODbL
+attribution and share-alike bind derived work.
+
+```bash
+mkdir -p geotabshift/data/raw && cd geotabshift/data/raw
+for f in local_web_census_merged.parquet quality_matrix.json CODEBOOK.docx \
+         USAGE_CAVEATS.docx DEPOSIT_COLUMNS.docx manifest.sha256.json; do
+  curl -sLO "https://zenodo.org/records/21765576/files/$f?download=1"
+done
+```
+
+`step01_data_audit.py` verifies the parquet's SHA-256 against the deposit's own
+manifest and aborts on mismatch.
+
+## Running it
+
+```bash
+cd geotabshift
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install -r requirements.txt
+./run_all.sh              # or ./run_all.sh --quick to skip the TFM tracks
+```
+
+Two ordering constraints are load-bearing:
+
+* **`step03_adjudicate.py` must run before any model is fitted** — it is what
+  freezes the feature sets. Nothing downstream is interpretable without it.
+* **`step09c`/`step09d` must run before the retrieval track** — they select
+  SACR's hyper-parameters on validation-fold countries, and test folds must stay
+  unseen.
+
+FT-Transformer and the gradient-boosting libraries each load their own OpenMP
+runtime and deadlock if combined in one process, so `step07` is invoked once per
+model family and `step18` is split in two.
+
+## Notes on scope
+
+* PDF generation needs `xelatex` on PATH (pandoc is vendored via `pypandoc-binary`).
+* TabPFN is pinned to **2.2.1**; version 8.x requires an external account and API
+  token to download weights.
+* TabPFN cannot run a 32,000-row context on a 17 GB unified-memory host — it
+  exhausts GPU memory. That cell in the compute table is a hardware limit, not a
+  design choice, and is reported as such.
+
+## Reproducibility
+
+`PLAN_COVERAGE.md` maps every numbered step of the research plan to the file that
+discharges it: **56/56 artefacts present**. All
+figures, tables and both reports regenerate deterministically from `results/`.
+
+## Ethics
+
+Low observed web presence does not imply poor governance or low state capacity.
+The same conditions that make a municipality hard to find online make it hard for
+the instrument to see. Every association here is observational; none supports a
+causal claim, and none should be used to rank municipalities or countries.

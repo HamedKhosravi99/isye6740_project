@@ -1,0 +1,525 @@
+# GeoTabShift — Results Report
+
+_Generated 2026-09-04_
+
+## 1. Dataset and frozen version
+
+| field                    | value                                                            |
+|:-------------------------|:-----------------------------------------------------------------|
+| name                     | A Census of the World's Local-Government Websites                |
+| zenodo_record            | 21765576                                                         |
+| concept_doi              | 10.5281/zenodo.21313769                                          |
+| version_doi              | 10.5281/zenodo.21765576                                          |
+| version                  | 1.2.1                                                            |
+| download_date            | 2026-09-03                                                       |
+| file                     | local_web_census_merged.parquet                                  |
+| sha256                   | 497f6614e89ec9c155f7ec15a27e0e260695c4f771e7976b3747b0765434a74a |
+| sha256_expected          | 497f6614e89ec9c155f7ec15a27e0e260695c4f771e7976b3747b0765434a74a |
+| sha256_match             | True                                                             |
+| rows_raw                 | 755691                                                           |
+| rows_duplicated_flag     | 31652                                                            |
+| rows_non_primary_dropped | 15916                                                            |
+| rows_primary             | 739775                                                           |
+| n_columns                | 129                                                              |
+| n_countries              | 185                                                              |
+| target                   | observed_official_web_presence                                   |
+| target_positive          | 151305                                                           |
+| target_prevalence        | 0.20452840390659321                                              |
+
+
+## 2. Leakage audit
+
+### 2.1 Role assignment
+
+| role            |   n_columns |
+|:----------------|------------:|
+| LEAKAGE_DROP    |          88 |
+| USE_CORE        |          28 |
+| USE_CONTEXT     |          10 |
+| IDENTIFIER_DROP |           9 |
+| QUALITY_ONLY    |           5 |
+| REDUNDANT_DROP  |           3 |
+| FILTER          |           2 |
+| TARGET          |           2 |
+| DOMAIN          |           1 |
+
+
+### 2.2 Most predictive single columns before leakage control
+
+| column                    |   SF-AUROC |   SF-AUPRC | obs-AUROC   | role         |
+|:--------------------------|-----------:|-----------:|:------------|:-------------|
+| url_status                |     1      |     1      | 1.0         | QUALITY_ONLY |
+| official_url              |     1      |     1      | —           | TARGET       |
+| rollup_distance           |     1      |     1      | 1.0         | LEAKAGE_DROP |
+| own_present               |     1      |     1      | 1.0         | TARGET       |
+| registry_absent           |     1      |     1      | —           | LEAKAGE_DROP |
+| absence_grade             |     1      |     1      | —           | LEAKAGE_DROP |
+| gov_tld_enforcement_level |     0.9995 |     0.9992 | —           | LEAKAGE_DROP |
+| gov_tld_class             |     0.9995 |     0.9992 | —           | LEAKAGE_DROP |
+| dns_spf_qualifier         |     0.9995 |     0.9992 | —           | LEAKAGE_DROP |
+| http_status               |     0.9991 |     0.9935 | 0.5819      | LEAKAGE_DROP |
+| https_ok                  |     0.999  |     0.9926 | 0.5315      | LEAKAGE_DROP |
+| structured_data           |     0.9989 |     0.9918 | 0.4723      | LEAKAGE_DROP |
+| has_sitemap               |     0.9987 |     0.9927 | 0.587       | LEAKAGE_DROP |
+| llms_txt                  |     0.9985 |     0.9915 | 0.5119      | LEAKAGE_DROP |
+| te_transfer_bytes         |     0.9971 |     0.9929 | 0.7506      | LEAKAGE_DROP |
+| te_wcag_landmarks         |     0.9969 |     0.9916 | 0.6684      | LEAKAGE_DROP |
+| te_wcag_alt_ratio         |     0.9968 |     0.9903 | 0.5915      | LEAKAGE_DROP |
+| te_title_present          |     0.9968 |     0.9899 | 0.5714      | LEAKAGE_DROP |
+| te_wcag_label_ratio       |     0.9967 |     0.9894 | 0.5329      | LEAKAGE_DROP |
+| te_security_txt           |     0.9967 |     0.9891 | 0.5172      | LEAKAGE_DROP |
+
+
+### 2.3 Missingness leakage
+
+| column                    |   miss% |   miss|y=0 |   miss|y=1 |   missGap |   missAUROC | role         |
+|:--------------------------|--------:|-----------:|-----------:|----------:|------------:|:-------------|
+| official_url              | 79.5472 |     1      |     0      |    1      |      1      | TARGET       |
+| gov_tld_enforcement_level | 79.565  |     1      |     0.0009 |    0.9991 |      0.9996 | LEAKAGE_DROP |
+| gov_tld_class             | 79.565  |     1      |     0.0009 |    0.9991 |      0.9996 | LEAKAGE_DROP |
+| dns_spf_qualifier         | 79.5687 |     1      |     0.0011 |    0.9989 |      0.9995 | LEAKAGE_DROP |
+| http_status               | 79.3799 |     0.9979 |     0      |    0.9979 |      0.9989 | LEAKAGE_DROP |
+| structured_data           | 79.3799 |     0.9979 |     0      |    0.9979 |      0.9989 | LEAKAGE_DROP |
+| https_ok                  | 79.3801 |     0.9979 |     0      |    0.9979 |      0.9989 | LEAKAGE_DROP |
+| llms_txt                  | 79.3974 |     0.9979 |     0.0009 |    0.997  |      0.9985 | LEAKAGE_DROP |
+| has_sitemap               | 79.3974 |     0.9979 |     0.0009 |    0.997  |      0.9985 | LEAKAGE_DROP |
+| te_security_txt           | 79.4936 |     0.998  |     0.005  |    0.993  |      0.9965 | LEAKAGE_DROP |
+| te_wcag_skip_link         | 79.4936 |     0.998  |     0.005  |    0.993  |      0.9965 | LEAKAGE_DROP |
+| te_transfer_bytes         | 79.4936 |     0.998  |     0.005  |    0.993  |      0.9965 | LEAKAGE_DROP |
+| te_wcag_landmarks         | 79.4936 |     0.998  |     0.005  |    0.993  |      0.9965 | LEAKAGE_DROP |
+| te_title_present          | 79.4936 |     0.998  |     0.005  |    0.993  |      0.9965 | LEAKAGE_DROP |
+| te_wcag_label_ratio       | 79.4936 |     0.998  |     0.005  |    0.993  |      0.9965 | LEAKAGE_DROP |
+
+
+### 2.4 Adjudication of the surviving features
+
+| column                |   %ctryConst | missAUROC(strat)   | AUROC(strat)   | ruleV   | ruleS   | ruleR   | set       |
+|:----------------------|-------------:|:-------------------|:---------------|:--------|:--------|:--------|:----------|
+| abs_lat               |       0.5405 | 0.5011             | 0.5222         | False   | False   | False   | X_CORE    |
+| admin_tier            |       1.0811 | —                  | 0.5            | False   | False   | False   | DROP      |
+| admin_tier_num        |       1.0811 | —                  | 0.5            | False   | False   | False   | X_CORE    |
+| contested_basis       |      94.0541 | 0.4999             | 0.5            | False   | True    | False   | DROP      |
+| contested_claimants   |      94.0541 | 0.4999             | 0.5            | False   | True    | False   | DROP      |
+| contested_de_facto    |     100      | —                  | —              | True    | True    | False   | DROP      |
+| contested_territory   |      94.0541 | 0.4999             | 0.5            | False   | True    | False   | DROP      |
+| country_n_units_log   |     100      | —                  | 0.5            | False   | True    | False   | X_CONTEXT |
+| ghs_pop_2020          |       1.6216 | 0.4999             | 0.7163         | False   | False   | False   | DROP      |
+| has_admin_parent      |       1.6216 | —                  | 0.6482         | False   | False   | False   | DROP      |
+| has_geonames_id       |       4.8649 | —                  | 0.6596         | False   | False   | False   | X_CONTEXT |
+| has_national_code     |       3.7838 | —                  | 0.5681         | False   | False   | False   | X_CONTEXT |
+| has_parent_qid        |       1.6216 | —                  | 0.6502         | False   | False   | False   | DROP      |
+| has_population        |       3.2432 | —                  | 0.6261         | False   | False   | False   | X_CONTEXT |
+| has_wikidata_qid      |      17.8378 | —                  | 0.6468         | False   | False   | False   | X_CONTEXT |
+| language              |     100      | 0.5                | 0.5            | False   | True    | False   | X_CONTEXT |
+| lat                   |       0.5405 | 0.5011             | 0.5003         | False   | False   | False   | X_CORE    |
+| log_ghs_pop_2020      |       1.6216 | 0.4999             | 0.7163         | False   | False   | False   | X_CORE    |
+| log_n_cells           |       1.6216 | 0.4999             | 0.5414         | False   | False   | False   | X_CORE    |
+| log_pop_density       |       1.6216 | 0.5016             | 0.6718         | False   | False   | False   | X_CORE    |
+| log_population        |       1.0811 | 0.6261             | 0.7199         | False   | False   | True    | X_CONTEXT |
+| lon                   |       0.5405 | 0.5011             | 0.4899         | False   | False   | False   | X_CORE    |
+| n_cells               |       1.6216 | 0.4999             | 0.5414         | False   | False   | False   | DROP      |
+| name_is_latin_script  |      54.5946 | 0.4998             | 0.499          | False   | False   | False   | X_CORE    |
+| name_len_latin        |       0      | 0.4998             | 0.4572         | False   | False   | False   | X_CORE    |
+| name_len_native       |       0      | 0.4997             | 0.4468         | False   | False   | False   | X_CORE    |
+| name_n_tokens_latin   |       3.2432 | 0.4998             | 0.4538         | False   | False   | False   | X_CORE    |
+| name_script           |      52.973  | 0.4998             | 0.5018         | False   | False   | False   | X_CORE    |
+| national_code_scheme  |      45.4054 | 0.5665             | 0.5415         | False   | False   | False   | X_CONTEXT |
+| osm_assigned_iso3     |      94.0541 | 0.4999             | 0.5            | False   | True    | False   | DROP      |
+| pop_res_m             |       1.6216 | 0.4999             | 0.5            | False   | False   | False   | X_CORE    |
+| population            |       1.0811 | 0.6261             | 0.7199         | False   | False   | True    | DROP      |
+| rollup_into_claimant  |      95.6757 | —                  | 0.4965         | False   | True    | False   | DROP      |
+| smod_class            |       1.0811 | 0.5917             | 0.5403         | False   | False   | False   | X_CORE    |
+| sovereignty_contested |      94.0541 | —                  | 0.4999         | False   | True    | False   | X_CONTEXT |
+| tier_rel_depth        |       1.0811 | —                  | 0.5            | False   | False   | False   | DROP      |
+| tier_share_in_country |       1.0811 | —                  | 0.5            | False   | False   | False   | X_CONTEXT |
+| urbanisation          |       1.0811 | 0.5917             | 0.5818         | False   | False   | False   | DROP      |
+
+
+### 2.5 Leakage sanity experiment
+
+| model    | features                   |   nFeat |   auroc |   auprc |   brier |    ece |
+|:---------|:---------------------------|--------:|--------:|--------:|--------:|-------:|
+| LightGBM | ALL_minus_literal_target   |     125 |  1      |  1      |  0      | 0      |
+| LightGBM | X_core                     |      14 |  0.9853 |  0.9532 |  0.036  | 0.0049 |
+| LightGBM | X_context                  |      24 |  0.9897 |  0.9652 |  0.0308 | 0.0025 |
+| LightGBM | X_core_missingness_blinded |      14 |  0.9853 |  0.9531 |  0.036  | 0.0049 |
+
+
+### 2.6 What actually drives leakage-safe IID performance
+
+| variant                         |   nFeat |   auroc |   auprc |   brier |    ece |
+|:--------------------------------|--------:|--------:|--------:|--------:|-------:|
+| country_x_tier_lookup           |       1 |  0.9686 |  0.8893 |  0.053  | 0.006  |
+| country_lookup                  |       1 |  0.8704 |  0.6319 |  0.1069 | 0.0011 |
+| tier_lookup                     |       1 |  0.8019 |  0.4127 |  0.1258 | 0.0005 |
+| X_core                          |      14 |  0.9853 |  0.9532 |  0.036  | 0.0049 |
+| X_core_randomised_missing_blind |      14 |  0.9837 |  0.9488 |  0.0377 | 0.0071 |
+| X_core_no_geo                   |      11 |  0.9487 |  0.8635 |  0.0621 | 0.0028 |
+| X_core_no_tier                  |      13 |  0.9834 |  0.9483 |  0.0378 | 0.0052 |
+
+
+## 3. Benchmark design
+
+- Country folds: 5; eligible evaluation countries: 69 (>= 500 rows, >= 50 positives, >= 50 negatives)
+
+|   fold |   nCtry |   n_rows |   prevalence |
+|-------:|--------:|---------:|-------------:|
+|      0 |      13 |   128568 |       0.2128 |
+|      1 |      14 |   160994 |       0.2128 |
+|      2 |      14 |   130230 |       0.2129 |
+|      3 |      14 |   135899 |       0.2129 |
+|      4 |      14 |   138020 |       0.2127 |
+
+
+### Label-quality subsets
+
+| subset                   |   nCtry |
+|:-------------------------|--------:|
+| Full (eligible)          |      69 |
+| Quality80                |      26 |
+| Quality90                |      11 |
+| HighConfidenceProvenance |      14 |
+
+
+## 4. Baseline screen (Phase C)
+
+| model                |   auroc |   auprc |   brier |   logloss |    ece |   balanced_accuracy |   macroF1 |   sec |
+|:---------------------|--------:|--------:|--------:|----------:|-------:|--------------------:|----------:|------:|
+| LightGBM             |  0.9828 |  0.946  |  0.0384 |    0.1307 | 0.0033 |              0.9132 |    0.9189 |   7   |
+| XGBoost              |  0.9825 |  0.9447 |  0.039  |    0.1324 | 0.0024 |              0.9109 |    0.9165 |   1.9 |
+| CatBoost             |  0.981  |  0.9426 |  0.0397 |    0.1365 | 0.0065 |              0.9096 |    0.9163 |  18.5 |
+| HistGradientBoosting |  0.981  |  0.94   |  0.0402 |    0.1377 | 0.0054 |              0.9084 |    0.9147 |   3.9 |
+| RandomForest         |  0.9778 |  0.931  |  0.0455 |    0.1607 | 0.0317 |              0.9005 |    0.9084 |   5.1 |
+| kNN(k=25)            |  0.9634 |  0.8797 |  0.0559 |    0.2228 | 0.0073 |              0.8734 |    0.878  |   3.6 |
+| ExtraTrees           |  0.9587 |  0.8764 |  0.0657 |    0.2251 | 0.0592 |              0.8786 |    0.8798 |   3.1 |
+| LogisticRegression   |  0.9283 |  0.7647 |  0.0796 |    0.2627 | 0.0134 |              0.8295 |    0.8317 |   0.3 |
+| LinearSVM            |  0.9283 |  0.7623 |  0.1138 |    0.3895 | 0.1735 |              0.833  |    0.8328 |   2.3 |
+| RidgeClassifier      |  0.9207 |  0.7341 |  0.1361 |    0.4513 | 0.211  |              0.8235 |    0.8172 |   0.3 |
+
+
+## 5. Main result — IID vs country-held-out
+
+| features   | model              |   AUROC(IID) |   AUPRC(IID) |   Brier(IID) |   ECE(IID) |   AUROC(OOD) |   AUPRC(OOD) |   Brier(OOD) |   ECE(OOD) |   worst |    p10 |   dAUROC |
+|:-----------|:-------------------|-------------:|-------------:|-------------:|-----------:|-------------:|-------------:|-------------:|-----------:|--------:|-------:|---------:|
+| X_context  | CatBoost           |       0.9513 |       0.8573 |       0.0416 |     0.0236 |       0.9005 |       0.7286 |       0.1055 |     0.1303 |  0.6483 | 0.7628 |  -0.0508 |
+| X_context  | LightGBM           |       0.958  |       0.8767 |       0.0388 |     0.0213 |       0.8965 |       0.7352 |       0.1126 |     0.1388 |  0.6085 | 0.7454 |  -0.0615 |
+| X_context  | LogisticRegression |       0.9202 |       0.7887 |       0.0662 |     0.0542 |       0.8983 |       0.7461 |       0.1122 |     0.1247 |  0.6214 | 0.7537 |  -0.0219 |
+| X_core     | CatBoost           |       0.9282 |       0.8124 |       0.0514 |     0.0361 |       0.8537 |       0.6526 |       0.1313 |     0.1728 |  0.5232 | 0.6927 |  -0.0745 |
+| X_core     | FT-Transformer     |       0.9169 |       0.7853 |       0.0688 |     0.0734 |       0.8574 |       0.6732 |       0.154  |     0.1892 |  0.5136 | 0.7009 |  -0.0595 |
+| X_core     | LightGBM           |       0.9403 |       0.84   |       0.0452 |     0.0276 |       0.857  |       0.6676 |       0.1331 |     0.1654 |  0.5398 | 0.6719 |  -0.0833 |
+| X_core     | LogisticRegression |       0.8661 |       0.7001 |       0.1069 |     0.1241 |       0.8504 |       0.675  |       0.1323 |     0.1567 |  0.5481 | 0.6798 |  -0.0156 |
+
+
+### OOD degradation
+
+| features   | model              |    IID |   CountryOOD |   dAUROC |   relDrop |
+|:-----------|:-------------------|-------:|-------------:|---------:|----------:|
+| X_context  | CatBoost           | 0.9513 |       0.901  |  -0.0503 |   -0.0558 |
+| X_context  | LightGBM           | 0.958  |       0.8969 |  -0.0611 |   -0.0666 |
+| X_context  | LogisticRegression | 0.9202 |       0.899  |  -0.0212 |   -0.0249 |
+| X_core     | CatBoost           | 0.9282 |       0.8539 |  -0.0743 |   -0.0829 |
+| X_core     | FT-Transformer     | 0.9169 |       0.8575 |  -0.0594 |   -0.0669 |
+| X_core     | LightGBM           | 0.9403 |       0.8572 |  -0.0831 |   -0.0913 |
+| X_core     | LogisticRegression | 0.8661 |       0.8506 |  -0.0154 |   -0.017  |
+
+
+### Country-bootstrap 95% CIs on macro-country AUROC
+
+| experiment   | features   | model              |   AUROC |   ci_lo |   ci_hi |   nCtry |
+|:-------------|:-----------|:-------------------|--------:|--------:|--------:|--------:|
+| CountryOOD   | X_context  | CatBoost           |  0.901  |  0.872  |  0.9263 |      69 |
+| CountryOOD   | X_context  | LightGBM           |  0.8969 |  0.8644 |  0.9251 |      69 |
+| CountryOOD   | X_context  | LogisticRegression |  0.899  |  0.8681 |  0.9268 |      69 |
+| CountryOOD   | X_core     | CatBoost           |  0.8539 |  0.8167 |  0.8861 |      69 |
+| CountryOOD   | X_core     | FT-Transformer     |  0.8575 |  0.8214 |  0.8899 |      69 |
+| CountryOOD   | X_core     | LightGBM           |  0.8572 |  0.8218 |  0.8891 |      69 |
+| CountryOOD   | X_core     | LogisticRegression |  0.8506 |  0.8161 |  0.8831 |      69 |
+| IID          | X_context  | CatBoost           |  0.9513 |  0.9355 |  0.9652 |      69 |
+| IID          | X_context  | LightGBM           |  0.958  |  0.9429 |  0.9708 |      69 |
+| IID          | X_context  | LogisticRegression |  0.9202 |  0.8935 |  0.9427 |      69 |
+| IID          | X_core     | CatBoost           |  0.9282 |  0.9084 |  0.9457 |      69 |
+| IID          | X_core     | FT-Transformer     |  0.9169 |  0.8942 |  0.9371 |      69 |
+| IID          | X_core     | LightGBM           |  0.9403 |  0.922  |  0.9563 |      69 |
+| IID          | X_core     | LogisticRegression |  0.8661 |  0.8323 |  0.8967 |      69 |
+
+
+### Paired country-level tests (Wilcoxon, Holm-corrected)
+
+| features   | model_a        | model_b            |   nCtry |   meanD |   ci_lo |   ci_hi |   pHolm | sig   |
+|:-----------|:---------------|:-------------------|--------:|--------:|--------:|--------:|--------:|:------|
+| X_context  | CatBoost       | LogisticRegression |      69 |  0.002  | -0.0083 |  0.0149 |  0.1777 | False |
+| X_context  | CatBoost       | LightGBM           |      69 |  0.0041 | -0.0051 |  0.016  |  0.3077 | False |
+| X_core     | CatBoost       | FT-Transformer     |      69 | -0.0036 | -0.0164 |  0.0104 |  0.6992 | False |
+| X_core     | CatBoost       | LightGBM           |      69 | -0.0033 | -0.0138 |  0.0079 |  0.6992 | False |
+| X_core     | FT-Transformer | LogisticRegression |      69 |  0.0069 | -0.012  |  0.0272 |  0.6992 | False |
+| X_core     | LightGBM       | LogisticRegression |      69 |  0.0066 | -0.0163 |  0.0298 |  0.7201 | False |
+| X_context  | LightGBM       | LogisticRegression |      69 | -0.0021 | -0.0152 |  0.0099 |  0.74   | False |
+| X_core     | CatBoost       | LogisticRegression |      69 |  0.0033 | -0.0199 |  0.0287 |  1      | False |
+| X_core     | FT-Transformer | LightGBM           |      69 |  0.0003 | -0.0133 |  0.013  |  1      | False |
+
+
+## 6. Foundation models under equal context budgets
+
+| model   |   budget |   AUROC |   AUPRC |   Brier |    ECE |   seconds |
+|:--------|---------:|--------:|--------:|--------:|-------:|----------:|
+| TabICL  |     2000 |  0.8474 |  0.656  |  0.1413 | 0.1749 |   15.5333 |
+| TabICL  |     8000 |  0.8468 |  0.6772 |  0.1488 | 0.1833 |   56.0333 |
+| TabICL  |    32000 |  0.8283 |  0.592  |  0.1338 | 0.1645 |  153.45   |
+| TabPFN  |     2000 |  0.8515 |  0.6699 |  0.1357 | 0.1767 |   12.8    |
+| TabPFN  |     8000 |  0.8395 |  0.6578 |  0.1491 | 0.1795 |   37.9667 |
+
+
+### Matched-set classical baselines (identical evaluation rows)
+
+| model              |   AUROC |   AUPRC |   Brier |    ECE |   worst |   seconds |
+|:-------------------|--------:|--------:|--------:|-------:|--------:|----------:|
+| CatBoost           |  0.8561 |  0.6548 |  0.1301 | 0.1751 |  0.5296 |     34.14 |
+| LightGBM           |  0.8566 |  0.6771 |  0.132  | 0.1683 |  0.5411 |     10.16 |
+| LogisticRegression |  0.849  |  0.6734 |  0.1314 | 0.1582 |  0.527  |     14.42 |
+
+
+## 7. Context selection and SACR
+
+| model     | context             |   auroc |   auprc |   brier |    ece |
+|:----------|:--------------------|--------:|--------:|--------:|-------:|
+| CtxLogReg | FeatureNN           |  0.8526 |  0.6734 |  0.1429 | 0.1669 |
+| CtxLogReg | SACR-noClassBalance |  0.8451 |  0.6599 |  0.1446 | 0.1698 |
+| CtxLogReg | FeatureMissingNN    |  0.8448 |  0.6672 |  0.1448 | 0.1662 |
+| CtxLogReg | RandomGlobal        |  0.8335 |  0.6729 |  0.1437 | 0.1719 |
+| CtxLogReg | SACR-noDomain       |  0.8321 |  0.6575 |  0.1513 | 0.1773 |
+| CtxLogReg | SACR                |  0.8319 |  0.6465 |  0.1432 | 0.1626 |
+| CtxLogReg | SACR-noDiversity    |  0.8296 |  0.6475 |  0.1507 | 0.169  |
+| CtxLogReg | RandomSimilarDomain |  0.8281 |  0.6457 |  0.1549 | 0.1692 |
+| CtxLogReg | SACR-noMissingness  |  0.8271 |  0.646  |  0.1433 | 0.1623 |
+| CtxLogReg | MissingnessNN       |  0.807  |  0.6173 |  0.1806 | 0.2028 |
+| CtxLogReg | SACR-noFeature      |  0.8057 |  0.6376 |  0.1566 | 0.176  |
+| TabDPT    | RandomGlobal        |  0.8362 |  0.6578 |  0.1384 | 0.1772 |
+| TabDPT    | SACR-noMissingness  |  0.8169 |  0.6438 |  0.1579 | 0.1932 |
+| TabDPT    | RandomSimilarDomain |  0.8094 |  0.6531 |  0.1591 | 0.2041 |
+| TabDPT    | SACR                |  0.8069 |  0.6296 |  0.1614 | 0.1973 |
+| TabDPT    | FeatureMissingNN    |  0.8056 |  0.612  |  0.1573 | 0.1931 |
+| TabDPT    | MissingnessNN       |  0.8029 |  0.6028 |  0.1773 | 0.2225 |
+| TabDPT    | FeatureNN           |  0.8003 |  0.6156 |  0.164  | 0.2059 |
+| TabDPT    | SACR-noClassBalance |  0.7986 |  0.6269 |  0.1679 | 0.2079 |
+| TabDPT    | SACR-noDiversity    |  0.7969 |  0.6203 |  0.1578 | 0.194  |
+| TabDPT    | SACR-noDomain       |  0.7968 |  0.6369 |  0.1597 | 0.1951 |
+| TabDPT    | SACR-noFeature      |  0.7596 |  0.5749 |  0.1726 | 0.2055 |
+| TabPFN    | RandomGlobal        |  0.849  |  0.662  |  0.1417 | 0.1688 |
+| TabPFN    | MissingnessNN       |  0.8272 |  0.6062 |  0.1574 | 0.1906 |
+| TabPFN    | SACR-noClassBalance |  0.8212 |  0.6412 |  0.1558 | 0.1942 |
+| TabPFN    | FeatureNN           |  0.8173 |  0.6279 |  0.1551 | 0.1871 |
+| TabPFN    | SACR-noDomain       |  0.8159 |  0.6481 |  0.1503 | 0.1823 |
+| TabPFN    | FeatureMissingNN    |  0.8124 |  0.6298 |  0.1417 | 0.1688 |
+| TabPFN    | SACR-noMissingness  |  0.8036 |  0.6037 |  0.1475 | 0.1768 |
+| TabPFN    | RandomSimilarDomain |  0.8021 |  0.6279 |  0.1577 | 0.1977 |
+| TabPFN    | SACR-tuned          |  0.7996 |  0.5974 |  0.1555 | 0.1874 |
+| TabPFN    | SACR-noDiversity    |  0.7945 |  0.6078 |  0.1611 | 0.1927 |
+| TabPFN    | SACR                |  0.7939 |  0.6072 |  0.1563 | 0.1876 |
+| TabPFN    | SACR-noFeature      |  0.7541 |  0.582  |  0.1634 | 0.2016 |
+
+
+## 8. Few-shot adaptation
+
+| model    | regime              |   K |   auroc |   brier |    ece |
+|:---------|:--------------------|----:|--------:|--------:|-------:|
+| LightGBM | Source+K            |   8 |  0.882  |  0.0913 | 0.0949 |
+| LightGBM | Source+K            |  32 |  0.9077 |  0.0697 | 0.0709 |
+| LightGBM | Source+K            | 128 |  0.9264 |  0.054  | 0.0526 |
+| LightGBM | SourceCalibratedOnK |   8 |  0.8315 |  0.1032 | 0.1569 |
+| LightGBM | SourceCalibratedOnK |  32 |  0.8332 |  0.0793 | 0.1005 |
+| LightGBM | SourceCalibratedOnK | 128 |  0.8316 |  0.0725 | 0.0713 |
+| LightGBM | SourceOnly          |   0 |  0.8315 |  0.1662 | 0.1977 |
+| LightGBM | SourceOnly          |   8 |  0.8315 |  0.1661 | 0.1976 |
+| LightGBM | SourceOnly          |  32 |  0.8332 |  0.1659 | 0.1976 |
+| LightGBM | SourceOnly          | 128 |  0.8316 |  0.1666 | 0.199  |
+| LightGBM | TargetOnlyK         |   8 |  0.6879 |  0.1416 | 0.1408 |
+| LightGBM | TargetOnlyK         |  32 |  0.8096 |  0.1006 | 0.1023 |
+| LightGBM | TargetOnlyK         | 128 |  0.8561 |  0.0725 | 0.0742 |
+| TabPFN   | SACR+K              |   8 |  0.8637 |  0.1004 | 0.1112 |
+| TabPFN   | SACR+K              |  32 |  0.8992 |  0.0661 | 0.0645 |
+| TabPFN   | SACR+K              | 128 |  0.9283 |  0.0494 | 0.0413 |
+| TabPFN   | Source+K            |   8 |  0.8988 |  0.0729 | 0.0859 |
+| TabPFN   | Source+K            |  32 |  0.9206 |  0.0527 | 0.0491 |
+| TabPFN   | Source+K            | 128 |  0.9349 |  0.0447 | 0.0321 |
+| TabPFN   | SourceContext       |   0 |  0.8103 |  0.1608 | 0.2103 |
+| TabPFN   | TargetOnlyK         |   8 |  0.8325 |  0.083  | 0.0841 |
+| TabPFN   | TargetOnlyK         |  32 |  0.8894 |  0.0573 | 0.0518 |
+| TabPFN   | TargetOnlyK         | 128 |  0.9259 |  0.0462 | 0.0328 |
+
+
+### Recovery(K)
+
+| model    | regime              |   K |   recovery |
+|:---------|:--------------------|----:|-----------:|
+| LightGBM | Source+K            |   8 |     0.4641 |
+| LightGBM | Source+K            |  32 |     0.7001 |
+| LightGBM | Source+K            | 128 |     0.8715 |
+| LightGBM | SourceCalibratedOnK |   8 |    -0.0005 |
+| LightGBM | SourceCalibratedOnK |  32 |     0.0154 |
+| LightGBM | SourceCalibratedOnK | 128 |     0.0007 |
+| LightGBM | SourceOnly          |   8 |    -0.0005 |
+| LightGBM | SourceOnly          |  32 |     0.0154 |
+| LightGBM | SourceOnly          | 128 |     0.0007 |
+| LightGBM | TargetOnlyK         |   8 |    -1.3204 |
+| LightGBM | TargetOnlyK         |  32 |    -0.2019 |
+| LightGBM | TargetOnlyK         | 128 |     0.2255 |
+| TabPFN   | SACR+K              |   8 |     0.5203 |
+| TabPFN   | SACR+K              |  32 |     0.8669 |
+| TabPFN   | SACR+K              | 128 |     1.1499 |
+| TabPFN   | Source+K            |   8 |     0.8625 |
+| TabPFN   | Source+K            |  32 |     1.0752 |
+| TabPFN   | Source+K            | 128 |     1.2147 |
+| TabPFN   | TargetOnlyK         |   8 |     0.2168 |
+| TabPFN   | TargetOnlyK         |  32 |     0.7709 |
+| TabPFN   | TargetOnlyK         | 128 |     1.1269 |
+
+
+## 9. Shift severity
+
+| model              | distance            |   n |     rho |   spearman_p |   slope |   slopeSE |
+|:-------------------|:--------------------|----:|--------:|-------------:|--------:|----------:|
+| CatBoost           | d_combined_wmean    |  69 | -0.1355 |       0.267  | -0.0707 |    0.084  |
+| CatBoost           | d_numeric_wmean     |  69 | -0.015  |       0.9028 | -0.0072 |    0.0365 |
+| CatBoost           | d_missing_wmean     |  69 | -0.1792 |       0.1406 | -0.2634 |    0.1354 |
+| CatBoost           | d_categorical_wmean |  69 | -0.1253 |       0.3049 | -0.0733 |    0.0679 |
+| CatBoost           | d_combined_min      |  69 | -0.0072 |       0.9534 | -0.0025 |    0.0942 |
+| FT-Transformer     | d_combined_wmean    |  69 | -0.2522 |       0.0365 | -0.1124 |    0.0822 |
+| FT-Transformer     | d_numeric_wmean     |  69 | -0.0253 |       0.8366 | -0.0092 |    0.0379 |
+| FT-Transformer     | d_missing_wmean     |  69 | -0.2408 |       0.0463 | -0.358  |    0.1435 |
+| FT-Transformer     | d_categorical_wmean |  69 | -0.2572 |       0.0329 | -0.1258 |    0.0644 |
+| FT-Transformer     | d_combined_min      |  69 | -0.1984 |       0.1023 | -0.0985 |    0.0957 |
+| LightGBM           | d_combined_wmean    |  69 | -0.1262 |       0.3016 | -0.1906 |    0.0919 |
+| LightGBM           | d_numeric_wmean     |  69 | -0.1174 |       0.3367 | -0.0576 |    0.0427 |
+| LightGBM           | d_missing_wmean     |  69 | -0.1619 |       0.1839 | -0.2639 |    0.1519 |
+| LightGBM           | d_categorical_wmean |  69 | -0.1167 |       0.3398 | -0.0981 |    0.0703 |
+| LightGBM           | d_combined_min      |  69 | -0.0488 |       0.6904 | -0.0907 |    0.1078 |
+| LogisticRegression | d_combined_wmean    |  69 | -0.0548 |       0.6549 | -0.0186 |    0.0506 |
+| LogisticRegression | d_numeric_wmean     |  69 |  0.0948 |       0.4386 |  0.0019 |    0.0228 |
+| LogisticRegression | d_missing_wmean     |  69 | -0.088  |       0.472  | -0.0462 |    0.0778 |
+| LogisticRegression | d_categorical_wmean |  69 | -0.1197 |       0.3271 | -0.0332 |    0.04   |
+| LogisticRegression | d_combined_min      |  69 | -0.0571 |       0.6409 | -0.0253 |    0.0582 |
+
+
+### Calibration vs shift
+
+| features   | model              | distance         |   rho(ECE) |      p |   n |
+|:-----------|:-------------------|:-----------------|-----------:|-------:|----:|
+| X_context  | CatBoost           | d_missing_wmean  |     0.2866 | 0.017  |  69 |
+| X_context  | CatBoost           | d_combined_wmean |     0.3365 | 0.0047 |  69 |
+| X_context  | LightGBM           | d_missing_wmean  |     0.3019 | 0.0117 |  69 |
+| X_context  | LightGBM           | d_combined_wmean |     0.2666 | 0.0268 |  69 |
+| X_context  | LogisticRegression | d_missing_wmean  |     0.27   | 0.0249 |  69 |
+| X_context  | LogisticRegression | d_combined_wmean |     0.2659 | 0.0272 |  69 |
+| X_core     | CatBoost           | d_missing_wmean  |     0.3057 | 0.0106 |  69 |
+| X_core     | CatBoost           | d_combined_wmean |     0.0342 | 0.78   |  69 |
+| X_core     | FT-Transformer     | d_missing_wmean  |     0.2408 | 0.0462 |  69 |
+| X_core     | FT-Transformer     | d_combined_wmean |     0.0218 | 0.8588 |  69 |
+| X_core     | LightGBM           | d_missing_wmean  |     0.2878 | 0.0165 |  69 |
+| X_core     | LightGBM           | d_combined_wmean |     0.0994 | 0.4164 |  69 |
+| X_core     | LogisticRegression | d_missing_wmean  |     0.292  | 0.0149 |  69 |
+| X_core     | LogisticRegression | d_combined_wmean |     0.1525 | 0.2109 |  69 |
+
+
+## 10. Missingness robustness
+
+| model    | regime             | rate   |   AUROC |
+|:---------|:-------------------|:-------|--------:|
+| CatBoost | CountryShaped[IRL] | —      |  0.7298 |
+| CatBoost | MCAR               | 0.0    |  0.85   |
+| CatBoost | MCAR               | 0.1    |  0.7998 |
+| CatBoost | MCAR               | 0.3    |  0.7108 |
+| CatBoost | MCAR               | 0.5    |  0.6226 |
+| LightGBM | CountryShaped[IRL] | —      |  0.6871 |
+| LightGBM | MCAR               | 0.0    |  0.8484 |
+| LightGBM | MCAR               | 0.1    |  0.8041 |
+| LightGBM | MCAR               | 0.3    |  0.6975 |
+| LightGBM | MCAR               | 0.5    |  0.5842 |
+
+
+## 11. Label-quality robustness
+
+| features   | subset                   | model              |   AUROC |   AUPRC |   Brier |    ECE |
+|:-----------|:-------------------------|:-------------------|--------:|--------:|--------:|-------:|
+| X_context  | Full                     | CatBoost           |  0.9005 |  0.7286 |  0.1055 | 0.1303 |
+| X_context  | Full                     | LightGBM           |  0.8965 |  0.7352 |  0.1126 | 0.1388 |
+| X_context  | Full                     | LogisticRegression |  0.8983 |  0.7461 |  0.1122 | 0.1247 |
+| X_context  | HighConfidenceProvenance | CatBoost           |  0.8627 |  0.7461 |  0.1415 | 0.1399 |
+| X_context  | HighConfidenceProvenance | LightGBM           |  0.8511 |  0.7402 |  0.1451 | 0.1335 |
+| X_context  | HighConfidenceProvenance | LogisticRegression |  0.8261 |  0.728  |  0.1537 | 0.1394 |
+| X_context  | Quality80                | CatBoost           |  0.9231 |  0.8756 |  0.1285 | 0.1702 |
+| X_context  | Quality80                | LightGBM           |  0.9216 |  0.8839 |  0.1414 | 0.1845 |
+| X_context  | Quality80                | LogisticRegression |  0.9129 |  0.8851 |  0.1058 | 0.1178 |
+| X_context  | Quality90                | CatBoost           |  0.9292 |  0.8612 |  0.1191 | 0.1661 |
+| X_context  | Quality90                | LightGBM           |  0.9172 |  0.8469 |  0.1437 | 0.2017 |
+| X_context  | Quality90                | LogisticRegression |  0.8873 |  0.833  |  0.1093 | 0.1301 |
+| X_core     | Full                     | CatBoost           |  0.8537 |  0.6526 |  0.1313 | 0.1728 |
+| X_core     | Full                     | FT-Transformer     |  0.8574 |  0.6732 |  0.154  | 0.1892 |
+| X_core     | Full                     | LightGBM           |  0.857  |  0.6676 |  0.1331 | 0.1654 |
+| X_core     | Full                     | LogisticRegression |  0.8504 |  0.675  |  0.1323 | 0.1567 |
+| X_core     | HighConfidenceProvenance | CatBoost           |  0.8307 |  0.7131 |  0.1602 | 0.1576 |
+| X_core     | HighConfidenceProvenance | FT-Transformer     |  0.8072 |  0.6958 |  0.1819 | 0.1859 |
+| X_core     | HighConfidenceProvenance | LightGBM           |  0.8017 |  0.6728 |  0.1862 | 0.1834 |
+| X_core     | HighConfidenceProvenance | LogisticRegression |  0.7521 |  0.6526 |  0.161  | 0.1518 |
+| X_core     | Quality80                | CatBoost           |  0.8966 |  0.8288 |  0.1399 | 0.1831 |
+| X_core     | Quality80                | FT-Transformer     |  0.8986 |  0.8474 |  0.1404 | 0.1682 |
+| X_core     | Quality80                | LightGBM           |  0.8835 |  0.8168 |  0.1777 | 0.2231 |
+| X_core     | Quality80                | LogisticRegression |  0.882  |  0.8465 |  0.1421 | 0.1766 |
+| X_core     | Quality90                | CatBoost           |  0.8942 |  0.787  |  0.1391 | 0.1936 |
+| X_core     | Quality90                | FT-Transformer     |  0.885  |  0.8261 |  0.1281 | 0.1649 |
+| X_core     | Quality90                | LightGBM           |  0.8877 |  0.7817 |  0.1695 | 0.2223 |
+| X_core     | Quality90                | LogisticRegression |  0.8545 |  0.828  |  0.1391 | 0.1791 |
+
+
+### Ranking stability
+
+| features   | subset                   |   rho |    tau | top1_same   |
+|:-----------|:-------------------------|------:|-------:|:------------|
+| X_context  | HighConfidenceProvenance |   0.5 | 0.3333 | True        |
+| X_context  | Quality80                |   0.5 | 0.3333 | True        |
+| X_context  | Quality90                |   0.5 | 0.3333 | True        |
+| X_core     | HighConfidenceProvenance |   0.4 | 0.3333 | False       |
+| X_core     | Quality80                |   0.8 | 0.6667 | True        |
+| X_core     | Quality90                |   0.2 | 0      | False       |
+
+
+## 12. Interpretation
+
+### IID vs OOD permutation importance (shortcut analysis, $X_{core}$)
+
+| feature              |   CountryOOD |    IID |   shortcut_delta |
+|:---------------------|-------------:|-------:|-----------------:|
+| abs_lat              |       0.0089 | 0.0089 |          -0      |
+| admin_tier_num       |       0.0299 | 0.0126 |          -0.0173 |
+| lat                  |       0.001  | 0.0182 |           0.0172 |
+| log_ghs_pop_2020     |      -0.0028 | 0.0143 |           0.0171 |
+| log_n_cells          |       0.0016 | 0.0031 |           0.0015 |
+| log_pop_density      |      -0.0026 | 0.0009 |           0.0035 |
+| lon                  |       0.104  | 0.1063 |           0.0023 |
+| name_is_latin_script |       0.0001 | 0.0002 |           0.0001 |
+| name_len_latin       |      -0.0016 | 0.0006 |           0.0021 |
+| name_len_native      |       0.0023 | 0.0006 |          -0.0017 |
+| name_n_tokens_latin  |       0.0027 | 0.0012 |          -0.0016 |
+| name_script          |       0.0028 | 0.0038 |           0.0009 |
+| pop_res_m            |       0.0006 | 0.0019 |           0.0013 |
+| smod_class           |       0.1645 | 0.1056 |          -0.0589 |
+
+
+### Hardest held-out countries
+
+| country   |     n |   auroc |   auprc |    ece |   d_combined_wmean |   d_missing_wmean |   cluster_k6 |
+|:----------|------:|--------:|--------:|-------:|-------------------:|------------------:|-------------:|
+| CMR       |   514 |  0.2096 |  0.4509 | 0.5597 |             0.283  |            0.2604 |            0 |
+| PER       |  2117 |  0.4174 |  0.419  | 0.3948 |             0.349  |            0.3462 |            0 |
+| ALB       |   500 |  0.5146 |  0.3572 | 0.4159 |             0.3502 |            0.3664 |            0 |
+| PRT       |  3587 |  0.5667 |  0.6708 | 0.2381 |             0.3972 |            0.3871 |            1 |
+| POL       | 33188 |  0.5949 |  0.1542 | 0.4638 |             0.3463 |            0.3373 |            0 |
+| DZA       |  2169 |  0.6206 |  0.0424 | 0.2664 |             0.3557 |            0.3642 |            0 |
+| THA       |  2460 |  0.6634 |  0.536  | 0.1353 |             0.3793 |            0.2908 |            0 |
+| CZE       |  7927 |  0.6813 |  0.9022 | 0.4713 |             0.3683 |            0.3217 |            1 |
+| ROU       |  3241 |  0.6892 |  0.8772 | 0.5842 |             0.3736 |            0.3272 |            1 |
+| BOL       |   752 |  0.7122 |  0.2439 | 0.1636 |             0.2741 |            0.2467 |            0 |
+| USA       | 38035 |  0.7435 |  0.7771 | 0.308  |             0.6179 |            0.376  |            4 |
+| BGD       |  1195 |  0.7489 |  0.9433 | 0.7224 |             0.3532 |            0.2729 |            0 |
+| GBR       | 21618 |  0.7636 |  0.5032 | 0.1611 |             0.3075 |            0.2568 |            0 |
+| NLD       |   539 |  0.7801 |  0.7793 | 0.1503 |             0.2776 |            0.2338 |            0 |
+| FRA       | 40671 |  0.7878 |  0.8262 | 0.2508 |             0.4091 |            0.3506 |            1 |

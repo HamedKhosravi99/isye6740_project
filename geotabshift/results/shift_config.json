@@ -1,0 +1,9 @@
+{
+  "weights": {
+    "alpha_numeric": 0.3333333333333333,
+    "beta_categorical": 0.3333333333333333,
+    "gamma_missing": 0.3333333333333333
+  },
+  "n_countries": 185,
+  "n_eligible": 69
+}

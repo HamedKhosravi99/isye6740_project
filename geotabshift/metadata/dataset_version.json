@@ -1,0 +1,21 @@
+{
+  "name": "A Census of the World's Local-Government Websites",
+  "zenodo_record": 21765576,
+  "concept_doi": "10.5281/zenodo.21313769",
+  "version_doi": "10.5281/zenodo.21765576",
+  "version": "1.2.1",
+  "download_date": "2026-09-03",
+  "file": "local_web_census_merged.parquet",
+  "sha256": "497f6614e89ec9c155f7ec15a27e0e260695c4f771e7976b3747b0765434a74a",
+  "sha256_expected": "497f6614e89ec9c155f7ec15a27e0e260695c4f771e7976b3747b0765434a74a",
+  "sha256_match": true,
+  "rows_raw": 755691,
+  "rows_duplicated_flag": 31652,
+  "rows_non_primary_dropped": 15916,
+  "rows_primary": 739775,
+  "n_columns": 129,
+  "n_countries": 185,
+  "target": "observed_official_web_presence",
+  "target_positive": 151305,
+  "target_prevalence": 0.20452840390659321
+}

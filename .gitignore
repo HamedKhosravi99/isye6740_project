@@ -1,0 +1,22 @@
+# ---------------------------------------------------------------- environment
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+nohup.out
+
+# ------------------------------------------------------------- source dataset
+# The census is NOT redistributed here.  It is published under the Open Database
+# Licence; unit geometry and a large share of the URLs derive from OpenStreetMap,
+# so ODbL attribution and share-alike bind derived work.  Download it from
+# https://zenodo.org/records/21765576 into geotabshift/data/raw/ .
+# step01_data_audit.py verifies its SHA-256 against the deposit manifest.
+geotabshift/data/raw/
+
+# Typed/de-duplicated cache rebuilt by step01_data_audit.py in a few minutes.
+geotabshift/data/processed/
+
+# ------------------------------------------------------------------ run noise
+geotabshift/results/log_*.txt
+geotabshift/paper/_header.tex
+geotabshift/metadata/eval_subsample_cap*.npy

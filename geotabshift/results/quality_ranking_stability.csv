@@ -1,0 +1,7 @@
+feature_set,subset,spearman_vs_full,kendall_tau_vs_full,top1_same
+X_context,HighConfidenceProvenance,0.5,0.33333333333333337,True
+X_context,Quality80,0.5,0.33333333333333337,True
+X_context,Quality90,0.5,0.33333333333333337,True
+X_core,HighConfidenceProvenance,0.39999999999999997,0.3333333333333334,False
+X_core,Quality80,0.7999999999999999,0.6666666666666669,True
+X_core,Quality90,0.19999999999999998,0.0,False
