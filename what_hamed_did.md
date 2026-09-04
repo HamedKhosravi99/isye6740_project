@@ -69,5 +69,4 @@ few target labels and spend them on calibration first. Do not narrow an in-conte
 learner's context toward the target.
 
 ---
-*Plan and research design by Hamed Khosravi; pipeline and experiments implemented with AI
-assistance. Full detail: `geotabshift/paper/GeoTabShift_CRISPDM_Report.pdf`.*
+*Full detail: `geotabshift/paper/GeoTabShift_CRISPDM_Report.pdf`.*
