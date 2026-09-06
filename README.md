@@ -12,6 +12,44 @@ following the **CRISP-DM** methodology end to end.
 
 ---
 
+## 🔧 Housekeeping — please read before you push
+
+**If you change something or run an analysis, say so. Don't make people read the git log.**
+
+1. **Add `what_yourname_did.md`** at the repo root — short, a few bullets. What you
+   changed, what you ran, what you found. See
+   [`what_hamed_did.md`](what_hamed_did.md) for the format.
+2. **Keep it current.** Append to your own file as you go rather than writing it at
+   the end. One line per session is plenty.
+3. **Tell the team** when you change anything others depend on — especially
+   `configs/features.json` (the frozen feature sets), the country folds, or anything
+   in `metadata/`. Those are upstream of every result in the repo.
+4. **Re-run the report** after changing results so the PDFs match the CSVs:
+   ```bash
+   cd geotabshift/src && python step15_figures.py && python step25_crispdm_report.py && python step24_pdf.py
+   ```
+5. **Never commit the raw census.** It's ODbL with OpenStreetMap share-alike —
+   `.gitignore` already excludes it. Link, don't redistribute.
+
+---
+
+## Where things are (short version)
+
+| I want… | Go to |
+|---|---|
+| **The report** | [`geotabshift/paper/GeoTabShift_CRISPDM_Report.pdf`](geotabshift/paper/GeoTabShift_CRISPDM_Report.pdf) — 24pp, all six CRISP-DM phases |
+| The paper-style write-up | [`geotabshift/paper/geotabshift_draft.pdf`](geotabshift/paper/geotabshift_draft.pdf) |
+| "Is there leakage left?" | [`geotabshift/LEAKAGE_AUDIT.md`](geotabshift/LEAKAGE_AUDIT.md) |
+| Who did what | `what_*_did.md` at the repo root |
+| The numbers | `geotabshift/results/*.csv` — start with `TABLE_main.csv` |
+| The figures | `geotabshift/figures/` |
+| The code | `geotabshift/src/` — run order in `geotabshift/run_all.sh` |
+| What the plan asked for vs. what exists | [`geotabshift/PLAN_COVERAGE.md`](geotabshift/PLAN_COVERAGE.md) |
+
+Full directory tree is [further down](#layout).
+
+---
+
 ## The question
 
 Tabular foundation models are almost always evaluated on IID splits, which says
