@@ -58,6 +58,35 @@ Full directory tree is [further down](#layout).
 
 ---
 
+## Working on this (no dataset or GPU needed)
+
+You've been added as a collaborator, so **don't fork** — just clone and push.
+
+```bash
+git clone https://github.com/HamedKhosravi99/isye6740_project.git
+cd isye6740_project/geotabshift
+pip install -r requirements-light.txt      # 6 packages, ~30 seconds
+python analysis_starter.py                 # reproduces the headline numbers
+```
+
+That works because **every result is committed**: 2,056 per-country prediction files
+(`country_iso3, y, p`) and 59 metric tables. You can compute new metrics, run new
+tests and draw new figures without downloading the 63 MB census or touching a GPU.
+`analysis_starter.py` shows how to load them.
+
+Push straight to `main` for small changes, or use a branch + PR if several people
+are editing the same files:
+
+```bash
+git checkout -b yourname-topic && git push -u origin yourname-topic
+```
+
+**Only if you need to re-run the pipeline** (new models, changed features) do you
+need the census and the full environment — see [Getting the data](#getting-the-data)
+and [Running it](#running-it).
+
+---
+
 ## The question
 
 Tabular foundation models are almost always evaluated on IID splits, which says

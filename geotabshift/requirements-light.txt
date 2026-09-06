@@ -1,0 +1,9 @@
+# Minimal environment for analysing the committed results.
+# Enough to load every prediction file and metric table, compute new metrics and
+# draw new figures.  Does NOT require the census, a GPU, or the model libraries.
+pandas>=2.0
+pyarrow>=12.0
+numpy>=1.24
+scikit-learn>=1.3
+scipy>=1.10
+matplotlib>=3.7
