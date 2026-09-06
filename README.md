@@ -12,24 +12,32 @@ following the **CRISP-DM** methodology end to end.
 
 ---
 
-## 🔧 Housekeeping — please read before you push
+## 🔧 Housekeeping
 
-**If you change something or run an analysis, say so. Don't make people read the git log.**
+A few small things that make this much easier for everyone — nothing strict, just
+habits worth keeping.
 
-1. **Add `what_yourname_did.md`** at the repo root — short, a few bullets. What you
-   changed, what you ran, what you found. See
-   [`what_hamed_did.md`](what_hamed_did.md) for the format.
-2. **Keep it current.** Append to your own file as you go rather than writing it at
-   the end. One line per session is plenty.
-3. **Tell the team** when you change anything others depend on — especially
-   `configs/features.json` (the frozen feature sets), the country folds, or anything
-   in `metadata/`. Those are upstream of every result in the repo.
-4. **Re-run the report** after changing results so the PDFs match the CSVs:
+**If you change something or run an analysis, it would be really helpful if you could
+mention it, so nobody has to dig through the git log to work out what happened.**
+
+1. **A short `what_yourname_did.md`** at the repo root would be lovely — just a few
+   bullets: what you changed, what you ran, what you found.
+   [`what_hamed_did.md`](what_hamed_did.md) shows the kind of thing.
+2. **Adding to it as you go** is easier than writing it all up at the end. One line
+   per session is plenty.
+3. **Please do give everyone a heads-up** if you touch something the rest of the repo
+   depends on — especially `configs/features.json` (the frozen feature sets), the
+   country folds, or anything in `metadata/`. Every result downstream is built on
+   those, so a quiet change there quietly invalidates a lot.
+4. **If you change results, it'd be great to regenerate the report** so the PDFs still
+   match the CSVs:
    ```bash
    cd geotabshift/src && python step15_figures.py && python step25_crispdm_report.py && python step24_pdf.py
    ```
-5. **Never commit the raw census.** It's ODbL with OpenStreetMap share-alike —
-   `.gitignore` already excludes it. Link, don't redistribute.
+5. **Please don't commit the raw census** — it's ODbL with OpenStreetMap share-alike,
+   so we link to it rather than redistribute. `.gitignore` already handles this.
+
+Thanks — it makes picking the project back up weeks later far less painful.
 
 ---
 
