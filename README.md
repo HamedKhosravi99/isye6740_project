@@ -65,14 +65,23 @@ You've been added as a collaborator, so **don't fork** — just clone and push.
 ```bash
 git clone https://github.com/HamedKhosravi99/isye6740_project.git
 cd isye6740_project/geotabshift
-pip install -r requirements-light.txt      # 6 packages, ~30 seconds
-python analysis_starter.py                 # reproduces the headline numbers
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-light.txt      # 6 packages, ~25 s
+python analysis_starter.py
 ```
 
-That works because **every result is committed**: 2,056 per-country prediction files
-(`country_iso3, y, p`) and 59 metric tables. You can compute new metrics, run new
-tests and draw new figures without downloading the 63 MB census or touching a GPU.
-`analysis_starter.py` shows how to load them.
+You should see the headline table, then `macro-country AUROC : 0.8572` and
+`worst country : 0.2096 (CMR)`. If you do, you're set up.
+
+This works because **every result is committed**: 2,056 per-country prediction files
+(`country_iso3, y, p`) plus 59 metric tables. You can compute new metrics, run new
+statistical tests and draw new figures without the 63 MB census, a GPU, or any of the
+model libraries — `requirements-light.txt` deliberately excludes torch, LightGBM,
+CatBoost and TabPFN. `analysis_starter.py` shows how to load everything and ends with
+a list of things worth trying.
+
+*(Verified from a clean clone and empty virtualenv: 23 s to install, starter runs
+without error.)*
 
 Push straight to `main` for small changes, or use a branch + PR if several people
 are editing the same files:
