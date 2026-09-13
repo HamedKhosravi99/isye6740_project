@@ -62,6 +62,14 @@ boosting is ahead at every K.
 FT-Transformer 560 s for the *same* OOD AUROC. TabDPT is flat in pool size (6.0 → 4.8 s
 from 2k → 32k) because it retrieves per query.
 
+**Generative-model check (MICE, 2026-09-13).** Tested whether marginalising over
+missing values repairs OOD calibration — the mechanism a generative foundation model
+would rest on. It does not: pure multiple imputation is significantly *worse* than
+native NaN handling (AUROC −.027, p=.010), and the one arm that beats native is
+indistinguishable from a 10-seed ensemble (p>.69). The missingness→miscalibration
+correlation gets stronger, not weaker. Mechanism falsified; proposal not pursued on
+that basis. Detail: `geotabshift/results/MICE_BASELINE_VERDICT.md`.
+
 ## Takeaway
 
 Do not select models on an IID split. Report worst-domain, not just the average. Budget a
