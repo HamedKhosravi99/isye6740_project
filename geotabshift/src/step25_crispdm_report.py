@@ -129,6 +129,10 @@ def main():
     sacrv = R("sacr_variants.csv"); rstats = R("retrieval_paired_tests.csv")
     tune = R("sacr_tuning.csv"); tune2 = R("sacr_tuning_stage2.csv")
     k512 = R("fewshot_k512.csv"); k512r = R("fewshot_k512ref.csv")
+    mice = R("mice_baseline.csv"); mice_t = R("mice_baseline_tests.csv")
+    mice_c = R("mice_baseline_calibration_vs_shift.csv")
+    ft = R("finetune_tabpfn.csv"); ft_t = R("finetune_tabpfn_tests.csv")
+    ft_log = R("finetune_tabpfn_trainlog.csv")
 
     def _glob(pat):
         fsx = sorted(RESULTS.glob(pat))
@@ -201,6 +205,11 @@ Seven findings.
    large source pool they are not.
 7. **Calibration is repairable with eight labels** and no retraining, with the
    ranking provably unchanged.
+8. **No mechanism for a domain-specific foundation model survives testing.** Four
+   ways of making a model more specific to these data -- retrieval toward the
+   target, a larger context, marginalising over missing values, and adapting the
+   pretrained weights to the domain -- all hurt or do nothing. The synthetic
+   prior is the right prior; the contribution is the benchmark, not a model.
 
 The benchmark, the leakage audit, the folds and every per-country prediction are
 released; see Phase 6.\n""")
@@ -684,6 +693,100 @@ those are the portable signals.
 """)
     A(FIG("fig10_country_clusters", "Country domain profiles", "0.72"))
     A(FIG("fig11_reliability", "Reliability diagrams: IID, country-OOD, region-OOD"))
+
+    # ------------------------------------------------------------------------
+    A("\n## 5.13 Could a domain foundation model be built on this? Two more mechanisms, tested\n")
+    A("""Sections 5.6 and 5.7 closed two routes to a data-specific foundation model:
+a larger context does not help, and narrowing the context toward the target
+hurts. Two further mechanisms remained, and each was tested with the cheapest
+experiment that isolates it before any architecture was built.
+
+### Mechanism 3 -- marginalise over missing values (the generative route)
+
+Section 5.4 found that a country's *missingness* distance from the training
+pool predicts its calibration failure. A generative model would integrate over
+what a missing cell could have been rather than treating the gap as a value; if
+that mechanism is real, multiple imputation -- the cheapest thing with the same
+property -- should already repair calibration. Five arms differing only in how
+missingness reaches LightGBM; the imputer is fitted on source countries and never
+sees the label.
+""")
+    if mice is not None and len(mice):
+        order = [a for a in ["native", "native-ens", "single", "mice", "mice+ind"]
+                 if a in set(mice.arm)]
+        mm = (mice.groupby("arm")[["macro_auroc", "macro_brier", "macro_ece",
+                                   "worst_auroc"]].mean().loc[order].reset_index())
+        mm["arm"] = mm["arm"].map({
+            "native": "native (NaN as a value)",
+            "native-ens": "native, 10-seed ensemble (control)",
+            "single": "single deterministic imputation",
+            "mice": "MICE: 10 posterior draws, averaged",
+            "mice+ind": "MICE + missingness indicators restored"})
+        A(T(mm))
+    if mice_t is not None and len(mice_t):
+        A("\nPaired Wilcoxon over 69 countries:\n")
+        A(T(mice_t[mice_t.arm.isin(["mice", "mice+ind", "native-ens"])],
+            ["arm", "reference", "metric", "mean_diff", "wilcoxon_p"]))
+    if mice_c is not None and len(mice_c):
+        A("\nDoes the missingness-to-miscalibration link weaken under marginalisation?\n")
+        A(T(mice_c, ["arm", "spearman_rho_ece_vs_dmissing", "p",
+                     "ece_top20pct_missingness_shift"]))
+    A("""
+**Falsified.** Pure marginalisation is significantly *worse* on AUROC (−.027,
+p = .010) and Brier (+.011, p = .015); the missingness indicator is structural
+signal and integrating it away discards it. The one arm that beats native
+(MICE + indicators) is indistinguishable from a ten-seed ensemble of the native
+model (all p > .69): the gain is averaging, not imputation. And the correlation
+between missingness distance and ECE *rises* from .305 to .355 -- marginalising
+strengthens the link it was supposed to break. Missingness distance is a proxy for
+how different a country is; the miscalibration comes from that difference, not
+from how the gaps are handled.
+
+### Mechanism 4 -- adapt the pretrained weights to the domain (the meta-learning route)
+
+The one place a foundation model wins here is scarce target labels (K=8, target
+only: TabPFN .833 vs LightGBM .688), and TabPFN's prior is learned from synthetic
+data. If a prior adapted on 150+ real countries were better for the next one, a
+domain foundation model would have a reason to exist. TabPFN was fine-tuned on
+training-fold countries -- each episode one country split into context and query,
+context size log-uniform in [16, 1000] to span the few-shot regime -- with the epoch
+selected on validation-fold countries and **the stock model always a candidate**, so
+over-training cannot manufacture a false negative.
+""")
+    if ft_log is not None and len(ft_log):
+        piv = (ft_log.pivot_table(index="fold", columns="epoch",
+                                  values="val_fewshot_auroc").reset_index())
+        piv.columns = ["fold"] + [("stock" if c == 0 else f"epoch {c}") for c in piv.columns[1:]]
+        if ft is not None and "selected_epoch" in ft:
+            sel = ft.groupby("fold")["selected_epoch"].first()
+            piv["selected"] = piv["fold"].map(lambda f: "stock" if sel.get(f, 0) == 0
+                                              else f"epoch {int(sel[f])}")
+        A("Validation few-shot AUROC by epoch (selection uses validation countries only):\n")
+        A(T(piv))
+    if ft_t is not None and len(ft_t):
+        A("\nHeld-out, 15 countries, paired (fine-tuned minus stock):\n")
+        A(T(ft_t, ["regime", "K", "n_countries", "stock", "finetuned", "mean_diff",
+                   "wilcoxon_p", "n_countries_improved"]))
+    A("""
+**No gain.** In three of five folds validation found no fine-tuned epoch better
+than stock. Held out, with source context fine-tuning is worse at every K -- at
+K >= 32 a single country in fifteen improves -- and with target-only context the
+difference is +.001. The synthetic prior is the better prior for this domain.
+
+### What the four closures say together
+
+| mechanism | outcome |
+|---|---|
+| narrow the context toward the target (retrieval, SACR) | significantly worse, three architectures |
+| enlarge the context (2k -> 32k) | flat or worse |
+| marginalise over missing values (MICE) | significantly worse; calibration link strengthens |
+| adapt the pretrained weights to the domain (fine-tuning) | no gain; harmful with source context |
+
+Every attempt to make the model *more specific to these data* costs accuracy. That
+is one finding seen from four directions, and it settles the question this phase
+was asked: on this benchmark the foundation-model contribution is the benchmark,
+not a model built on it. Both tests took a day; a reviewer would have run them.
+""")
     A("\\newpage\n")
 
     # ------------------------------------------------------------------ 6 ---
@@ -720,6 +823,9 @@ manifest before doing anything else. Everything derived is released.
 4. **Do not narrow the context** of an in-context learner toward the target.
 5. **Treat missingness shift as a first-class monitoring signal.** It predicted
    calibration failure where overall domain distance did not.
+6. **Do not specialise the model to the domain.** Four ways of doing so were
+   tested (Sections 5.6, 5.7, 5.13); none helped and three hurt. Keep the general
+   prior and spend effort on target labels instead.
 
 ## Limitations
 

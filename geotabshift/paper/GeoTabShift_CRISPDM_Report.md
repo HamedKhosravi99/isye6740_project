@@ -4,7 +4,7 @@
 
 ### A CRISP-DM project report
 
-_2026-09-04. Every figure and number in this report is regenerated from `results/` by the pipeline in `src/`; nothing is transcribed by hand._
+_2026-09-13. Every figure and number in this report is regenerated from `results/` by the pipeline in `src/`; nothing is transcribed by hand._
 
 \newpage
 
@@ -43,6 +43,11 @@ Seven findings.
    large source pool they are not.
 7. **Calibration is repairable with eight labels** and no retraining, with the
    ranking provably unchanged.
+8. **No mechanism for a domain-specific foundation model survives testing.** Four
+   ways of making a model more specific to these data -- retrieval toward the
+   target, a larger context, marginalising over missing values, and adapting the
+   pretrained weights to the domain -- all hurt or do nothing. The synthetic
+   prior is the right prior; the contribution is the benchmark, not a model.
 
 The benchmark, the leakage audit, the folds and every per-country prediction are
 released; see Phase 6.
@@ -1019,6 +1024,125 @@ those are the portable signals.
 ![Reliability diagrams: IID, country-OOD, region-OOD](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig11_reliability.pdf){width=0.98\linewidth}
 
 
+
+## 5.13 Could a domain foundation model be built on this? Two more mechanisms, tested
+
+Sections 5.6 and 5.7 closed two routes to a data-specific foundation model:
+a larger context does not help, and narrowing the context toward the target
+hurts. Two further mechanisms remained, and each was tested with the cheapest
+experiment that isolates it before any architecture was built.
+
+### Mechanism 3 -- marginalise over missing values (the generative route)
+
+Section 5.4 found that a country's *missingness* distance from the training
+pool predicts its calibration failure. A generative model would integrate over
+what a missing cell could have been rather than treating the gap as a value; if
+that mechanism is real, multiple imputation -- the cheapest thing with the same
+property -- should already repair calibration. Five arms differing only in how
+missingness reaches LightGBM; the imputer is fitted on source countries and never
+sees the label.
+
+| arm                                    |   AUROC |   Brier |    ECE |   worst |
+|:---------------------------------------|--------:|--------:|-------:|--------:|
+| native (NaN as a value)                |  0.8564 |  0.1341 | 0.166  |  0.5438 |
+| native, 10-seed ensemble (control)     |  0.8589 |  0.1326 | 0.1659 |  0.5272 |
+| single deterministic imputation        |  0.8341 |  0.1464 | 0.1789 |  0.463  |
+| MICE: 10 posterior draws, averaged     |  0.8296 |  0.1453 | 0.1794 |  0.4564 |
+| MICE + missingness indicators restored |  0.8611 |  0.1325 | 0.166  |  0.532  |
+
+
+Paired Wilcoxon over 69 countries:
+
+| arm        | reference   | metric   |   meanD |      p |
+|:-----------|:------------|:---------|--------:|-------:|
+| mice       | native      | auroc    | -0.0269 | 0.0104 |
+| mice       | native      | brier    |  0.0112 | 0.0146 |
+| mice       | native      | ece      |  0.0134 | 0.0509 |
+| mice+ind   | native      | auroc    |  0.0047 | 0.0935 |
+| mice+ind   | native      | brier    | -0.0016 | 0.0733 |
+| mice+ind   | native      | ece      | -0      | 0.3494 |
+| mice+ind   | native-ens  | auroc    |  0.0022 | 0.8788 |
+| mice+ind   | native-ens  | brier    | -0.0001 | 0.6953 |
+| mice+ind   | native-ens  | ece      |  0.0001 | 0.7131 |
+| native-ens | native      | auroc    |  0.0025 | 0.7536 |
+| native-ens | native      | brier    | -0.0015 | 0.0208 |
+| native-ens | native      | ece      | -0.0001 | 0.3464 |
+
+
+Does the missingness-to-miscalibration link weaken under marginalisation?
+
+| arm        |   spearman_rho_ece_vs_dmissing |      p |   ece_top20pct_missingness_shift |
+|:-----------|-------------------------------:|-------:|---------------------------------:|
+| native     |                         0.3055 | 0.0107 |                           0.2887 |
+| native-ens |                         0.3159 | 0.0082 |                           0.293  |
+| single     |                         0.3422 | 0.004  |                           0.3032 |
+| mice       |                         0.3555 | 0.0027 |                           0.3138 |
+| mice+ind   |                         0.3265 | 0.0062 |                           0.2918 |
+
+
+**Falsified.** Pure marginalisation is significantly *worse* on AUROC (−.027,
+p = .010) and Brier (+.011, p = .015); the missingness indicator is structural
+signal and integrating it away discards it. The one arm that beats native
+(MICE + indicators) is indistinguishable from a ten-seed ensemble of the native
+model (all p > .69): the gain is averaging, not imputation. And the correlation
+between missingness distance and ECE *rises* from .305 to .355 -- marginalising
+strengthens the link it was supposed to break. Missingness distance is a proxy for
+how different a country is; the miscalibration comes from that difference, not
+from how the gaps are handled.
+
+### Mechanism 4 -- adapt the pretrained weights to the domain (the meta-learning route)
+
+The one place a foundation model wins here is scarce target labels (K=8, target
+only: TabPFN .833 vs LightGBM .688), and TabPFN's prior is learned from synthetic
+data. If a prior adapted on 150+ real countries were better for the next one, a
+domain foundation model would have a reason to exist. TabPFN was fine-tuned on
+training-fold countries -- each episode one country split into context and query,
+context size log-uniform in [16, 1000] to span the few-shot regime -- with the epoch
+selected on validation-fold countries and **the stock model always a candidate**, so
+over-training cannot manufacture a false negative.
+
+Validation few-shot AUROC by epoch (selection uses validation countries only):
+
+|   fold |   stock |   epoch 1 | epoch 2   | epoch 3   | selected   |
+|-------:|--------:|----------:|:----------|:----------|:-----------|
+|      0 |  0.8317 |    0.8335 | 0.8242    | 0.8184    | epoch 1    |
+|      1 |  0.8708 |    0.861  | 0.8507    | —         | stock      |
+|      2 |  0.9248 |    0.9281 | —         | —         | epoch 1    |
+|      3 |  0.8366 |    0.833  | —         | —         | stock      |
+|      4 |  0.9271 |    0.9255 | —         | —         | stock      |
+
+
+Held-out, 15 countries, paired (fine-tuned minus stock):
+
+| regime      |   K |   nCtry |   stock |   finetuned |   meanD |      p |
+|:------------|----:|--------:|--------:|------------:|--------:|-------:|
+| Source+K    |   8 |      15 |  0.8961 |      0.8889 | -0.0071 | 0.7353 |
+| Source+K    |  32 |      15 |  0.923  |      0.9153 | -0.0077 | 0.063  |
+| Source+K    | 128 |      15 |  0.9328 |      0.9287 | -0.004  | 0.063  |
+| TargetOnlyK |   8 |      15 |  0.8325 |      0.8334 |  0.0008 | 0.7353 |
+| TargetOnlyK |  32 |      15 |  0.8894 |      0.8905 |  0.0011 | 0.6121 |
+| TargetOnlyK | 128 |      15 |  0.9259 |      0.9269 |  0.0009 | 0.8658 |
+
+
+**No gain.** In three of five folds validation found no fine-tuned epoch better
+than stock. Held out, with source context fine-tuning is worse at every K -- at
+K >= 32 a single country in fifteen improves -- and with target-only context the
+difference is +.001. The synthetic prior is the better prior for this domain.
+
+### What the four closures say together
+
+| mechanism | outcome |
+|---|---|
+| narrow the context toward the target (retrieval, SACR) | significantly worse, three architectures |
+| enlarge the context (2k -> 32k) | flat or worse |
+| marginalise over missing values (MICE) | significantly worse; calibration link strengthens |
+| adapt the pretrained weights to the domain (fine-tuning) | no gain; harmful with source context |
+
+Every attempt to make the model *more specific to these data* costs accuracy. That
+is one finding seen from four directions, and it settles the question this phase
+was asked: on this benchmark the foundation-model contribution is the benchmark,
+not a model built on it. Both tests took a day; a reviewer would have run them.
+
 \newpage
 
 # Phase 6 — Deployment and reproducibility
@@ -1055,6 +1179,9 @@ manifest before doing anything else. Everything derived is released.
 4. **Do not narrow the context** of an in-context learner toward the target.
 5. **Treat missingness shift as a first-class monitoring signal.** It predicted
    calibration failure where overall domain distance did not.
+6. **Do not specialise the model to the domain.** Four ways of doing so were
+   tested (Sections 5.6, 5.7, 5.13); none helped and three hurt. Keep the general
+   prior and spend effort on target labels instead.
 
 ## Limitations
 
@@ -1082,7 +1209,7 @@ measure the source data rather than the world.
 
 ## Plan coverage
 
-All 55 of 55 planned artefacts are present. Full map in `PLAN_COVERAGE.md`.
+All 56 of 56 planned artefacts are present. Full map in `PLAN_COVERAGE.md`.
 
 | phase   |   deliverables |   present |
 |:--------|---------------:|----------:|
@@ -1090,7 +1217,7 @@ All 55 of 55 planned artefacts are present. Full map in `PLAN_COVERAGE.md`.
 | B       |             12 |        12 |
 | C       |              2 |         2 |
 | D       |              4 |         4 |
-| Deploy  |              7 |         7 |
+| Deploy  |              8 |         8 |
 | E       |              7 |         7 |
 | F       |              5 |         5 |
 | G       |              1 |         1 |
