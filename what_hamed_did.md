@@ -70,6 +70,14 @@ indistinguishable from a 10-seed ensemble (p>.69). The missingness→miscalibrat
 correlation gets stronger, not weaker. Mechanism falsified; proposal not pursued on
 that basis. Detail: `geotabshift/results/MICE_BASELINE_VERDICT.md`.
 
+**Domain fine-tuning check (2026-09-13).** Fine-tuned TabPFN on 50 real source
+countries per fold (episode = one country, context/query), epoch selected on validation
+countries with stock always a candidate. In 3/5 folds nothing beat stock; held-out on
+15 countries, paired: Source+K −.004 to −.008 (1/15 countries improve at K≥32),
+TargetOnlyK +.001 (p>.6). The synthetic prior wins. Fourth and last mechanism closed —
+retrieval, context budget, marginalisation, weight adaptation all hurt or do nothing.
+Detail: `geotabshift/results/FINETUNE_VERDICT.md`.
+
 ## Takeaway
 
 Do not select models on an IID split. Report worst-domain, not just the average. Budget a
