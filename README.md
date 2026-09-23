@@ -51,6 +51,7 @@ Thanks — it makes picking the project back up weeks later far less painful.
 | Who did what | `what_*_did.md` at the repo root |
 | The numbers | `geotabshift/results/*.csv` — start with `TABLE_main.csv` |
 | The figures | `geotabshift/figures/` |
+| A tour of the data | [`geotabshift/notebooks/01_data_exploration.ipynb`](geotabshift/notebooks/01_data_exploration.ipynb) — renders on GitHub, outputs included |
 | The code | `geotabshift/src/` — run order in `geotabshift/run_all.sh` |
 | What the plan asked for vs. what exists | [`geotabshift/PLAN_COVERAGE.md`](geotabshift/PLAN_COVERAGE.md) |
 
@@ -72,6 +73,13 @@ python analysis_starter.py
 
 You should see the headline table, then `macro-country AUROC : 0.8572` and
 `worst country : 0.2096 (CMR)`. If you do, you're set up.
+
+**New to the project?** Start with
+[`notebooks/01_data_exploration.ipynb`](geotabshift/notebooks/01_data_exploration.ipynb). It is
+committed with all outputs and figures, so it reads on GitHub without running anything — the shape
+of the data, the duplicate-row trap, the bimodal coverage that *is* the leakage problem, and how
+prevalence varies by country and administrative tier. Re-running it needs the census (below);
+reading it does not.
 
 This works because **every result is committed**: 2,056 per-country prediction files
 (`country_iso3, y, p`) plus 59 metric tables. You can compute new metrics, run new
@@ -189,6 +197,8 @@ isye6740_project/
     │   ├── preds_matched/          classical models on the identical eval rows
     │   └── preds_region/           region-held-out predictions
     │
+    ├── notebooks/
+    │   └── 01_data_exploration.ipynb   EDA, executed with outputs (needs the census to re-run)
     ├── figures/                    12 figures (PNG + PDF)
     └── data/raw/                   ← the census goes here (not redistributed)
 ```
