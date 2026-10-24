@@ -4,7 +4,7 @@ This repository contains hourly ERA5 weather data, preprocessing notebooks, and 
 
 ## Folder Overview
 
-- `ER5_data/`
+`ER5_data/`
 ERA5 hourly weather data for all 159 Georgia counties from 2020–2022.
 - 01_ERAS_Data_Collection.ipynb — Collects and preprocesses ERA5 weather observations.
 - 02_ERAS_Data_EDA.ipynb — Performs data quality checks, exploratory analysis, and weather visualizations.
