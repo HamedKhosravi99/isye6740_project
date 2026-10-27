@@ -1,4 +1,28 @@
-# ISYE 6740 — GeoTabShift
+# ISYE 6740 — Project repository
+
+> ## ⚠️ The project has pivoted to weather data
+>
+> **Current direction: ERA5 hourly weather for all 159 Georgia counties, 2020–2022**
+> (Catherine Wang, Oct 2026). See [`ER5_data/`](ER5_data/) — data, collection and EDA
+> notebooks, and [`ER5_data/DATA_CHECK.md`](ER5_data/DATA_CHECK.md) for an independent
+> verification of the upload. Proposed topic:
+> [`valentine_weather_proposed_project_topic.md`](valentine_weather_proposed_project_topic.md).
+>
+> **`git-lfs` is required** — the `.nc` files are LFS-tracked and a plain clone will not
+> fetch them:
+> ```bash
+> brew install git-lfs && git lfs install && git lfs pull
+> ```
+>
+> Everything below documents **GeoTabShift**, the earlier phase of this project
+> (tabular foundation models on a local-government web census). It is complete and
+> self-contained in [`geotabshift/`](geotabshift/); kept for reference and because the
+> methodology — leakage auditing, held-out-domain evaluation, country-level statistics —
+> carries over directly to the weather work.
+
+---
+
+## GeoTabShift (earlier phase — complete)
 
 **Stress-testing tabular foundation models under geographic, missingness and domain shift.**
 
