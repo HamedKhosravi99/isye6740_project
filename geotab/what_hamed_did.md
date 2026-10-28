@@ -68,7 +68,7 @@ would rest on. It does not: pure multiple imputation is significantly *worse* th
 native NaN handling (AUROC −.027, p=.010), and the one arm that beats native is
 indistinguishable from a 10-seed ensemble (p>.69). The missingness→miscalibration
 correlation gets stronger, not weaker. Mechanism falsified; proposal not pursued on
-that basis. Detail: `geotabshift/results/MICE_BASELINE_VERDICT.md`.
+that basis. Detail: `results/MICE_BASELINE_VERDICT.md`.
 
 **Domain fine-tuning check (2026-09-13).** Fine-tuned TabPFN on 50 real source
 countries per fold (episode = one country, context/query), epoch selected on validation
@@ -76,7 +76,7 @@ countries with stock always a candidate. In 3/5 folds nothing beat stock; held-o
 15 countries, paired: Source+K −.004 to −.008 (1/15 countries improve at K≥32),
 TargetOnlyK +.001 (p>.6). The synthetic prior wins. Fourth and last mechanism closed —
 retrieval, context budget, marginalisation, weight adaptation all hurt or do nothing.
-Detail: `geotabshift/results/FINETUNE_VERDICT.md`.
+Detail: `results/FINETUNE_VERDICT.md`.
 
 ## Takeaway
 
@@ -85,4 +85,4 @@ few target labels and spend them on calibration first. Do not narrow an in-conte
 learner's context toward the target.
 
 ---
-*Full detail: `geotabshift/paper/GeoTabShift_CRISPDM_Report.pdf`.*
+*Full detail: `paper/GeoTabShift_CRISPDM_Report.pdf`.*

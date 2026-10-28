@@ -364,7 +364,7 @@ the missingness channel outright rather than merely imputing it — changes
 remains.
 
 
-![Leakage sanity experiment, and what drives the leakage-safe IID score](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig1_leakage.pdf){width=0.98\linewidth}
+![Leakage sanity experiment, and what drives the leakage-safe IID score](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig1_leakage.pdf){width=0.98\linewidth}
 
 
 
@@ -546,7 +546,7 @@ neighbourhoods of sampled target anchors and leaves the label mix untouched.
 | core       | LogReg   |       0.8504 |       0.675  |       0.1323 |     0.1567 |  0.5481 | 0.6798 |  -0.0156 |
 
 
-![IID versus country-held-out, X_core](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig2_iid_vs_ood.pdf){width=0.98\linewidth}
+![IID versus country-held-out, X_core](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig2_iid_vs_ood.pdf){width=0.98\linewidth}
 
 
 
@@ -568,7 +568,7 @@ does not share.
 | core       | LogReg   | 0.8661 |       0.8506 |  -0.0154 |   -0.017  |
 
 
-![Degradation under geographic shift](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig3_ood_drop.pdf){width=0.98\linewidth}
+![Degradation under geographic shift](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig3_ood_drop.pdf){width=0.98\linewidth}
 
 
 
@@ -621,7 +621,7 @@ Paired country-level tests (Wilcoxon, Holm-corrected within design):
 | LogReg   |  0.8455 |  0.6057 |  0.1571 | 0.1718 |  0.5729 |
 
 
-![IID, country-held-out and region-held-out](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig12_region_ood.pdf){width=0.98\linewidth}
+![IID, country-held-out and region-held-out](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig12_region_ood.pdf){width=0.98\linewidth}
 
 
 
@@ -671,7 +671,7 @@ Holding out a whole region is barely harder than holding out a country. The pena
 | core       | LogReg   | d_combined_wmean |     0.1525 | 0.2109 |  69 |
 
 
-![Domain distance versus degradation; missingness distance versus miscalibration](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig4_shift_severity.pdf){width=0.98\linewidth}
+![Domain distance versus degradation; missingness distance versus miscalibration](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig4_shift_severity.pdf){width=0.98\linewidth}
 
 
 
@@ -685,7 +685,7 @@ shift here — it is the component that matters.
 ## 5.5 Worst-domain behaviour
 
 
-![Per-country OOD AUROC, sorted by domain distance](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig5_country_heatmap.pdf){width=0.72\linewidth}
+![Per-country OOD AUROC, sorted by domain distance](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig5_country_heatmap.pdf){width=0.72\linewidth}
 
 
 | country   |     n |   auroc |   auprc |    ece |   dDomain |   dMissing |
@@ -725,7 +725,7 @@ Classical baselines on the identical evaluation rows:
 | LogReg   |  0.849  |  0.6734 |  0.1314 | 0.1582 |  0.527  |     14.42 |
 
 
-![Equal-context comparison and its compute cost](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig6_context_budget.pdf){width=0.98\linewidth}
+![Equal-context comparison and its compute cost](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig6_context_budget.pdf){width=0.98\linewidth}
 
 
 
@@ -772,7 +772,7 @@ Classical baselines on the identical evaluation rows:
 | TabPFN    | SACR-noFeature      |  0.7541 |  0.582  |  0.1634 | 0.2016 |
 
 
-![Context-selection strategies and SACR ablations](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig7_retrieval_sacr.pdf){width=0.98\linewidth}
+![Context-selection strategies and SACR ablations](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig7_retrieval_sacr.pdf){width=0.98\linewidth}
 
 
 
@@ -870,7 +870,7 @@ Access to the unlabeled target batch is worth a great deal, which is the practic
 | TabPFN   | TargetOnlyK         | 128 |  0.9259 |  0.0462 | 0.0328 |
 
 
-![K-shot adaptation, recovery of the OOD gap, and recalibration](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig8_fewshot.pdf){width=0.98\linewidth}
+![K-shot adaptation, recovery of the OOD gap, and recalibration](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig8_fewshot.pdf){width=0.98\linewidth}
 
 
 
@@ -962,7 +962,7 @@ borrowed from the support set.
 | core       | Quality90                |   0.2 | 0      | False       |
 
 
-![Label-quality subsets and the missingness stress test](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig9_quality_missingness.pdf){width=0.98\linewidth}
+![Label-quality subsets and the missingness stress test](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig9_quality_missingness.pdf){width=0.98\linewidth}
 
 
 
@@ -1017,11 +1017,11 @@ Settlement class and administrative tier become *more* important out-of-domain:
 those are the portable signals.
 
 
-![Country domain profiles](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig10_country_clusters.pdf){width=0.72\linewidth}
+![Country domain profiles](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig10_country_clusters.pdf){width=0.72\linewidth}
 
 
 
-![Reliability diagrams: IID, country-OOD, region-OOD](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotabshift/figures/fig11_reliability.pdf){width=0.98\linewidth}
+![Reliability diagrams: IID, country-OOD, region-OOD](/Users/hkhosravi7/Documents/GitHub/ISYE 6740/geotab/figures/fig11_reliability.pdf){width=0.98\linewidth}
 
 
 
