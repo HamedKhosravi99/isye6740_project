@@ -1,6 +1,6 @@
 """Which variable should we predict, and does the spatial structure matter?
 
-Reproduces every number in ER5_data/PROPOSED_TASK.md.  Runs in a few minutes on a
+Reproduces every number in ER5_data/TARGET_ANALYSIS.md.  Runs in a few minutes on a
 laptop.
 
     python src/task_diagnostics.py
@@ -165,7 +165,7 @@ def main():
         print(f"  {mode:22s} AUROC = {roc_auc_score(Y, P):.4f}   "
               f"AUPRC = {average_precision_score(Y, P):.4f}   base rate {Y.mean():.3f}")
     ds.close()
-    print("\nSee ER5_data/PROPOSED_TASK.md for what follows from these numbers.")
+    print("\nSee ER5_data/TARGET_ANALYSIS.md.")
 
 
 if __name__ == "__main__":
