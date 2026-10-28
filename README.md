@@ -48,7 +48,8 @@ Thanks — it makes picking the project back up weeks later far less painful.
 | How it was collected | [`ER5_data/01_ERA5_Data_Collection.ipynb`](ER5_data/01_ERA5_Data_Collection.ipynb) |
 | Exploratory analysis | [`ER5_data/02_ERA5_Data_EDA.ipynb`](ER5_data/02_ERA5_Data_EDA.ipynb) |
 | **Is the data OK?** | [`ER5_data/DATA_CHECK.md`](ER5_data/DATA_CHECK.md) — independent verification |
-| Proposed topic | [`valentine_weather_proposed_project_topic.md`](valentine_weather_proposed_project_topic.md) |
+| **Suggested plan** | [`suggested-plan.md`](suggested-plan.md) — CRISP-DM checklist, roles A–E, blocking tasks |
+| Earlier proposal | [`valentine_weather_proposed_project_topic.md`](valentine_weather_proposed_project_topic.md) |
 | Who did what | `what_*_did.md` |
 | Earlier project (archived) | [`geotab/`](geotab/) |
 
