@@ -77,7 +77,7 @@ spatio-temporal papers answer only against weaker baselines.
 **One blocking step, then everything runs in parallel.**
 
 ```
-                    Phase 3 shared package (Person A)
+        Phase 3 shared package — Person A (Drop 1) + Person B (Drop 2), in parallel
                                  │
    ┌──────────────┬──────────────┼──────────────┬──────────────┐
    ▼              ▼              ▼              ▼              ▼
@@ -128,9 +128,17 @@ Additions — **non-blocking, anyone, any time** (good things to do while waitin
 
 ## Phase 3 — Data Preparation  ⛔ the only blocking step
 
-**Owner: Person A.** Shipped in two drops so others are blocked as briefly as possible.
+**Owners: Person A builds Drop 1, Person B builds Drop 2 — at the same time, from day one.**
 
-### Drop 1 — unblocks everyone's model development
+Splitting it matters because this is the only step anyone waits on. The two drops are
+independent: Drop 2 needs only the county coordinates and the wind fields from the raw `.nc`
+file, not A's loader. B writes its outputs to agreed file paths (see *Shared interfaces*), and
+A's loader exposes them — A can stub those paths until B's files land.
+
+B takes Drop 2 because B is its first and heaviest user: the upwind indices feed B's
+upwind-vs-nearest test, and the cold-start protocol defines B's N2 study.
+
+### Drop 1 — Person A — unblocks everyone's model development
 
 - [ ] **Shared loader** — one function every model imports (interface below).
 - [ ] **Temporal split:** 2020 + 2021 for development; validation = blocked weeks sampled across
@@ -146,7 +154,7 @@ Additions — **non-blocking, anyone, any time** (good things to do while waitin
 - [ ] **Shared scorer + prediction file format**, including the block bootstrap.
 - [ ] **Hurdle-head reference** — ~20 lines, optional, so nobody reinvents it.
 
-### Drop 2 — needed only for the with-space variants
+### Drop 2 — Person B — needed only for the with-space variants, N1 and N2
 
 - [ ] **Nearest-5** county indices by haversine distance.
 - [ ] **Upwind-5** county indices per timestep (average u, v over the lag window; displacement
@@ -185,6 +193,8 @@ no training. A also writes the RQ1 section and, at the end, runs the scorer over
 for the combined table — five minutes, blocks no one.
 
 ### Person B — Trees + tabular foundation models + **N2**
+
+B also builds Phase 3 Drop 2, so B's explore menu is deliberately light — pick at most one.
 
 | | model | no-space control |
 |---|---|---|
@@ -296,6 +306,19 @@ load(split: str, horizon: int) -> dict
 #            origin_time, county_id
 ```
 
+**Drop 2 artefacts** — written by B, read by A's loader. Agree these paths on day one:
+
+```
+data/spatial/nbr_idx.npy            [159, 5]           nearest-5
+data/spatial/upwind_idx.npy         [T, 159, 5]        upwind-5 per timestep
+data/spatial/adjacency_distance.npy [159, 159]         distance-weighted
+data/spatial/grid_mask.npy          [18, 19]           occupied grid cells
+data/spatial/static.parquet         159 rows           elevation, rainfall climatology
+data/spatial/folds.json             county -> fold     buffered spatial folds
+data/spatial/cold_start.json        K -> history cut-off per held-out county
+src/spatial.py                      wind_frame(t) -> [159, 159, 2]
+```
+
 **Prediction file** — one per model × horizon × split:
 
 ```
@@ -316,8 +339,10 @@ compare(file_a, file_b)                                   # paired difference, b
 
 | | blocks | who waits | how long |
 |---|---|---|---|
-| **Phase 3, Drop 1** (A) | everyone's model training | B, C, D, E | until Drop 1 ships |
-| **Phase 3, Drop 2** (A) | only the with-space variants, N1 and N2 | B, C, D, E | they build and debug their no-space controls meanwhile |
+| **Phase 3, Drop 1** (A) | everyone's model training | C, D, E (B is busy on Drop 2) | until Drop 1 ships |
+| **Phase 3, Drop 2** (B) | only the with-space variants, N1 and N2 | C, D, E | built in parallel with Drop 1, so usually little or no extra wait; controls can be built meanwhile |
+
+Drop 1 and Drop 2 do **not** depend on each other — they meet only at the agreed file paths.
 
 That's all. After Drop 1, no person waits on another.
 
@@ -325,8 +350,8 @@ That's all. After Drop 1, no person waits on another.
 
 | person | can do meanwhile |
 |---|---|
-| **A** | building Phase 3 — ship Drop 1 first |
-| **B** | prototype LightGBM on the features in `src/task_diagnostics.py`; get TabPFN/TabICL running on a small slice |
+| **A** | building Drop 1 |
+| **B** | building Drop 2 — nearest/upwind indices first, since C, D and E want them soonest |
 | **C** | build the transformer on raw `.nc` windows; prototype the WCA bias MLP on random wind fields |
 | **D** | write the GCN layer against random tensors of the right shape |
 | **E** | build the grid mask and ConvLSTM on raw `.nc` fields |
@@ -338,7 +363,7 @@ That's all. After Drop 1, no person waits on another.
 
 | risk | what it means | mitigation |
 |---|---|---|
-| Phase 3 slips | it is the only blocker | ship Drop 1 early and small; others prototype on raw `.nc` meanwhile |
+| Phase 3 slips | it is the only blocker | split across A and B in parallel; ship Drop 1 early and small; others prototype on raw `.nc` meanwhile |
 | N1 shows no gain over isotropic bias | "wind direction adds nothing at this resolution" | the ablations make that a clean result; the learned-bias plot is still informative |
 | N1 turns out to exist already | the claim shrinks to N2 + N3 | read arXiv 2511.20257 and the wind-GCN paper *before* the write-up, not after |
 | Upwind ≈ nearest | likely: 10 m wind isn't steering flow, and at 2–4 m/s a 3 h displacement is under one 28 km cell | B's early comparison tells everyone; longer horizons are where direction should matter |
