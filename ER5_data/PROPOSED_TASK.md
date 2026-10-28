@@ -5,13 +5,13 @@ performance"* — only works if the task is fixed first and is hard enough that 
 differ. I ran the diagnostics on the uploaded data to settle both. All numbers below are
 reproducible from `ER5_data/` in a few minutes.
 
-**Short version: predict precipitation, not temperature. Train on 2020–21, test on 2022.**
+**Short version: predict precipitation. Train on 2020–21, test on 2022.**
 
 ---
 
-## 1. Temperature is the obvious choice and it is the wrong one
+## 1. Why not temperature — the default first instinct for weather data
 
-Two separate problems, both fatal for a model comparison.
+Nobody has proposed a target yet, and temperature is where most people would start. It has two separate problems, both fatal for a model comparison.
 
 **It is temporally easy.** Persistence (copy the last value) already explains most of it:
 
@@ -21,7 +21,7 @@ Two separate problems, both fatal for a model comparison.
 
 At +1 h everything ties at R² ≈ 0.98. The +24 h value *rises* back to 0.81 because the
 diurnal cycle makes "same hour yesterday" a strong guess. Only +12 h is genuinely hard, and
-there a simple hour-of-year climatology already gets **0.661**.
+there a plain month-by-hour climatology already gets **0.731**.
 
 **It is spatially trivial, which kills the part we care about.** Georgia is 562 km across and
 temperature barely decorrelates over that distance:
@@ -66,14 +66,22 @@ And as occurrence — **will it rain more than 1 mm in the next 6 h?** (base rat
 
 Three things make this the right task:
 
-1. **Trivial baselines fail.** Persistence is *worse than predicting the mean* (R² = −0.27);
-   climatology is also negative (−0.70). Anything a model achieves is earned.
+1. **Trivial baselines fail.** Persistence is *worse than predicting the mean* (R² = −0.27),
+   and a month-by-hour climatology is no better than the mean (R² = −0.015; as an occurrence
+   classifier, AUROC 0.60). Anything a model achieves is earned. *(A day-of-year climatology
+   looks far worse, −0.82, but that is an artefact of fitting it on two years — a storm on one
+   calendar day in 2020 becomes a "prediction" for the same day in 2022. Don't use it.)*
 2. **Space genuinely matters.** Neighbours add +0.06 R² and +0.021 AUROC over own history, and
    neighbours *alone* beat own history — the opposite of temperature. Weather moves across the
    state, so upstream counties carry real information.
 3. **There is headroom.** Ridge and logistic regression reach R² 0.35 / AUROC 0.93. A model
    that handles the spatial graph, non-linearity and the zero-inflation properly should do
    better — which means the comparison will actually separate methods.
+
+One caveat to carry into the write-up: ERA5 precipitation comes from the reanalysis's own
+short-range forecast rather than from assimilated rain-gauge observations, and it is the
+least reliable of the eight variables. We would be predicting ERA5's precipitation field,
+and should say so rather than claim to forecast observed rainfall.
 
 Note the other six variables give the single biggest jump (+0.08 R², +0.080 AUROC). Water
 vapour, cloud cover and wind matter; this is a multivariate problem, not a precipitation-only
@@ -83,8 +91,10 @@ autoregression.
 
 **Data.** `georgia_county_2020_2022.nc`, all 159 counties, 8 variables, hourly.
 
-**Split.** Train 2020–2021 (17,520 h), test 2022 (8,754 h). Strictly chronological — no
-shuffling, no random splits. Use the last 10% of training as validation for early stopping.
+**Split.** Train 2020–2021 (17,544 h), test 2022 (8,760 h). Strictly chronological — no
+shuffling, no random splits. Drop the last 6 training hours, whose targets reach into 2022,
+so no test-period value is ever seen in training. Use the last 10% of training as
+validation for early stopping.
 
 **Two tasks.**
 - **T1 regression** — total mm over the next 6 h. Report RMSE, MAE, R².
@@ -99,8 +109,9 @@ doing anything.
 
 **Two evaluation settings.**
 - **Temporal** — the 2022 holdout. The main result.
-- **Spatial (optional, more interesting)** — hold out whole counties and predict them from
-  their neighbours. "Neighbours only" already gets R² 0.263 / AUROC 0.849, so it is feasible,
+- **Spatial (optional, more interesting)** — hold out whole counties and *forecast* them
+  from their neighbours' past and present (not interpolate them at the same instant, which
+  is a much easier problem). "Neighbours only" already gets R² 0.263 / AUROC 0.849, so it is feasible,
   and it directly tests the spatial claim. **If we do this, the seven county pairs that share
   an ERA5 grid cell must go in the same fold** (see `DATA_CHECK.md`) — otherwise a county is
   predicted from a byte-identical copy of itself and the result is meaningless.
@@ -118,7 +129,7 @@ in how much they use the spatial structure:
 | 1 | gradient boosting (LightGBM/XGBoost) on lag + neighbour features | hand-built neighbour features |
 | 2 | sequence model per county (LSTM / GRU / temporal CNN) | not at all — the temporal-only control |
 | 3 | graph neural network (counties as nodes, adjacency from shapefile or k-NN) | learned over the graph |
-| 4 | ConvLSTM / spatio-temporal transformer on the 0.25° grid | learned over the grid |
+| 4 | ConvLSTM / spatio-temporal transformer on the 0.25° grid | learned over the grid — note the 152 county cells fill only 44% of an 18 × 19 bounding rectangle, so this needs a mask for the empty cells |
 | 5 | classical geostatistics (kriging / Gaussian process) | explicit covariance |
 
 The **temporal-only control (2) is the most important one** — without it we cannot claim the
