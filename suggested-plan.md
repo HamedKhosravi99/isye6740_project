@@ -62,6 +62,33 @@ statistics that respect spatial dependence (159 correlated counties ≈ 20–40 
 This answers, per architecture and per horizon, how much space actually buys — a question most
 spatio-temporal papers answer only against weaker baselines.
 
+### N4 — Is useful spatial information local or global, and does it change with season? · *empirical* · owner: Person A
+
+Every spatial model in this plan assumes the useful information is **local**: nearby counties,
+graph neighbours, a convolution kernel. An alternative is that it is **global**: the statewide
+weather situation (a "regime") sets the odds of rain everywhere at once. N4 compares the two
+under the same no-space control, by season and horizon.
+
+Initial checks on our data (`src/structure_diagnostics.py`) say both are plausible and that the
+balance should shift with season:
+
+- **Spatial structure changes with season.** Correlation at 100–150 km is 0.44 in summer against
+  ~0.65 in other seasons; the leading EOF explains 32% in summer against 53–57%; nine-region
+  maps drawn from each season agree only moderately (ARI 0.34–0.55). Summer rain is convective
+  and local; frontal rain in other seasons is organised at large scale.
+- **Weather regimes carry information.** Eight regimes learned (GMM) from the *non-precipitation*
+  variables, training years only, give a chance of > 1 mm in the next 6 h ranging from 0.000 to
+  0.427 (base rate 0.138). Adding the regime probabilities to a county's own history raises
+  AUROC from 0.872 to 0.889.
+
+Hypothesis to test, not assume: global information matters more in summer, local information
+more in frontal seasons.
+
+Closest prior work: regime-conditioned forecasting and mixture-of-experts gated by regime
+(arXiv 2509.11459; RMM-VAE, NeurIPS 2023 workshop); seasonal precipitation regionalization (HESS
+2008). We use both as methods. What is not found is the local-vs-global comparison under one
+controlled design.
+
 ### Not claimed as novel
 
 - **Wind-weighted GCNs** — exist; we use them as a baseline.
@@ -69,6 +96,25 @@ spatio-temporal papers answer only against weaker baselines.
   2511.20257 reports attention shifting westward with lead time). We still run the check on our
   models, as a diagnostic, and cite it.
 - **Spatial hold-out** — standard spatial cross-validation (Roberts et al. 2017).
+- **Regime-conditioned forecasting / mixture of experts by regime** — exists; used as a method in N4.
+- **Data-driven and seasonal regionalization** — established climatology; used as a method in N4.
+
+---
+
+## Professor's guidance and where it lands
+
+From a conversation with the instructor, who said the current scope is strong enough for a class
+project:
+
+| guidance | where it is in the plan |
+|---|---|
+| "Graph spatial — RNN and GNN together, start with that" | Person D's starting model is a GCN with an LSTM/GRU temporal encoder |
+| GNNs suffer from oversmoothing; use a properly sized model | Person D: 1–2 graph layers with residual connections |
+| GAT was popular, less so now | Person D: GAT stays optional |
+| Distance between specific counties | distance-weighted adjacency (Drop 2; Person D) |
+| Divide the map into regions, treat regions as nodes, connect adjacent regions; look at how Google DeepMind predicts weather | Person A learns the regions; Person D's optional region-node graph follows GraphCast's coarse mesh; GraphCast and GenCast in related work |
+| Boosting and random forest — how they fit the data | Person B: random forest added; learning curves and feature importance |
+| Not only GNNs; uses beyond prediction | Person A's region and regime maps; Person B's feature importance; Person E's Bayesian hierarchical model |
 
 ---
 
@@ -81,9 +127,10 @@ spatio-temporal papers answer only against weaker baselines.
                                  │
    ┌──────────────┬──────────────┼──────────────┬──────────────┐
    ▼              ▼              ▼              ▼              ▼
-Baselines +    Trees +       Transformers     Graphs        Grid &
-TS foundation  tabular FMs   + WCA (N1)                     sequence
-models (A)     + N2 (B)      (C)              (D)           (E)
+Regions,       Trees, RF,    Transformers    GNN + LSTM     Grid &
+regimes,       tabular FMs   + WCA (N1)                     sequence,
+local vs       + N2 (B)      (C)              (D)           Bayesian
+global, N4 (A)                                              hierarchical (E)
    │              │              │              │              │
    └──────────────┴──────────────┴──────────────┴──────────────┘
                                  │
@@ -103,10 +150,12 @@ own models with the shared scorer under the universal settings in Phase 5.
   - **RQ1** Why precipitation rather than temperature?
   - **RQ2** Within each architecture, does spatial information help — and at which horizons?
   - **RQ3** Which mechanism carries it: fixed isotropic (GCN-iso, convolutions), fixed directional
-    (upwind features, GCN-wind), learned (attention, adaptive graphs), or learned in the wind's
-    frame (WCA, **N1**)?
+    (upwind features, GCN-wind), learned (attention, adaptive graphs), learned in the wind's
+    frame (WCA, **N1**), or global (statewide weather regime, leading EOFs — **N4**)?
   - **RQ4** Can we forecast a county we never trained on — zero-shot (spatial hold-out) and with
     only K hours of history (cold start, **N2**)?
+  - **RQ5** Is the useful spatial information local or global, and does that change with
+    season (**N4**)?
 - [ ] Agree up front that a clean negative counts: "space does not help this architecture at this
   horizon" is a result, because the control is clean.
 - [ ] Scope: we predict ERA5's precipitation field. ERA5 precipitation is forecast-model output
@@ -177,28 +226,48 @@ Each person owns one family: a **core** set (required) and an **explore** menu (
 what interests you). Every model, core or explore, follows the Phase 5 settings and is run with
 its no-space control where that is meaningful.
 
-### Person A — Baselines + time-series foundation models
+### Person A — Regions, regimes, and local vs global + **N4**
 
-| | model | no-space control / role |
+A builds Phase 3 Drop 1 first (deliberately small), then this. A's work is the project's
+unsupervised-learning pillar — PCA/EOF, spectral clustering and Gaussian mixtures are core course
+methods — and it produces results that are useful beyond prediction.
+
+| | what | no-space control / role |
 |---|---|---|
-| core | persistence · 24 h persistence · month×hour climatology | the floor |
-| core | ridge / logistic on own history | linear floor |
-| core | **Lagrangian persistence** — advect the current field along the wind (pySTEPS-style) | physics baseline with space |
-| explore | **DLinear** (Zeng et al. 2023) | strong linear time-series baseline |
-| explore | **VAR** across counties | classical spatio-temporal statistics |
-| explore | **Chronos-Bolt, TimesFM, Moirai** zero-shot | univariate own history = control; + neighbour covariates where the model supports them |
+| core | **Regions**: spectral clustering on the county correlation graph, EOF/PCA, k-means / GMM; compare with NOAA's nine Georgia climate divisions (adjusted Rand index); repeat per season | deliverable: region maps |
+| core | **Regimes**: GMM on the leading EOFs of the non-precipitation state at the forecast origin, fit on training years; describe each regime by its composite pressure, wind and water-vapour pattern and its rain probability | deliverable: regime catalogue |
+| core | **Regime models**: own history + regime probabilities; regime-gated mixture of experts (one expert per regime) | own history only |
+| core | **Low-rank model**: forecast the leading ~10 EOF score series (linear dynamical system / Kalman filter, or VAR), then reconstruct all 159 counties | own history only |
+| core | **N4 contrast**: one fixed simple model, four inputs — own · own + local (nearest-5) · own + global (regime / EOF) · own + both — by season and horizon | own history only |
+| core | quick baselines: persistence · 24 h persistence · month×hour climatology · Lagrangian persistence | the floor |
+| explore | **HMM** over regimes — how persistent, and how predictable, is the regime itself? | — |
+| explore | **Multi-scale reconciliation** (MinT): coherent county / region / state forecasts; learned vs NOAA vs seasonal hierarchy | — |
+| explore | **DMD / Koopman** forecasting in EOF space | own history only |
+| explore | Chronos-Bolt, TimesFM, Moirai zero-shot | univariate own history |
 
-A's modelling load is lighter on purpose: Phase 3 is front-loaded, and the foundation models need
-no training. A also writes the RQ1 section and, at the end, runs the scorer over everyone's files
-for the combined table — five minutes, blocks no one.
+Two controls that keep N4 honest:
 
-### Person B — Trees + tabular foundation models + **N2**
+- **Regime vs raw variables.** The regime is a compressed summary of the other variables, which
+  already help a lot. Compare own + regime against own + the county's own other variables, and
+  against own + the raw statewide state. A regime that only matches the raw state is still
+  useful (8 interpretable numbers instead of hundreds) but is not extra information.
+- **No leakage.** Regimes and EOFs are fit on training years only and computed from variables at
+  the forecast origin.
+
+A's regions and regimes are offered to Persons D and E (region nodes, a hierarchy level) but are
+never required — both can fall back on NOAA's climate divisions, so this adds no blocking.
+A also writes the RQ1 section and, at the end, runs the shared scorer over all prediction files
+for the combined table.
+
+### Person B — Trees, random forest, tabular foundation models + **N2**
 
 B also builds Phase 3 Drop 2, so B's explore menu is deliberately light — pick at most one.
 
 | | model | no-space control |
 |---|---|---|
 | core | **LightGBM**: own + nearest-5 · own + upwind-5 | own-history features only |
+| core | **Random forest**: own + nearest-5 · own + upwind-5 | own-history features only |
+| core | **How the trees fit the data**: learning curves, train-vs-validation gap, and SHAP / permutation importance — which variables, lags and neighbours matter, and whether upwind or nearest matters more, by horizon and season | — |
 | core | **N2 cold-start study** across K = 24, 72, 168 | — |
 | core | **TabPFN-TS-style / TabICL** in-context, with neighbour features as context | own-history features only |
 | explore | **XGBoost, CatBoost** | own-history features only |
@@ -225,10 +294,16 @@ the control must be masked attention **and** own-history input.
 
 ### Person D — Graph neural networks
 
+Following the instructor's advice, the starting point is a GNN and an RNN together: an
+LSTM/GRU encodes each county's history, and graph layers mix information across counties
+(DCRNN / GConvLSTM style). Keep it to 1–2 graph layers with residual connections — deeper GCNs
+oversmooth, making neighbouring counties' predictions indistinguishable.
+
 | | model | no-space control |
 |---|---|---|
-| core | **GCN-iso** — distance-weighted adjacency | identity adjacency |
-| core | **GCN-wind** — directed, wind-weighted adjacency (baseline for N1) | identity adjacency |
+| core | **GCN-iso + LSTM** — distance-weighted adjacency | identity adjacency |
+| core | **GCN-wind + LSTM** — directed, wind-weighted adjacency (baseline for N1) | identity adjacency |
+| explore | **Region-node graph** — counties pass messages through region nodes and adjacent regions (the coarse-mesh idea in DeepMind's GraphCast); regions from Person A or NOAA's climate divisions | identity adjacency |
 | explore | **GAT, GraphSAGE** | identity adjacency |
 | explore | **DCRNN** (Li et al. 2018) — diffusion convolution + RNN | identity adjacency |
 | explore | **STGCN** (Yu et al. 2018) | identity adjacency |
@@ -249,6 +324,7 @@ Apple MPS.
 | core | **LSTM / TCN per county** — the pure temporal reference for all families | temporal-only by design |
 | explore | **TrajGRU** (Shi et al. 2017) — location-variant connections, designed for precipitation nowcasting | 1×1 kernels |
 | explore | **PredRNN** (Wang et al. 2017) | 1×1 kernels |
+| core | **Bayesian hierarchical spatial model** — county effects within regions plus a spatial random effect (e.g. CAR / BYM); compares a traditional statistical model with the ML/DL families; regions from Person A or NOAA's climate divisions | no spatial random effect |
 | explore | **conformal prediction** over everyone's prediction files — distribution-free intervals; does coverage hold per county and under shift? | post-hoc; blocks no one |
 
 The 7 county pairs sharing a grid cell get identical predictions by construction; empty grid cells
@@ -344,6 +420,9 @@ compare(file_a, file_b)                                   # paired difference, b
 
 Drop 1 and Drop 2 do **not** depend on each other — they meet only at the agreed file paths.
 
+A's regions and regimes are optional inputs for D and E, never blocking: both can use NOAA's
+nine climate divisions until (or instead of) A's regions.
+
 That's all. After Drop 1, no person waits on another.
 
 **While waiting for Drop 1:**
@@ -363,6 +442,7 @@ That's all. After Drop 1, no person waits on another.
 
 | risk | what it means | mitigation |
 |---|---|---|
+| Regime gain is just the other variables, compressed | N4's "global" effect is not extra information | the regime-vs-raw-variables control in Person A's section |
 | Phase 3 slips | it is the only blocker | split across A and B in parallel; ship Drop 1 early and small; others prototype on raw `.nc` meanwhile |
 | N1 shows no gain over isotropic bias | "wind direction adds nothing at this resolution" | the ablations make that a clean result; the learned-bias plot is still informative |
 | N1 turns out to exist already | the claim shrinks to N2 + N3 | read arXiv 2511.20257 and the wind-GCN paper *before* the write-up, not after |
@@ -389,6 +469,19 @@ That's all. After Drop 1, no person waits on another.
   (TabPFN-TS) — [arXiv 2501.02945](https://arxiv.org/html/2501.02945v2)
 - Time series foundation models for cold-start photovoltaic forecasting —
   [arXiv 2606.07457](https://arxiv.org/pdf/2606.07457)
+
+**Added for the instructor's guidance and N4**
+- Lam et al., GraphCast: learning skillful medium-range global weather forecasting, *Science* 2023
+- Price et al., GenCast: probabilistic weather forecasting with machine learning, *Nature* 2025
+- Knowledge-guided adaptive mixture of experts for precipitation prediction —
+  [arXiv 2509.11459](https://papers.cool/arxiv/2509.11459)
+- Machine learning for weather regimes (RMM-VAE) —
+  [NeurIPS 2023 workshop](https://discovery.ucl.ac.uk/10186653/1/NeurIPS2023_MLforWeatherRegimes_YKovalchuk.pdf)
+- Seasonal precipitation regionalization —
+  [HESS 12, 1309, 2008](https://hess.copernicus.org/articles/12/1309/2008/)
+- Michelangeli, Vautard & Legras 1995 (weather regimes by clustering) · von Luxburg 2007
+  (spectral clustering) · Wickramasuriya, Athanasopoulos & Hyndman 2019 (MinT reconciliation) ·
+  Besag, York & Mollié 1991 (BYM) · NOAA NCEI climate divisions
 
 **Model families** (cite from the original papers)
 Zeng et al. 2023 (DLinear) · Nie et al. 2023 (PatchTST) · Liu et al. 2024 (iTransformer) ·
