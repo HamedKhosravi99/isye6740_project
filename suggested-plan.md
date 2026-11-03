@@ -111,8 +111,8 @@ project:
 | "Graph spatial — RNN and GNN together, start with that" | Person D's starting model is a GCN with an LSTM/GRU temporal encoder |
 | GNNs suffer from oversmoothing; use a properly sized model | Person D: 1–2 graph layers with residual connections |
 | GAT was popular, less so now | Person D: GAT stays optional |
-| Distance between specific counties | distance-weighted adjacency (Drop 2; Person D) |
-| Divide the map into regions, treat regions as nodes, connect adjacent regions; look at how Google DeepMind predicts weather | Person A learns the regions; Person D's optional region-node graph follows GraphCast's coarse mesh; GraphCast and GenCast in related work |
+| Distance between specific counties | distance matrix and distance-weighted adjacency (Phase 3); Person D |
+| Divide the map into regions, treat regions as nodes, connect adjacent regions; look at how Google DeepMind predicts weather | NOAA's nine climate divisions, region adjacency and county contiguity are ready in Phase 3; Person A learns data-driven regions; Person D's optional region-node graph follows GraphCast's coarse mesh; GraphCast, GenCast and DGMR (DeepMind's precipitation nowcasting) in related work |
 | Boosting and random forest — how they fit the data | Person B: random forest added; learning curves and feature importance |
 | Not only GNNs; uses beyond prediction | Person A's region and regime maps; Person B's feature importance; Person E's Bayesian hierarchical model |
 
@@ -120,10 +120,11 @@ project:
 
 ## How the work is organised
 
-**One blocking step, then everything runs in parallel.**
+**One blocking step — now done ([`SHARED_PACKAGE.md`](SHARED_PACKAGE.md)) — then everything runs
+in parallel.**
 
 ```
-        Phase 3 shared package — Person A (Drop 1) + Person B (Drop 2), in parallel
+        Phase 3 shared package — done (SHARED_PACKAGE.md)
                                  │
    ┌──────────────┬──────────────┼──────────────┬──────────────┐
    ▼              ▼              ▼              ▼              ▼
@@ -160,7 +161,9 @@ own models with the shared scorer under the universal settings in Phase 5.
   horizon" is a result, because the control is clean.
 - [ ] Scope: we predict ERA5's precipitation field. ERA5 precipitation is forecast-model output
   consistent with ERA5 wind, so gains from wind features may overstate transfer to observed
-  rainfall. No causal claims.
+  rainfall. ERA5 analyses at hour t come from a 12-hour 4D-Var window, so inputs carry some
+  information from observations up to ~12 h later — skill is somewhat optimistic relative to
+  real time. No causal claims.
 
 ## Phase 2 — Data Understanding
 
@@ -175,50 +178,57 @@ Additions — **non-blocking, anyone, any time** (good things to do while waitin
 - [ ] Zero-fraction by season × hour (54% overall).
 - [ ] Wind rose — does weather arrive from a consistent direction? (Directly relevant to N1.)
 
-## Phase 3 — Data Preparation  ⛔ the only blocking step
+## Phase 3 — Data Preparation  ✅ done
 
-**Owners: Person A builds Drop 1, Person B builds Drop 2 — at the same time, from day one.**
+Built in one go; 33 tests. **How to use it: [`SHARED_PACKAGE.md`](SHARED_PACKAGE.md).**
+Code: `src/data.py`, `src/spatial.py`, `src/score.py`, `src/heads.py`, `src/baselines.py`;
+artefacts in `data/spatial/`; tests in `tests/`.
 
-Splitting it matters because this is the only step anyone waits on. The two drops are
-independent: Drop 2 needs only the county coordinates and the wind fields from the raw `.nc`
-file, not A's loader. B writes its outputs to agreed file paths (see *Shared interfaces*), and
-A's loader exposes them — A can stub those paths until B's files land.
+### Drop 1 — loader, splits, targets, scorer
 
-B takes Drop 2 because B is its first and heaviest user: the upwind indices feed B's
-upwind-vs-nearest test, and the cold-start protocol defines B's N2 study.
+- [x] **Shared loader** — `load(split, horizon)` for sequence / graph / grid models, `tabular()`
+  with named columns for trees.
+- [x] **Temporal split:** train = 2020–21 minus validation and embargo; validation = 13 weeks,
+  every 4th 7-day block of 2021; test = 2022. **Embargo 96 h** (72 h input + 24 h target): no hour
+  of data is in both a training and a validation/test sample. *(3 days was not enough.)*
+- [x] **Common evaluation origins** (`test_common`): 4 a day, **rotating through the hours** —
+  a fixed 00/06/12/18 subset would put half the origins on ERA5's 06/18 UTC forecast seam.
+- [x] **Targets:** per-hour increments for 1, 3, 6, 12, 24 h on the same origins; occurrence =
+  total > **H/6 mm** (1 mm in 6 h; base rates 0.12–0.23 across horizons). Verified that
+  precipitation at hour t is the rain in the hour *ending* at t, so it is a legal input.
+- [x] **Own-history features:** 8 variables × 72 h, cyclic hour-of-day and day-of-year, static
+  fields. Rain climatology is opt-in (it is label information for held-out counties).
+- [x] **Conventions:** `lon − 360`; precipitation clipped at 0 and `log1p`; scalers fitted on
+  train only (with `fold=k`, on that fold's training counties only).
+- [x] **Scorer + prediction format:** completeness and truth checks (catches shifted labels),
+  per-county-then-mean metrics, weekly block bootstrap shared across files, seeds, seasons,
+  Holm.
+- [x] **Hurdle head** — gate at the occurrence threshold.
 
-### Drop 1 — Person A — unblocks everyone's model development
+### Drop 2 — spatial artefacts
 
-- [ ] **Shared loader** — one function every model imports (interface below).
-- [ ] **Temporal split:** 2020 + 2021 for development; validation = blocked weeks sampled across
-  all of 2021; 2022 = test. 3-day embargo at each boundary.
-- [ ] **Common evaluation origins:** a fixed subset of test origins (every 6th hour) that **every
-  model reports on**, so expensive models (foundation models, large transformers) are comparable
-  with cheap ones.
-- [ ] **Targets:** per-hour increments for horizons 1, 3, 6, 12, 24 h (cumulative-summed so totals
-  stay monotone in the horizon); occurrence labels with a threshold that scales with horizon.
-- [ ] **Own-history features:** 8 variables × 72 h, cyclic hour-of-day and day-of-year, lat, lon.
-- [ ] **Conventions:** `lon − 360`; clip precipitation at 0; `log1p` on precipitation inputs;
-  scalers fit on training data only.
-- [ ] **Shared scorer + prediction file format**, including the block bootstrap.
-- [ ] **Hurdle-head reference** — ~20 lines, optional, so nobody reinvents it.
+- [x] **Nearest-5** distinct grid cells (twins never count as each other's neighbours).
+- [x] **Upwind-5** per hour, from wind ≤ t; computed in seconds rather than stored. 17 % of rows
+  fall back to nearest-5 (upstream point outside Georgia) and are flagged.
+- [x] **Wind frame** for N1, computed per batch; **one shared upwind kernel**, row-normalised,
+  for D's GCN-wind and C's fixed-kernel ablation.
+- [x] **Graphs and grid:** distance matrix and Gaussian adjacency; county **contiguity** (Census
+  2025) for CAR/BYM; **NOAA's nine climate divisions** with region adjacency (the fallback
+  regions for D and E); 18 × 19 grid index and mask.
+- [x] **Static features:** elevation from ERA5's own surface geopotential (same grid — no SRTM
+  needed), orography std, land-sea mask, lake cover.
+- [x] **Spatial folds:** 5 contiguous latitude bands of whole grid rows, 50 km buffer, twins
+  together. Tuned on validation × training counties; held-out labels never used, their inputs
+  available throughout.
+- [x] **Cold-start protocol:** 12 monthly episodes in 2022 (and 13 on validation weeks for
+  tuning); the K hours before each evaluation window are the history, so every K is scored on
+  the same rows; the information set is written down in `SHARED_PACKAGE.md`.
 
-### Drop 2 — Person B — needed only for the with-space variants, N1 and N2
-
-- [ ] **Nearest-5** county indices by haversine distance.
-- [ ] **Upwind-5** county indices per timestep (average u, v over the lag window; displacement
-  τ · 3600 · (u, v) m, ÷ 111 320 for latitude, ÷ (111 320 · cos φ) for longitude, sign −τ; wind
-  only from ≤ t; points displaced outside Georgia fall back to nearest-5 and are flagged).
-- [ ] **Wind-frame geometry for N1:** for every county pair and timestep, along-wind and
-  cross-wind displacement (or the function to compute it on the fly — the full tensor is
-  26 304 × 159 × 159 × 2).
-- [ ] **Graph and grid artefacts:** distance matrix, distance-weighted adjacency, 18×19 grid mask
-  (152 of 342 cells occupied).
-- [ ] **Static features:** elevation (SRTM lookup — not in ERA5) and rainfall climatology.
-- [ ] **Spatial folds** for RQ4: five contiguous north-to-south bands with a 50 km buffer excluded
-  from training; the 7 duplicate county pairs kept in the same fold.
-- [ ] **Cold-start protocol** for N2: for each held-out county, the first K hours of its test period
-  are available as history (K = 24, 72, 168); the rest is evaluated.
+**Changed from the original Phase 3 text:** embargo 96 h, not 3 days; rotating common origins;
+elevation from ERA5, not SRTM; upwind computed, not stored; cold start = K labelled hours of
+the new county with ordinary inputs, scored on fixed episodes (originally "the first K hours of
+the test period"); spatial folds via `fold(k)` / `load(..., fold=k)` instead of
+`load("fold0")`; no refit on train + validation; climatology opt-in.
 
 ## Phase 4 — Modelling  ✅ fully parallel
 
@@ -228,7 +238,7 @@ its no-space control where that is meaningful.
 
 ### Person A — Regions, regimes, and local vs global + **N4**
 
-A builds Phase 3 Drop 1 first (deliberately small), then this. A's work is the project's
+Phase 3 is built, so A starts here. A's work is the project's
 unsupervised-learning pillar — PCA/EOF, spectral clustering and Gaussian mixtures are core course
 methods — and it produces results that are useful beyond prediction.
 
@@ -261,7 +271,7 @@ for the combined table.
 
 ### Person B — Trees, random forest, tabular foundation models + **N2**
 
-B also builds Phase 3 Drop 2, so B's explore menu is deliberately light — pick at most one.
+Phase 3 is built, so B starts here; pick freely from the explore menu.
 
 | | model | no-space control |
 |---|---|---|
@@ -340,14 +350,14 @@ comparable without anyone coordinating.
 | **Data** | the shared loader only — no private preprocessing |
 | **Tuning** | training and validation data only |
 | **Test set** | 2022, run **once**, after your model is final (it was touched once for target selection — say so in the report) |
-| **Origins** | report on the common evaluation origins (every 6th hour); full test set too if your model is cheap |
+| **Origins** | report on `test_common` (4 origins a day, rotating through the hours); full test set too if your model is cheap |
 | **Horizons** | 6 h is primary and required; 1, 3, 12, 24 h for at least your best with-space variant and your control |
 | **Required runs** | core models with their no-space control, at the same tuning budget |
-| **Seeds** | 3 for your headline variant and control; 1 is fine for explore models |
-| **Metrics** | via the shared scorer: amount RMSE (with and without the top 1% of events — Hurricane Ian's remnants in Sept 2022 will otherwise dominate), MAE flagged; occurrence AUROC, AUPRC, Brier, ECE |
+| **Seeds** | 3 for your headline variant and control (`__s<seed>` in the file name; `compare` averages them); 1 is fine for explore models |
+| **Metrics** | via the shared scorer. Headline: amount RMSE; occurrence AUROC, AUPRC, Brier. Diagnostic: ECE (pooled), bias. Descriptive only: MAE, and RMSE without the top 1 % of observed totals (it conditions on the outcome). The big 2022 events are the 16 Jan storm and Tropical Storm Nicole (11 Nov); Ian's remnants were minor here |
 | **Aggregation** | per county, then averaged — never pooled over rows; report the worst county too |
 | **Uncertainty** | the scorer's block bootstrap over weeks, resampled jointly across all counties |
-| **RQ4** | spatial models run once on the five shared spatial folds; N2 uses the shared cold-start protocol |
+| **RQ4** | spatial models run once on the five shared spatial folds, tuned on validation × training counties; held-out labels never used, inputs available throughout. N2 uses the shared cold-start protocol and its information set, tuned on the validation episodes |
 | **Compute** | report parameter count, training time, hardware |
 | **Output** | one prediction file per model × horizon × split, in the shared format |
 | **Write-up** | your section of the report: what you built, with-space vs control, horizon curve, RQ4 result |
@@ -359,82 +369,45 @@ correction over the pre-registered contrasts.
 ## Phase 6 — Reproducibility
 
 - [ ] Everyone imports the shared loader and scorer.
-- [ ] Prediction files committed under `results/preds/`.
+- [ ] Prediction files committed under `results/preds/` (Git LFS; each test file with its val file).
 - [ ] `what_<yourname>_did.md` per person (see README housekeeping).
 - [ ] The final report is assembled from each person's section plus the combined table.
 
 ---
 
-## Shared interfaces — part of Phase 3, Drop 1
-
-**Loader**
+## Shared interfaces — as built (details in [`SHARED_PACKAGE.md`](SHARED_PACKAGE.md))
 
 ```python
-load(split: str, horizon: int) -> dict
-#   split    in {"train", "val", "test", "test_common", "fold0", ..., "fold4"}
-#   returns  x_seq      [T, 159, 72, F]   own history
-#            x_static   [159, S]          lat, lon, elevation, climatology
-#            nbr_idx    [159, 5]          nearest-5             (Drop 2)
-#            upwind_idx [T, 159, 5]       upwind-5 per step     (Drop 2)
-#            wind_frame callable(t) -> [159, 159, 2]  along/cross-wind  (Drop 2, N1)
-#            y_amount   [T, 159, H]       per-hour increments, mm
-#            y_occ      [T, 159]          occurrence label
-#            origin_time, county_id
+load(split, horizon, stride=1, standardize=True, climatology=False, fold=None) -> dict
+#   split in {"train", "val", "test", "test_common", "cold24", "cold72", "cold168"}
+#   x_seq [n, 159, 72, 8] (lazy) · x_time [n, 4] · x_static [159, S]
+#   y_amount [n, 159, H] increments · y_total [n, 159] · y_occ [n, 159]
+#   nbr_idx [159, 5] · upwind_idx [n, 159, 5] · wind_frame(i) · wind_adjacency(i)
+#   adjacency_distance [159, 159] · origin_idx, origin_time, county_id
+tabular(split, horizon, nbr=None | "nearest" | "upwind") -> {"X", "y_total", "y_occ", "keys"}
+fold(k) -> {"test", "buffer", "train"}        cold_start(K, horizon, split="test" | "val")
 ```
 
-**Drop 2 artefacts** — written by B, read by A's loader. Agree these paths on day one:
-
 ```
-data/spatial/nbr_idx.npy            [159, 5]           nearest-5
-data/spatial/upwind_idx.npy         [T, 159, 5]        upwind-5 per timestep
-data/spatial/adjacency_distance.npy [159, 159]         distance-weighted
-data/spatial/grid_mask.npy          [18, 19]           occupied grid cells
-data/spatial/static.parquet         159 rows           elevation, rainfall climatology
-data/spatial/folds.json             county -> fold     buffered spatial folds
-data/spatial/cold_start.json        K -> history cut-off per held-out county
-src/spatial.py                      wind_frame(t) -> [159, 159, 2]
+data/spatial/  static.parquet · nbr_idx.npy · adjacency_distance.npy · adjacency_contiguity.npy
+               grid_index.npy · grid_mask.npy · regions_noaa.json · folds.json · cold_start.json
+results/preds/<family>_<variant>__H<h>__<split>[__s<seed>].parquet
+               origin_time, county_id, p_occ, mu_total, y_total, y_occ
 ```
-
-**Prediction file** — one per model × horizon × split:
-
-```
-results/preds/<family>_<variant>__H<horizon>__<split>.parquet
-columns: origin_time, county_id, p_occ, mu_amount, y_amount, y_occ
-```
-
-**Scorer**
 
 ```python
-score("results/preds/gcn_iso__H6__test_common.parquet")  # per-county metrics + bootstrap CIs
-compare(file_a, file_b)                                   # paired difference, block bootstrap
+score(path_or_seed_list, season=None)        # per-county → mean, block-bootstrap CI, worst county
+compare(a, b)                                # paired a − b, p-value; holm(pvalues); score_all()
 ```
 
 ---
 
 ## Dependencies
 
-| | blocks | who waits | how long |
-|---|---|---|---|
-| **Phase 3, Drop 1** (A) | everyone's model training | C, D, E (B is busy on Drop 2) | until Drop 1 ships |
-| **Phase 3, Drop 2** (B) | only the with-space variants, N1 and N2 | C, D, E | built in parallel with Drop 1, so usually little or no extra wait; controls can be built meanwhile |
+**Phase 3 is done, so nothing blocks anyone.** Everyone can start their core models now.
 
-Drop 1 and Drop 2 do **not** depend on each other — they meet only at the agreed file paths.
-
-A's regions and regimes are optional inputs for D and E, never blocking: both can use NOAA's
-nine climate divisions until (or instead of) A's regions.
-
-That's all. After Drop 1, no person waits on another.
-
-**While waiting for Drop 1:**
-
-| person | can do meanwhile |
-|---|---|
-| **A** | building Drop 1 |
-| **B** | building Drop 2 — nearest/upwind indices first, since C, D and E want them soonest |
-| **C** | build the transformer on raw `.nc` windows; prototype the WCA bias MLP on random wind fields |
-| **D** | write the GCN layer against random tensors of the right shape |
-| **E** | build the grid mask and ConvLSTM on raw `.nc` fields |
-| **anyone** | Phase 2 additions; reading the closest prior work for N1 and N2; the report skeleton |
+A's regions and regimes are optional inputs for D and E, never blocking: NOAA's nine climate
+divisions are already in `data/spatial/` as the fallback.
 
 ---
 
@@ -443,11 +416,10 @@ That's all. After Drop 1, no person waits on another.
 | risk | what it means | mitigation |
 |---|---|---|
 | Regime gain is just the other variables, compressed | N4's "global" effect is not extra information | the regime-vs-raw-variables control in Person A's section |
-| Phase 3 slips | it is the only blocker | split across A and B in parallel; ship Drop 1 early and small; others prototype on raw `.nc` meanwhile |
 | N1 shows no gain over isotropic bias | "wind direction adds nothing at this resolution" | the ablations make that a clean result; the learned-bias plot is still informative |
 | N1 turns out to exist already | the claim shrinks to N2 + N3 | read arXiv 2511.20257 and the wind-GCN paper *before* the write-up, not after |
 | Upwind ≈ nearest | likely: 10 m wind isn't steering flow, and at 2–4 m/s a 3 h displacement is under one 28 km cell | B's early comparison tells everyone; longer horizons are where direction should matter |
-| Foundation models too slow on a laptop | can't score the full test set | the common evaluation origins (every 6th hour) |
+| Foundation models too slow on a laptop | can't score the full test set | the common evaluation origins (`test_common`, 4 a day) |
 | Space doesn't help one architecture | "space doesn't help this architecture at this horizon" | a result — the built-in control makes it clean |
 | Someone preprocesses privately | results stop being comparable | universal settings: shared loader only |
 | Cross-family comparison is uneven | ranking across families is soft | primary claims are within-family; report tuning budget and parameter count |
@@ -473,6 +445,10 @@ That's all. After Drop 1, no person waits on another.
 **Added for the instructor's guidance and N4**
 - Lam et al., GraphCast: learning skillful medium-range global weather forecasting, *Science* 2023
 - Price et al., GenCast: probabilistic weather forecasting with machine learning, *Nature* 2025
+- Ravuri et al., Skilful precipitation nowcasting using deep generative models of radar (DGMR),
+  *Nature* 2021 — DeepMind's short-range precipitation model, the closer reference for 1–24 h
+- Lerch et al., Forecaster's dilemma: extreme events and forecast evaluation, *Statistical
+  Science* 2017 — why scores restricted to observed extremes are not proper
 - Knowledge-guided adaptive mixture of experts for precipitation prediction —
   [arXiv 2509.11459](https://papers.cool/arxiv/2509.11459)
 - Machine learning for weather regimes (RMM-VAE) —

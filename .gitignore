@@ -13,3 +13,8 @@ geotab/data/processed/
 geotab/results/log_*.txt
 geotab/paper/_header.tex
 geotab/metadata/eval_subsample_cap*.npy
+
+# Weather project: raw downloads and local caches (rebuild with src/build_spatial.py)
+data/external/
+data/cache/
+.pytest_cache/
