@@ -191,7 +191,7 @@ def _shift_hint(m: pd.DataFrame, horizon: int) -> str:
 def _blocks(times: pd.Series) -> np.ndarray:
     """Block id of each row: its 7-day period counted from 1 January of its year."""
     t = pd.DatetimeIndex(times)
-    week = (t.dayofyear.to_numpy() - 1) // 7
+    week = (t.day_of_year.to_numpy() - 1) // 7
     return pd.factorize(pd.Series(t.year.to_numpy() * 100 + week))[0]
 
 

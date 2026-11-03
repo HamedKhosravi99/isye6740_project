@@ -328,7 +328,7 @@ def test_climatology_is_opt_in():
 
 def test_dtypes_ready_for_torch():
     d = data.load("val", 6)
-    for k in ("x_time", "x_static", "y_amount", "y_total", "adjacency_distance"):
+    for k in ("x_time", "x_static", "y_amount", "y_total", "adjacency_distance", "distance_km"):
         assert d[k].dtype == np.float32, k
     assert d["x_seq"][0].dtype == np.float32 and d["wind_frame"](0).dtype == np.float32
     assert d["wind_adjacency"]([0, 1]).dtype == np.float32

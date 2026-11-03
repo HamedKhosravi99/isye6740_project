@@ -246,7 +246,7 @@ class Windows:
 def time_features(times: pd.DatetimeIndex) -> np.ndarray:
     """[n, 4] sin/cos of UTC hour-of-day and of day-of-year."""
     h = times.hour.to_numpy() / 24.0
-    y = (times.dayofyear.to_numpy() - 1) / 365.25
+    y = (times.day_of_year.to_numpy() - 1) / 365.25
     return np.stack([np.sin(2 * np.pi * h), np.cos(2 * np.pi * h),
                      np.sin(2 * np.pi * y), np.cos(2 * np.pi * y)], axis=1).astype(np.float32)
 
@@ -307,7 +307,7 @@ def load(split: str, horizon: int = 6, stride: int = 1, standardize: bool = True
       wind_adjacency(i)  -> [..., 159, 159]     the shared upwind kernel, rows sum to 1
                          (i = positions in this split, like x_seq; the functions in
                          src.spatial take absolute hour indices instead)
-      adjacency_distance [159, 159]
+      adjacency_distance, distance_km [159, 159]
       origin_idx (absolute hour indices), origin_time, county_id, channels, horizon,
       threshold_mm, split, fold, fold_counties, scalers
     """
@@ -335,6 +335,7 @@ def load(split: str, horizon: int = 6, stride: int = 1, standardize: bool = True
         "wind_frame": lambda i: spatial.wind_frame(o[i]),
         "wind_adjacency": lambda i: spatial.wind_adjacency(o[i]),
         "adjacency_distance": spatial.adjacency_distance(),
+        "distance_km": spatial.distance_km().astype(np.float32),
         "scalers": {ch: (float(m), float(s)) for ch, m, s in zip(CHANNELS, mu, sd)},
     }
 

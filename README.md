@@ -1,22 +1,69 @@
 # ISYE 6740 — Project repository
 
-**Current project: ERA5 hourly weather for all 159 Georgia counties, 2020–2022.**
-
-Earlier work on tabular foundation models (GeoTabShift) is complete and archived in
-[`geotab/`](geotab/) — nothing was deleted.
+**Current project: ERA5 hourly weather for all 159 Georgia counties, 2020–2022 — forecasting
+precipitation 1–24 h ahead.** Earlier work (GeoTabShift) is complete and archived in
+[`geotab/`](geotab/).
 
 ---
 
-## ⚠️ `git-lfs` is required
+## ▶️ Start here — what everyone needs to do
 
-The `.nc` data files are LFS-tracked. Without `git-lfs` a clone or pull **fails** and you
-end up with the notebooks but no data:
+**Nothing is blocking anymore.** The shared setup everyone needed first — data loading, the
+train / validation / test split, neighbour / graph / grid data, and one scoring script — is done
+and on `main`. You can start your model today.
+
+**1. Get the code and the data.** The data files need `git-lfs`; without it you get the code but
+no data.
 
 ```bash
-brew install git-lfs      # or https://git-lfs.com
-git lfs install
+brew install git-lfs && git lfs install      # once per machine (or https://git-lfs.com)
+git clone https://github.com/HamedKhosravi99/isye6740_project.git   # or `git pull` if you have it
+cd isye6740_project
 git lfs pull
+pip install -r requirements.txt
 ```
+
+**2. Check it works** — 33 checks, about a minute. If they pass, you are set.
+
+```bash
+python -m pytest tests/ -q
+```
+
+**3. Pick your role** (Person A–E) in [`suggested-plan.md`](suggested-plan.md).
+
+**4. Build your model on the shared loader** — don't preprocess the data yourself, so everyone's
+results stay comparable. Full guide: [`SHARED_PACKAGE.md`](SHARED_PACKAGE.md).
+
+```python
+from src.data import load, tabular, fold, cold_start
+from src import spatial
+d = load("train", horizon=6)     # inputs [n, 159 counties, 72 h, 8 variables], targets, graphs
+v = load("val", horizon=6)       # tune on this
+```
+
+| role | what you use |
+|---|---|
+| **A** regions, regimes | `load()`, NOAA regions `spatial.regions()`, `score(..., season="JJA")` |
+| **B** trees, TabPFN, cold start | `tabular(..., nbr="nearest" / "upwind")`, `fold(k)`, `cold_start(K)` |
+| **C** transformers, WCA | `d["x_seq"]`, `d["wind_frame"](i)`, `d["wind_adjacency"](i)`, `d["distance_km"]` |
+| **D** GNN + LSTM | `d["x_seq"]`, `d["adjacency_distance"]`, `d["wind_adjacency"](i)`, `spatial.regions()` |
+| **E** ConvLSTM / U-Net, Bayesian | `spatial.to_grid` / `from_grid` / `grid_mask`, `spatial.contiguity()`, `spatial.regions()` |
+
+**5. Score it with the shared scorer, under the same rules as everyone else.**
+
+```python
+from src.score import save_predictions, score, compare
+path = save_predictions(v, p_occ=P, mu_total=M, family="gcn", variant="iso", seed=0)
+print(score(path))
+```
+
+- tune on **train / val only**; run the **2022 test once**, when your model is final;
+- report on **`test_common`** (`load("test_common", ...)`), 6 h first, then 1 / 3 / 12 / 24 h;
+- run every core model **with and without spatial information**, same tuning budget;
+- **3 seeds** for your headline model and its control;
+- commit your `test_common` prediction files and their `val` files (`results/preds/`, via LFS).
+
+**6. Write a short `what_yourname_did.md`** — see Housekeeping below.
 
 ---
 
@@ -48,8 +95,8 @@ Thanks — it makes picking the project back up weeks later far less painful.
 | How it was collected | [`ER5_data/01_ERA5_Data_Collection.ipynb`](ER5_data/01_ERA5_Data_Collection.ipynb) |
 | Exploratory analysis | [`ER5_data/02_ERA5_Data_EDA.ipynb`](ER5_data/02_ERA5_Data_EDA.ipynb) |
 | **Is the data OK?** | [`ER5_data/DATA_CHECK.md`](ER5_data/DATA_CHECK.md) — independent verification |
-| **Suggested plan** | [`suggested-plan.md`](suggested-plan.md) — CRISP-DM checklist, roles A–E, one blocking step then parallel |
-| **Shared loader, splits, spatial data, scorer** | [`SHARED_PACKAGE.md`](SHARED_PACKAGE.md) — Phase 3, done; use it for all data and scoring |
+| **Suggested plan** | [`suggested-plan.md`](suggested-plan.md) — CRISP-DM checklist, roles A–E; the one blocking step is done |
+| **Shared loader, splits, spatial data, scorer** | [`SHARED_PACKAGE.md`](SHARED_PACKAGE.md) — use it for all data and scoring |
 | Earlier proposal | [`valentine_weather_proposed_project_topic.md`](valentine_weather_proposed_project_topic.md) |
 | Who did what | `what_*_did.md` |
 | Earlier project (archived) | [`geotab/`](geotab/) |
@@ -81,16 +128,7 @@ ERA5 reanalysis, aggregated to Georgia county level.
 
 Both per-year and combined files are provided and are **bit-identical** where they overlap.
 
-## Quick start
-
-```bash
-git clone https://github.com/HamedKhosravi99/isye6740_project.git
-cd isye6740_project
-git lfs pull
-
-pip install -r requirements.txt   # + geopandas matplotlib for the EDA notebook
-python -m pytest tests/ -q        # checks the shared package (about a minute)
-```
+## Looking at the raw data
 
 ```python
 import xarray as xr
@@ -99,18 +137,15 @@ print(ds)
 
 # statewide mean daily temperature in Celsius
 (ds["2m_temperature"].mean("county").resample(time="1D").mean() - 273.15).plot()
-
-# for modelling, use the shared loader instead (splits, targets, features — SHARED_PACKAGE.md)
-from src.data import load
-d = load("train", horizon=6)
 ```
 
 To run the EDA notebook, start it **from inside `ER5_data/`** — it resolves paths relative to
-the working directory.
+the working directory (it also needs `geopandas` and `matplotlib`).
 
 ## Four things to know about the data
 
-Detail and evidence in [`ER5_data/DATA_CHECK.md`](ER5_data/DATA_CHECK.md).
+Detail and evidence in [`ER5_data/DATA_CHECK.md`](ER5_data/DATA_CHECK.md). The shared loader
+already handles all four — they matter only if you open the raw files yourself.
 
 1. **Longitude is 0–360**, not −180–180. Subtract 360 before plotting by coordinate or doing a
    spatial join. (The EDA map is fine — it joins on `GEOID`.)

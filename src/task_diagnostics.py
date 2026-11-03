@@ -67,9 +67,9 @@ def main():
     tr_t, te_t = t.year < TEST_YEAR, t.year == TEST_YEAR
     for v in ["2m_temperature", "total_precipitation", "total_cloud_cover"]:
         a = ds[v].values
-        clim = pd.DataFrame(a[tr_t]).groupby([t[tr_t].dayofyear, t[tr_t].hour]).mean()
+        clim = pd.DataFrame(a[tr_t]).groupby([t[tr_t].day_of_year, t[tr_t].hour]).mean()
         pred = clim.reindex(pd.MultiIndex.from_arrays(
-            [t[te_t].dayofyear, t[te_t].hour])).values
+            [t[te_t].day_of_year, t[te_t].hour])).values
         ok = ~np.isnan(pred).any(1)
         print(f"  {v:28s} R^2 = {r2_score(a[te_t][ok].ravel(), pred[ok].ravel()):7.3f}")
 

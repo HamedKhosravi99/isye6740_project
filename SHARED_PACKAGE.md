@@ -39,8 +39,17 @@ print(compare([a0, a1, a2], [b0, b1, b2]))   # paired difference, seeds averaged
 ```
 
 Grid models (Person E): `spatial.to_grid(x[..., 159])` → `[..., 18, 19]`, `spatial.from_grid`,
-`spatial.grid_mask()` (mask empty cells out of the loss). `torch.utils.data` workers are fine:
-`x_seq` pickles as its 0.12 GB base array.
+`spatial.grid_mask()` (mask empty cells out of the loss). Inside a torch model:
+
+```python
+r, c = (torch.as_tensor(a, device=dev) for a in spatial.grid_index().T)
+grid = x.new_zeros(B, C, 18, 19); grid[:, :, r, c] = x_counties     # [B, C, 159] → grid
+y_counties = conv(grid)[:, :, r, c]                                 # grid → [B, C', 159]
+```
+
+`torch.utils.data` workers are fine: `x_seq` pickles as its 0.12 GB base array (each spawned
+worker takes a few seconds to start on macOS). Checked on Apple MPS: a GCN + LSTM with the hurdle
+head, attention with the upwind-kernel bias, and grid convolution all run in float32.
 
 ---
 
@@ -61,6 +70,7 @@ All arrays are float32, int64 or bool — ready for torch, Apple MPS included.
 | `wind_frame(i)` | `[..., 159, 159, 2]` | along (> 0: j downwind of i) and cross-wind (> 0: j left of the wind) offset, km, in county i's wind |
 | `wind_adjacency(i)` | `[..., 159, 159]` | the shared upwind kernel A = rownorm(W + I), W[i, j] = max(0, cos(towards j, upwind)) · exp(−(d/50 km)²) for d ≤ 100 km |
 | `adjacency_distance` | `[159, 159]` | exp(−(d/50 km)²), zero beyond 100 km and on the diagonal |
+| `distance_km` | `[159, 159]` | great-circle distance between grid points (WCA's third input) |
 | `origin_idx`, `origin_time`, `county_id`, `threshold_mm`, `scalers`, `fold`, `fold_counties` | | |
 
 `i` in `wind_frame(i)` / `wind_adjacency(i)` is a **position in the split**, like `x_seq[i]`
