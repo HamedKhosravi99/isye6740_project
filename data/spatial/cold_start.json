@@ -1,0 +1,59 @@
+{
+ "K_hours": [
+  24,
+  72,
+  168
+ ],
+ "stride": 6,
+ "episodes": [
+  {
+   "eval_start": "2022-01-08T00:00",
+   "eval_end": "2022-01-22T00:00"
+  },
+  {
+   "eval_start": "2022-02-08T00:00",
+   "eval_end": "2022-02-22T00:00"
+  },
+  {
+   "eval_start": "2022-03-08T00:00",
+   "eval_end": "2022-03-22T00:00"
+  },
+  {
+   "eval_start": "2022-04-08T00:00",
+   "eval_end": "2022-04-22T00:00"
+  },
+  {
+   "eval_start": "2022-05-08T00:00",
+   "eval_end": "2022-05-22T00:00"
+  },
+  {
+   "eval_start": "2022-06-08T00:00",
+   "eval_end": "2022-06-22T00:00"
+  },
+  {
+   "eval_start": "2022-07-08T00:00",
+   "eval_end": "2022-07-22T00:00"
+  },
+  {
+   "eval_start": "2022-08-08T00:00",
+   "eval_end": "2022-08-22T00:00"
+  },
+  {
+   "eval_start": "2022-09-08T00:00",
+   "eval_end": "2022-09-22T00:00"
+  },
+  {
+   "eval_start": "2022-10-08T00:00",
+   "eval_end": "2022-10-22T00:00"
+  },
+  {
+   "eval_start": "2022-11-08T00:00",
+   "eval_end": "2022-11-22T00:00"
+  },
+  {
+   "eval_start": "2022-12-08T00:00",
+   "eval_end": "2022-12-22T00:00"
+  }
+ ],
+ "rule": "For each episode, evaluation origins are [eval_start, eval_end) at the given stride. The K-hour history is the K hours immediately before eval_start, so every K is scored on the same rows. Labelled history examples for horizon H are origins in [eval_start - K, eval_start - H]: their targets end by eval_start. A county is new when its spatial fold is held out; models are trained on that fold's training counties."
+}

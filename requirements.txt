@@ -1,0 +1,12 @@
+# Weather project (the archived GeoTabShift phase has its own: geotab/requirements.txt)
+numpy
+pandas
+xarray
+netCDF4
+scipy
+pyarrow
+scikit-learn
+pytest            # tests/
+# optional
+# torch           # src/heads.py and neural models
+# gcsfs zarr      # only to rebuild data/spatial/ from the public ERA5 archive

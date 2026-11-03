@@ -49,6 +49,7 @@ Thanks — it makes picking the project back up weeks later far less painful.
 | Exploratory analysis | [`ER5_data/02_ERA5_Data_EDA.ipynb`](ER5_data/02_ERA5_Data_EDA.ipynb) |
 | **Is the data OK?** | [`ER5_data/DATA_CHECK.md`](ER5_data/DATA_CHECK.md) — independent verification |
 | **Suggested plan** | [`suggested-plan.md`](suggested-plan.md) — CRISP-DM checklist, roles A–E, one blocking step then parallel |
+| **Shared loader, splits, spatial data, scorer** | [`SHARED_PACKAGE.md`](SHARED_PACKAGE.md) — Phase 3, done; use it for all data and scoring |
 | Earlier proposal | [`valentine_weather_proposed_project_topic.md`](valentine_weather_proposed_project_topic.md) |
 | Who did what | `what_*_did.md` |
 | Earlier project (archived) | [`geotab/`](geotab/) |
@@ -87,7 +88,8 @@ git clone https://github.com/HamedKhosravi99/isye6740_project.git
 cd isye6740_project
 git lfs pull
 
-pip install xarray netCDF4 h5netcdf dask geopandas pandas numpy matplotlib
+pip install -r requirements.txt   # + geopandas matplotlib for the EDA notebook
+python -m pytest tests/ -q        # checks the shared package (about a minute)
 ```
 
 ```python
@@ -97,6 +99,10 @@ print(ds)
 
 # statewide mean daily temperature in Celsius
 (ds["2m_temperature"].mean("county").resample(time="1D").mean() - 273.15).plot()
+
+# for modelling, use the shared loader instead (splits, targets, features — SHARED_PACKAGE.md)
+from src.data import load
+d = load("train", horizon=6)
 ```
 
 To run the EDA notebook, start it **from inside `ER5_data/`** — it resolves paths relative to
