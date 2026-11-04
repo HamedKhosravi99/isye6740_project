@@ -389,3 +389,15 @@ def test_pooled_ece():
     f["p_occ"] = f.groupby(key)["y_occ"].transform("mean")
     s = sc.score(f, horizon=6, split="val", n_boot=20)
     assert s.summary.loc["ece", "value"] < 1e-9
+
+
+def test_explicit_origins_for_cold_start():
+    ep = data.cold_start(72, horizon=6, split="val")["episodes"][3]
+    h = data.tabular("val", 6, nbr="nearest", origin_idx=ep["history"], counties=[10])
+    assert len(h["X"]) == len(ep["history"])
+    _, total, _ = data.targets(ep["history"], 6)
+    assert np.allclose(h["y_total"], total[:, 10])
+    d = data.load("val", 6, origin_idx=ep["eval"])
+    assert np.array_equal(d["origin_idx"], ep["eval"]) and d["x_seq"].shape[0] == len(ep["eval"])
+    with pytest.raises(ValueError):
+        data.load("val", 6, origin_idx=[5])                      # no 72 h window before it
