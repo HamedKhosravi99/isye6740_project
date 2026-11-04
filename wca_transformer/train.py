@@ -73,7 +73,10 @@ def main():
         else:
             path=save_predictions(d,p_occ=prob,mu_total=mean,family='transformer',variant=args.variant,seed=args.seed,split=split)
             shutil.copy2(path,run/path.name)
-            (run/f'{d["split"]}-scores.json').write_text(json.dumps(score(path),indent=2,default=lambda a:a.tolist() if hasattr(a,'tolist') else str(a)))
+            result=score(path)
+            result.summary.to_csv(run/f'{d["split"]}-scores.csv')
+            result.per_county.to_csv(run/f'{d["split"]}-per-county.csv',index=False)
+            (run/f'{d["split"]}-scores.json').write_text(result.summary.reset_index().to_json(orient='records',indent=2))
     if args.evaluate:
         checkpoint=torch.load(run/'best.pt',map_location=device,weights_only=False)
         net.load_state_dict(checkpoint['model'])
