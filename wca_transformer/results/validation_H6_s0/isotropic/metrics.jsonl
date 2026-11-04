@@ -1,0 +1,11 @@
+{"epoch": 0, "train_loss": 0.8228179552126457, "val_county_rmse": 1.5073899030685425, "seconds": 34.44775366783142}
+{"epoch": 1, "train_loss": 0.6972637273088442, "val_county_rmse": 1.6100071668624878, "seconds": 33.4050350189209}
+{"epoch": 2, "train_loss": 0.6542756454191421, "val_county_rmse": 1.4530192613601685, "seconds": 33.26348829269409}
+{"epoch": 3, "train_loss": 0.6235869283304242, "val_county_rmse": 1.3801002502441406, "seconds": 33.34596371650696}
+{"epoch": 4, "train_loss": 0.6040805033271985, "val_county_rmse": 1.5987884998321533, "seconds": 33.20858311653137}
+{"epoch": 5, "train_loss": 0.5801204761731125, "val_county_rmse": 1.452366828918457, "seconds": 33.43050694465637}
+{"epoch": 6, "train_loss": 0.5614638756547881, "val_county_rmse": 1.384597659111023, "seconds": 33.23490238189697}
+{"epoch": 7, "train_loss": 0.541032915741279, "val_county_rmse": 1.4238992929458618, "seconds": 33.339367389678955}
+{"epoch": 8, "train_loss": 0.5221061748496394, "val_county_rmse": 1.4009495973587036, "seconds": 33.37983012199402}
+{"epoch": 9, "train_loss": 0.5160777456188471, "val_county_rmse": 1.462863802909851, "seconds": 33.19447636604309}
+{"epoch": 10, "train_loss": 0.4953563636540038, "val_county_rmse": 1.4430887699127197, "seconds": 33.38625407218933}

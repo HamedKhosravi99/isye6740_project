@@ -1,0 +1,19 @@
+{
+  "config": {
+    "width": 64,
+    "heads": 4,
+    "layers": 2,
+    "dropout": 0.1,
+    "batch_size": 8,
+    "epochs": 40,
+    "patience": 7,
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "amount_weight": 0.1,
+    "stride": 6
+  },
+  "variant": "spatial",
+  "horizon": 6,
+  "seed": 0,
+  "fold": null
+}
