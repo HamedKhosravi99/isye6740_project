@@ -143,6 +143,17 @@ def origins(split: str, stride: int = 1) -> np.ndarray:
     return o[rotating(o, stride)] if stride > 1 else o
 
 
+def _resolve(split: str, stride: int, origin_idx) -> np.ndarray:
+    """The split's origins, or explicit origin indices (e.g. a cold-start history) checked to
+    have a full 72 h input window and 24 h of targets inside the data."""
+    if origin_idx is None:
+        return origins(split, stride)
+    o = np.asarray(origin_idx, dtype=np.int64)
+    if o.size and (o.min() < WINDOW - 1 or o.max() > len(raw()["time"]) - 1 - MAX_H):
+        raise ValueError("origin_idx outside the valid range")
+    return o
+
+
 def _notice(split: str):
     if split.startswith(("test", "spatial", "cold")) and split not in _TEST_NOTICE:
         _TEST_NOTICE.add(split)
@@ -284,12 +295,14 @@ def static_table(climatology: bool = False, fold: int | None = None) -> pd.DataF
 
 def load(split: str, horizon: int = 6, stride: int = 1, standardize: bool = True,
          climatology: bool = False, fold: int | None = None,
-         upwind_tau: int = 6, upwind_wind: str = "local") -> dict:
+         upwind_tau: int = 6, upwind_wind: str = "local", origin_idx=None) -> dict:
     """Everything a sequence, graph or grid model needs for one split and horizon.
 
     split: train, val, test, test_common (test with stride 6 — what every model reports on),
     or cold24 / cold72 / cold168 (cold-start evaluation origins).
     climatology: add the train-split rain climatology to x_static (off by default).
+    origin_idx: explicit origin hour indices instead of the split's (e.g. a cold-start
+    episode's history); split is then only a label.
     fold: for RQ4 / N2 — scalers from that fold's training counties only; with climatology,
     held-out counties get interpolated values. Use the same fold for every split of one
     experiment.
@@ -311,7 +324,7 @@ def load(split: str, horizon: int = 6, stride: int = 1, standardize: bool = True
       origin_idx (absolute hour indices), origin_time, county_id, channels, horizon,
       threshold_mm, split, fold, fold_counties, scalers
     """
-    o = origins(split, stride)
+    o = _resolve(split, stride, origin_idx)
     _notice(split)
     up_idx, up_out = spatial.upwind(upwind_tau, 5, upwind_wind)
     inc, total, occ = targets(o, horizon)
@@ -343,7 +356,7 @@ def load(split: str, horizon: int = 6, stride: int = 1, standardize: bool = True
 def tabular(split: str, horizon: int = 6, nbr: str | None = None, k: int = 5,
             stride: int = 1, counties=None, climatology: bool = False,
             fold: int | None = None, upwind_tau: int = 6,
-            upwind_wind: str = "local") -> dict:
+            upwind_wind: str = "local", origin_idx=None) -> dict:
     """Flat features for trees and other tabular models — one row per (origin, county),
     origin-major, with named columns so importance and SHAP read in plain words.
 
@@ -355,12 +368,12 @@ def tabular(split: str, horizon: int = 6, nbr: str | None = None, k: int = 5,
     standardised; fit any scaler on train only.
 
     counties: optional county indices to keep as rows (neighbour inputs still come from all
-    159). climatology, fold: as in load(). Returns {"X", "y_total", "y_occ", "keys",
-    "feature_names", "split", "horizon", "threshold_mm"}.
+    159). climatology, fold, origin_idx: as in load(). Returns {"X", "y_total", "y_occ",
+    "keys", "feature_names", "split", "horizon", "threshold_mm"}.
     """
     if nbr not in (None, "nearest", "upwind"):
         raise ValueError("nbr must be None, 'nearest' or 'upwind'")
-    o = origins(split, stride)
+    o = _resolve(split, stride, origin_idx)
     _notice(split)
     r = raw()
     rows = np.arange(len(r["county_id"])) if counties is None else np.asarray(counties)
@@ -422,7 +435,8 @@ def cold_start(K: int, horizon: int = 6, split: str = "test") -> dict:
     split="val": 13 episodes, one per validation week — for tuning, never test.
     Each episode: e0 = evaluation start (absolute hour index); history = origins whose
     H-hour targets end by e0 (the K hours just before e0); eval = evaluation origins at
-    stride 6, identical for every K. For heads that predict all 24 hours, take the
+    stride 6, identical for every K. Load either with load(...) / tabular(..., origin_idx=
+    ep["history"]) or origin_idx=ep["eval"]. For heads that predict all 24 hours, take the
     history's labels from history_targets(history, cutoff=e0) so nothing after e0 leaks.
 
     Information set: the new county's K labelled hours; every county's inputs up to each

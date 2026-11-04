@@ -156,6 +156,10 @@ information, so not in a no-space control.
 - **history** = the K hours just before the evaluation start e0, so every K is scored on the same
   rows. `history` origins have targets that end by e0; a head that predicts all 24 hours must
   take its labels from `history_targets(ep["history"], cutoff=ep["e0"])` (NaN after e0).
+- **loading an episode:** `load(split, H, origin_idx=ep["history"])` (or `tabular(...)`) gives the
+  inputs and labels at the history origins; `origin_idx=ep["eval"]` the evaluation inputs. For the
+  history, take only the new county's labels (`tabular(..., counties=[c])`) — the other counties'
+  labels at those hours are 2022 labels of another county, which the information set excludes.
 
 **Information set** (the same for TabPFN, LightGBM and the spatial models): the new county's K
 labelled hours; every county's inputs up to each origin; labelled examples from the train split
