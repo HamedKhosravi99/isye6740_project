@@ -86,6 +86,23 @@ abundant — every county shares the same features, so a model trained on 1.3–
 from the fold's other counties already transfers — and a week of local labels adds noise
 rather than skill.
 
+**Closest prior work and what is new (checked against the literature).** TabPFN-TS
+([arXiv 2501.02945](https://arxiv.org/abs/2501.02945)) recasts one series' own history as an
+in-context regression table; cold-start photovoltaic forecasting
+([arXiv 2606.07457](https://arxiv.org/abs/2606.07457)) feeds foundation models a
+physics-simulated history. Neither conditions on other locations or compares against a model
+trained on other sites. Spatial information enters at prediction time elsewhere: retrieval of
+correlated series for zero-shot temperature forecasting at new locations
+([arXiv 2510.16695](https://arxiv.org/abs/2510.16695)), Gaussian-process forecasts of daily
+precipitation at withheld stations ([arXiv 2602.03609](https://arxiv.org/abs/2602.03609)),
+cross-series attention in Chronos-2 ([arXiv 2510.15821](https://arxiv.org/abs/2510.15821)).
+We found no study that forecasts hourly precipitation at a held-out location by giving a
+tabular foundation model the target's few labelled hours plus rows from the nearest training
+locations, against global gradient boosting with and without adaptation on the same hours. Our
+result agrees with benchmark evidence that tree ensembles still lead on grouped and large
+tabular data ([arXiv 2606.30410](https://arxiv.org/abs/2606.30410)). We claim it for TabICL
+with ERA5 inputs only — TabPFN-TS and Chronos-2's cross-learning were not tried.
+
 **4. Unseen counties are only slightly harder (RQ4).** LightGBM at 6 h, spatial hold-out vs
 the temporal test: own 0.0630 vs 0.0623, + nearest 0.0619 vs 0.0610 — and space still helps
 on held-out counties.
@@ -97,6 +114,41 @@ more in frontal seasons, but not a test of it.
 
 ![space by horizon](figures/test_space_by_horizon.png)
 ![cold start](figures/test_coldstart_by_K.png)
+
+## Explore models (exploratory: seed 0, not pre-registered, outside the Holm families)
+
+`09_explore.py`, run after the core test run with the same protocol inside each job — tune on
+validation, freeze (`results/explore_frozen_*.json`), predict the test once. Full tables:
+[`results/EXPLORE_RESULTS.md`](results/EXPLORE_RESULTS.md). test_common, 6 h:
+
+| model | Brier own → + nearest | Δ Brier [95 % CI] | AUROC own → + nearest |
+|---|---|---|---|
+| LightGBM (core, seed 0) | 0.0624 → 0.0611 | −0.0013 [−0.0019, −0.0006] | 0.941 → 0.943 |
+| XGBoost | 0.0624 → 0.0609 | −0.0015 [−0.0019, −0.0010] | 0.940 → 0.944 |
+| CatBoost | 0.0621 → 0.0607 | −0.0014 [−0.0020, −0.0008] | 0.941 → 0.944 |
+| NGBoost (occurrence) | 0.0655 → 0.0643 | −0.0012 [−0.0017, −0.0007] | 0.938 → 0.941 |
+
+- **The space result does not depend on the boosting library**: XGBoost and CatBoost match
+  LightGBM to within 0.0004 Brier, and all gain about the same from neighbours.
+- **Quantile LightGBM, 80 % intervals** (10th–90th percentile of the 6-h total): coverage 75 %
+  with own features and 83 % with neighbours over all test hours, but only 66–68 % of the hours
+  with rain above 1 mm — the intervals are too narrow exactly when it rains. Neighbours lower
+  the pinball loss of the median and the 90th percentile.
+- **NGBoost** (Normal on log1p of the total): its rain probabilities are sound and its 80 %
+  intervals over-cover (88 %), but **its mean amount is unusable** (RMSE 16 mm own, 400 mm with
+  neighbours, against ~1.7 mm for the trees): with a wide predicted spread, the mean of the
+  back-transformed distribution explodes. This was already visible on validation (RMSE 96 and
+  159 mm), but the explore job ran straight from validation to the test year without a check in
+  between, so it is reported as a failure of this distributional choice rather than re-run on the
+  test (a zero-inflated or truncated distribution would be needed).
+
+## Compute
+
+[`results/COMPUTE.md`](results/COMPUTE.md): every stage with host, CPUs, wall time and memory,
+plus model sizes. At least 69 CPU-hours on the ISyE HTCondor pool (some reconnected jobs report
+no usage), the analysis and explore models on `isye-castle`, and the first three validation
+stages on a laptop before the move. Model sizes at 6 h: LightGBM 114–323 trees of ≤ 31–255
+leaves; random forest 200 trees; TabICL 27.6 M / 28.5 M pretrained parameters, used frozen.
 
 ## Validation findings (before the test run)
 

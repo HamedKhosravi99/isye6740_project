@@ -12,3 +12,7 @@ tabicl==2.2.0
 torch==2.14.0        # CPU build: --extra-index-url https://download.pytorch.org/whl/cpu
 tabulate==0.10.0
 pytest==9.2.0
+# explore models (09_explore.py)
+xgboost==3.4.1
+catboost==1.2.10
+ngboost==0.5.11
