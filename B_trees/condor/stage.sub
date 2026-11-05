@@ -1,0 +1,15 @@
+# One Role B stage. Variables come from the DAG: stage, cpus, mem, torch.
+universe              = vanilla
+executable            = $ENV(HOME)/isye6740_project/B_trees/condor/run_stage.sh
+arguments             = $(stage)
+initialdir            = $ENV(HOME)/isye6740_project
+log                   = B_trees/results/logs/condor_$(stage).log
+output                = B_trees/results/logs/condor_$(stage).out
+error                 = B_trees/results/logs/condor_$(stage).err
+request_cpus          = $(cpus)
+request_memory        = $(mem)
+request_disk          = 4GB
+should_transfer_files = NO
+environment           = "HOME=$ENV(HOME) B_THREADS=$(cpus) OMP_NUM_THREADS=$(omp) B_TORCH_THREADS=$(torch)"
+requirements          = (OpSys == "LINUX") && (Arch == "X86_64") && (TARGET.Machine =!= "isye-hpc1231-4.isye.gatech.edu")
+queue

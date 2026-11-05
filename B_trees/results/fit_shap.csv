@@ -1,0 +1,1331 @@
+variant,horizon,season,feature,group,mean_abs_shap
+own,6,all (val),tp_l0,own rain,0.6689111597273659
+own,6,all (val),tp_l1,own rain,0.12146367021602748
+own,6,all (val),tp_l2,own rain,0.003044112330947443
+own,6,all (val),tp_l3,own rain,0.0037659988830596918
+own,6,all (val),tp_l6,own rain,0.0048175632864763925
+own,6,all (val),tp_l12,own rain,0.01078339808296443
+own,6,all (val),tp_l24,own rain,0.019137082545799298
+own,6,all (val),tp_sum6,own rain,0.25089173119683866
+own,6,all (val),tp_sum24,own rain,0.07069445729858656
+own,6,all (val),t2m_l0,other variables,0.07944667370095367
+own,6,all (val),t2m_l3,other variables,0.08818029579507666
+own,6,all (val),t2m_l6,other variables,0.1431073392392266
+own,6,all (val),t2m_l24,other variables,0.04431954149153095
+own,6,all (val),d2m_l0,other variables,0.03055264929993419
+own,6,all (val),d2m_l3,other variables,0.033840903806165744
+own,6,all (val),d2m_l6,other variables,0.062025351778853405
+own,6,all (val),d2m_l24,other variables,0.01898737284001187
+own,6,all (val),u10_l0,other variables,0.13774238598324395
+own,6,all (val),u10_l3,other variables,0.04241017535682159
+own,6,all (val),u10_l6,other variables,0.011851638510679403
+own,6,all (val),u10_l24,other variables,0.012582727458241454
+own,6,all (val),v10_l0,other variables,0.10829692307272708
+own,6,all (val),v10_l3,other variables,0.03643320085094597
+own,6,all (val),v10_l6,other variables,0.03786202514720796
+own,6,all (val),v10_l24,other variables,0.010307387481466033
+own,6,all (val),msl_l0,other variables,0.1399535605281941
+own,6,all (val),msl_l3,other variables,0.05614839016959945
+own,6,all (val),msl_l6,other variables,0.033672698413628084
+own,6,all (val),msl_l24,other variables,0.020570144048397968
+own,6,all (val),tcc_l0,other variables,0.613579143019639
+own,6,all (val),tcc_l3,other variables,0.05506403868991955
+own,6,all (val),tcc_l6,other variables,0.0190873916147679
+own,6,all (val),tcc_l24,other variables,0.03716683201819047
+own,6,all (val),tcwv_l0,other variables,1.2127677907228904
+own,6,all (val),tcwv_l3,other variables,0.10467504877720792
+own,6,all (val),tcwv_l6,other variables,0.08657027490211373
+own,6,all (val),tcwv_l24,other variables,0.04545978390725418
+own,6,all (val),hour_sin,calendar,0.075807014299044
+own,6,all (val),hour_cos,calendar,0.05296479906774844
+own,6,all (val),doy_sin,calendar,0.12676245132753736
+own,6,all (val),doy_cos,calendar,0.0855301193648312
+own,6,all (val),lat,static,0.11909263564955823
+own,6,all (val),lon,static,0.0011969223718242706
+own,6,all (val),elevation_m,static,0.05892797145594237
+own,6,all (val),orography_std_m,static,0.014449860582870466
+own,6,all (val),land_sea_mask,static,0.0012599155585084714
+own,6,all (val),lake_cover,static,0.0
+own,6,DJF (train),tp_l0,own rain,0.7099522822437296
+own,6,DJF (train),tp_l1,own rain,0.11738267185701966
+own,6,DJF (train),tp_l2,own rain,0.0035701958933860353
+own,6,DJF (train),tp_l3,own rain,0.0029238039274749055
+own,6,DJF (train),tp_l6,own rain,0.004873071660289458
+own,6,DJF (train),tp_l12,own rain,0.015119100648901224
+own,6,DJF (train),tp_l24,own rain,0.013201073142935104
+own,6,DJF (train),tp_sum6,own rain,0.25989345991220475
+own,6,DJF (train),tp_sum24,own rain,0.06299232330611226
+own,6,DJF (train),t2m_l0,other variables,0.0849306994250275
+own,6,DJF (train),t2m_l3,other variables,0.10076887345123596
+own,6,DJF (train),t2m_l6,other variables,0.13130023274764693
+own,6,DJF (train),t2m_l24,other variables,0.0525145322834056
+own,6,DJF (train),d2m_l0,other variables,0.04212590106689539
+own,6,DJF (train),d2m_l3,other variables,0.04634697402927101
+own,6,DJF (train),d2m_l6,other variables,0.0945340015328574
+own,6,DJF (train),d2m_l24,other variables,0.02998350130177362
+own,6,DJF (train),u10_l0,other variables,0.2031329115001594
+own,6,DJF (train),u10_l3,other variables,0.07465118938846839
+own,6,DJF (train),u10_l6,other variables,0.014491730862065682
+own,6,DJF (train),u10_l24,other variables,0.014405272276856776
+own,6,DJF (train),v10_l0,other variables,0.14940821838003912
+own,6,DJF (train),v10_l3,other variables,0.04542255301335741
+own,6,DJF (train),v10_l6,other variables,0.04307533777042427
+own,6,DJF (train),v10_l24,other variables,0.015828816288278365
+own,6,DJF (train),msl_l0,other variables,0.16778229779517512
+own,6,DJF (train),msl_l3,other variables,0.06856539490094939
+own,6,DJF (train),msl_l6,other variables,0.03226153122806209
+own,6,DJF (train),msl_l24,other variables,0.03289447043752905
+own,6,DJF (train),tcc_l0,other variables,0.7389119136495639
+own,6,DJF (train),tcc_l3,other variables,0.06551683809435872
+own,6,DJF (train),tcc_l6,other variables,0.024875743848693423
+own,6,DJF (train),tcc_l24,other variables,0.03800840658408875
+own,6,DJF (train),tcwv_l0,other variables,1.2750646594751307
+own,6,DJF (train),tcwv_l3,other variables,0.11850764843382505
+own,6,DJF (train),tcwv_l6,other variables,0.11601052218993323
+own,6,DJF (train),tcwv_l24,other variables,0.05540621034873
+own,6,DJF (train),hour_sin,calendar,0.027231630095988446
+own,6,DJF (train),hour_cos,calendar,0.03403416088274228
+own,6,DJF (train),doy_sin,calendar,0.0916023257688988
+own,6,DJF (train),doy_cos,calendar,0.11219716955888201
+own,6,DJF (train),lat,static,0.13481378145175274
+own,6,DJF (train),lon,static,0.0012052111026532816
+own,6,DJF (train),elevation_m,static,0.06395158674707883
+own,6,DJF (train),orography_std_m,static,0.01473562596917002
+own,6,DJF (train),land_sea_mask,static,0.0008740170432016351
+own,6,DJF (train),lake_cover,static,0.0
+own,6,MAM (train),tp_l0,own rain,0.6721892114286331
+own,6,MAM (train),tp_l1,own rain,0.11541396124273288
+own,6,MAM (train),tp_l2,own rain,0.0019728949227051764
+own,6,MAM (train),tp_l3,own rain,0.005347113831027502
+own,6,MAM (train),tp_l6,own rain,0.007350852207010721
+own,6,MAM (train),tp_l12,own rain,0.00927223413597517
+own,6,MAM (train),tp_l24,own rain,0.017568087163364016
+own,6,MAM (train),tp_sum6,own rain,0.2450160508148637
+own,6,MAM (train),tp_sum24,own rain,0.07965946324579128
+own,6,MAM (train),t2m_l0,other variables,0.08962920527659976
+own,6,MAM (train),t2m_l3,other variables,0.0873189881917554
+own,6,MAM (train),t2m_l6,other variables,0.1309321812887773
+own,6,MAM (train),t2m_l24,other variables,0.03812049101022089
+own,6,MAM (train),d2m_l0,other variables,0.03412443705369014
+own,6,MAM (train),d2m_l3,other variables,0.03747735723444161
+own,6,MAM (train),d2m_l6,other variables,0.059824535646442654
+own,6,MAM (train),d2m_l24,other variables,0.021251034492366802
+own,6,MAM (train),u10_l0,other variables,0.15477847901668706
+own,6,MAM (train),u10_l3,other variables,0.05068624774742373
+own,6,MAM (train),u10_l6,other variables,0.016237311884454316
+own,6,MAM (train),u10_l24,other variables,0.015707679600684973
+own,6,MAM (train),v10_l0,other variables,0.13561130434420512
+own,6,MAM (train),v10_l3,other variables,0.04049007462878789
+own,6,MAM (train),v10_l6,other variables,0.03747873350926036
+own,6,MAM (train),v10_l24,other variables,0.013061349144314791
+own,6,MAM (train),msl_l0,other variables,0.1859989063189577
+own,6,MAM (train),msl_l3,other variables,0.07396864293351223
+own,6,MAM (train),msl_l6,other variables,0.03996335931735503
+own,6,MAM (train),msl_l24,other variables,0.0246013118685792
+own,6,MAM (train),tcc_l0,other variables,0.5785552070357649
+own,6,MAM (train),tcc_l3,other variables,0.05412780942852995
+own,6,MAM (train),tcc_l6,other variables,0.02128146097599325
+own,6,MAM (train),tcc_l24,other variables,0.03173502870830222
+own,6,MAM (train),tcwv_l0,other variables,0.84639918210447
+own,6,MAM (train),tcwv_l3,other variables,0.09309002763273357
+own,6,MAM (train),tcwv_l6,other variables,0.06972642372476798
+own,6,MAM (train),tcwv_l24,other variables,0.029942553891591055
+own,6,MAM (train),hour_sin,calendar,0.03893983177284339
+own,6,MAM (train),hour_cos,calendar,0.04892242241689949
+own,6,MAM (train),doy_sin,calendar,0.13186536204074265
+own,6,MAM (train),doy_cos,calendar,0.09547886707066272
+own,6,MAM (train),lat,static,0.1456739390832745
+own,6,MAM (train),lon,static,0.001644352742247994
+own,6,MAM (train),elevation_m,static,0.07053319309712869
+own,6,MAM (train),orography_std_m,static,0.016668287412628695
+own,6,MAM (train),land_sea_mask,static,0.001333836524347283
+own,6,MAM (train),lake_cover,static,0.0
+own,6,JJA (train),tp_l0,own rain,0.6968831756488867
+own,6,JJA (train),tp_l1,own rain,0.13205652793502726
+own,6,JJA (train),tp_l2,own rain,0.0047643069641802645
+own,6,JJA (train),tp_l3,own rain,0.004578524863531918
+own,6,JJA (train),tp_l6,own rain,0.004055170556842126
+own,6,JJA (train),tp_l12,own rain,0.005818761034586107
+own,6,JJA (train),tp_l24,own rain,0.026439209931782386
+own,6,JJA (train),tp_sum6,own rain,0.24748165190404284
+own,6,JJA (train),tp_sum24,own rain,0.05446013494009495
+own,6,JJA (train),t2m_l0,other variables,0.06312854691701413
+own,6,JJA (train),t2m_l3,other variables,0.09357647491089216
+own,6,JJA (train),t2m_l6,other variables,0.2114646717745586
+own,6,JJA (train),t2m_l24,other variables,0.03921572138509306
+own,6,JJA (train),d2m_l0,other variables,0.015232313568006231
+own,6,JJA (train),d2m_l3,other variables,0.021692345906180133
+own,6,JJA (train),d2m_l6,other variables,0.03265378458013299
+own,6,JJA (train),d2m_l24,other variables,0.011711160975533421
+own,6,JJA (train),u10_l0,other variables,0.09823168639046437
+own,6,JJA (train),u10_l3,other variables,0.02253346971181658
+own,6,JJA (train),u10_l6,other variables,0.013179769716269128
+own,6,JJA (train),u10_l24,other variables,0.012097634717619111
+own,6,JJA (train),v10_l0,other variables,0.08674920374085691
+own,6,JJA (train),v10_l3,other variables,0.03242359937343624
+own,6,JJA (train),v10_l6,other variables,0.03646122183014794
+own,6,JJA (train),v10_l24,other variables,0.007765692079239473
+own,6,JJA (train),msl_l0,other variables,0.10416970515292034
+own,6,JJA (train),msl_l3,other variables,0.03369854050857924
+own,6,JJA (train),msl_l6,other variables,0.02793101535306417
+own,6,JJA (train),msl_l24,other variables,0.01653680757984025
+own,6,JJA (train),tcc_l0,other variables,0.3512412775114682
+own,6,JJA (train),tcc_l3,other variables,0.028537457390035905
+own,6,JJA (train),tcc_l6,other variables,0.010766147261241428
+own,6,JJA (train),tcc_l24,other variables,0.02326179601636684
+own,6,JJA (train),tcwv_l0,other variables,1.026632738646838
+own,6,JJA (train),tcwv_l3,other variables,0.08523983471896991
+own,6,JJA (train),tcwv_l6,other variables,0.04333421046155822
+own,6,JJA (train),tcwv_l24,other variables,0.03538599919855306
+own,6,JJA (train),hour_sin,calendar,0.1683544929879329
+own,6,JJA (train),hour_cos,calendar,0.07827367612487945
+own,6,JJA (train),doy_sin,calendar,0.06822016577718766
+own,6,JJA (train),doy_cos,calendar,0.07783331487242161
+own,6,JJA (train),lat,static,0.0928704459085728
+own,6,JJA (train),lon,static,0.00138035982872459
+own,6,JJA (train),elevation_m,static,0.05548636579065777
+own,6,JJA (train),orography_std_m,static,0.013987220523823929
+own,6,JJA (train),land_sea_mask,static,0.0015958680659168038
+own,6,JJA (train),lake_cover,static,0.0
+own,6,SON (train),tp_l0,own rain,0.6817561251121722
+own,6,SON (train),tp_l1,own rain,0.12411697423735427
+own,6,SON (train),tp_l2,own rain,0.0021438052818844016
+own,6,SON (train),tp_l3,own rain,0.0034625076961521234
+own,6,SON (train),tp_l6,own rain,0.006253102576395504
+own,6,SON (train),tp_l12,own rain,0.008276675385561927
+own,6,SON (train),tp_l24,own rain,0.02015486077633016
+own,6,SON (train),tp_sum6,own rain,0.25459416214548436
+own,6,SON (train),tp_sum24,own rain,0.06552935358020825
+own,6,SON (train),t2m_l0,other variables,0.0794925575043786
+own,6,SON (train),t2m_l3,other variables,0.08118955956530768
+own,6,SON (train),t2m_l6,other variables,0.13012652121238835
+own,6,SON (train),t2m_l24,other variables,0.04008939548600063
+own,6,SON (train),d2m_l0,other variables,0.031486056997518296
+own,6,SON (train),d2m_l3,other variables,0.029746061747367065
+own,6,SON (train),d2m_l6,other variables,0.051545761755662764
+own,6,SON (train),d2m_l24,other variables,0.015858689150246724
+own,6,SON (train),u10_l0,other variables,0.15015768278271346
+own,6,SON (train),u10_l3,other variables,0.04163777564660651
+own,6,SON (train),u10_l6,other variables,0.013752610365095555
+own,6,SON (train),u10_l24,other variables,0.014101773817954409
+own,6,SON (train),v10_l0,other variables,0.12038424599182465
+own,6,SON (train),v10_l3,other variables,0.040426458130129496
+own,6,SON (train),v10_l6,other variables,0.044858883330135206
+own,6,SON (train),v10_l24,other variables,0.013535085034585798
+own,6,SON (train),msl_l0,other variables,0.1378335891827518
+own,6,SON (train),msl_l3,other variables,0.04855259674668924
+own,6,SON (train),msl_l6,other variables,0.029877112454747518
+own,6,SON (train),msl_l24,other variables,0.02199327561923134
+own,6,SON (train),tcc_l0,other variables,0.5701920663545658
+own,6,SON (train),tcc_l3,other variables,0.047233081552991836
+own,6,SON (train),tcc_l6,other variables,0.021194928889168345
+own,6,SON (train),tcc_l24,other variables,0.03642191052032239
+own,6,SON (train),tcwv_l0,other variables,1.0152142475016162
+own,6,SON (train),tcwv_l3,other variables,0.08873631899003787
+own,6,SON (train),tcwv_l6,other variables,0.06408306704786257
+own,6,SON (train),tcwv_l24,other variables,0.03253787849486411
+own,6,SON (train),hour_sin,calendar,0.06437383124075763
+own,6,SON (train),hour_cos,calendar,0.04691747396046256
+own,6,SON (train),doy_sin,calendar,0.20035587810548627
+own,6,SON (train),doy_cos,calendar,0.07189855876851436
+own,6,SON (train),lat,static,0.12083873624327805
+own,6,SON (train),lon,static,0.001434532595928868
+own,6,SON (train),elevation_m,static,0.06149720157550759
+own,6,SON (train),orography_std_m,static,0.018501404575688593
+own,6,SON (train),land_sea_mask,static,0.001747827571925181
+own,6,SON (train),lake_cover,static,0.0
+nearest,6,all (val),tp_l0,own rain,0.08668372652074258
+nearest,6,all (val),tp_l1,own rain,0.008477084994470571
+nearest,6,all (val),tp_l2,own rain,0.0031397669862081863
+nearest,6,all (val),tp_l3,own rain,0.009296989765117262
+nearest,6,all (val),tp_l6,own rain,0.003946207662345011
+nearest,6,all (val),tp_l12,own rain,0.004973717450489619
+nearest,6,all (val),tp_l24,own rain,0.010074465828491431
+nearest,6,all (val),tp_sum6,own rain,0.0031222596841030737
+nearest,6,all (val),tp_sum24,own rain,0.12474779773130795
+nearest,6,all (val),t2m_l0,other variables,0.06725867345157523
+nearest,6,all (val),t2m_l3,other variables,0.0781876819963005
+nearest,6,all (val),t2m_l6,other variables,0.12934868704331212
+nearest,6,all (val),t2m_l24,other variables,0.05148967587112099
+nearest,6,all (val),d2m_l0,other variables,0.027922572933119737
+nearest,6,all (val),d2m_l3,other variables,0.02522630376542806
+nearest,6,all (val),d2m_l6,other variables,0.0746345916249291
+nearest,6,all (val),d2m_l24,other variables,0.012278619293811964
+nearest,6,all (val),u10_l0,other variables,0.19369070456843693
+nearest,6,all (val),u10_l3,other variables,0.0199041091959075
+nearest,6,all (val),u10_l6,other variables,0.014166128558761898
+nearest,6,all (val),u10_l24,other variables,0.022295312878875043
+nearest,6,all (val),v10_l0,other variables,0.12437510100198632
+nearest,6,all (val),v10_l3,other variables,0.02356812743682336
+nearest,6,all (val),v10_l6,other variables,0.02184409373214877
+nearest,6,all (val),v10_l24,other variables,0.012402801507679985
+nearest,6,all (val),msl_l0,other variables,0.20912087186984746
+nearest,6,all (val),msl_l3,other variables,0.018537883760652327
+nearest,6,all (val),msl_l6,other variables,0.023066440778656674
+nearest,6,all (val),msl_l24,other variables,0.026485076589197014
+nearest,6,all (val),tcc_l0,other variables,0.6330470925613321
+nearest,6,all (val),tcc_l3,other variables,0.004757791308881186
+nearest,6,all (val),tcc_l6,other variables,0.011478605648678428
+nearest,6,all (val),tcc_l24,other variables,0.024445588299977897
+nearest,6,all (val),tcwv_l0,other variables,1.337682873966771
+nearest,6,all (val),tcwv_l3,other variables,0.21946629412148477
+nearest,6,all (val),tcwv_l6,other variables,0.11731987770231797
+nearest,6,all (val),tcwv_l24,other variables,0.05125895481459361
+nearest,6,all (val),hour_sin,calendar,0.06357226946141442
+nearest,6,all (val),hour_cos,calendar,0.04640771226237175
+nearest,6,all (val),doy_sin,calendar,0.14413548695192674
+nearest,6,all (val),doy_cos,calendar,0.09238956511982191
+nearest,6,all (val),lat,static,0.12450195131326158
+nearest,6,all (val),lon,static,0.0005928814935158355
+nearest,6,all (val),elevation_m,static,0.07282506786986546
+nearest,6,all (val),orography_std_m,static,0.010250146487080166
+nearest,6,all (val),land_sea_mask,static,0.0023740477747655683
+nearest,6,all (val),lake_cover,static,0.0
+nearest,6,all (val),n1_tp_l0,neighbour rain,0.006285802507363263
+nearest,6,all (val),n2_tp_l0,neighbour rain,0.06007419604257057
+nearest,6,all (val),n3_tp_l0,neighbour rain,0.04324325119590359
+nearest,6,all (val),n4_tp_l0,neighbour rain,0.0034213302919637242
+nearest,6,all (val),n5_tp_l0,neighbour rain,0.026589237189358943
+nearest,6,all (val),nmean_tp_l0,neighbour rain,0.9103149025600913
+nearest,6,all (val),n1_tp_l1,neighbour rain,0.0006268858970315005
+nearest,6,all (val),n2_tp_l1,neighbour rain,0.0013642626708526772
+nearest,6,all (val),n3_tp_l1,neighbour rain,0.0
+nearest,6,all (val),n4_tp_l1,neighbour rain,0.002252602900190398
+nearest,6,all (val),n5_tp_l1,neighbour rain,0.0012462015232101121
+nearest,6,all (val),nmean_tp_l1,neighbour rain,0.019580762048169296
+nearest,6,all (val),n1_tp_l3,neighbour rain,0.0
+nearest,6,all (val),n2_tp_l3,neighbour rain,0.0019042372086195468
+nearest,6,all (val),n3_tp_l3,neighbour rain,0.001980190512272903
+nearest,6,all (val),n4_tp_l3,neighbour rain,0.0
+nearest,6,all (val),n5_tp_l3,neighbour rain,0.0008276265139438914
+nearest,6,all (val),nmean_tp_l3,neighbour rain,0.0017016718367522908
+nearest,6,all (val),n1_tp_l6,neighbour rain,0.002292987827315766
+nearest,6,all (val),n2_tp_l6,neighbour rain,0.0006259832231218203
+nearest,6,all (val),n3_tp_l6,neighbour rain,0.0003755631333772513
+nearest,6,all (val),n4_tp_l6,neighbour rain,0.0002926007703953316
+nearest,6,all (val),n5_tp_l6,neighbour rain,0.00028089843485917603
+nearest,6,all (val),nmean_tp_l6,neighbour rain,0.0060758926541350745
+nearest,6,DJF (train),tp_l0,own rain,0.10164927855656158
+nearest,6,DJF (train),tp_l1,own rain,0.01056059339075351
+nearest,6,DJF (train),tp_l2,own rain,0.0015269653996946228
+nearest,6,DJF (train),tp_l3,own rain,0.006800807234066087
+nearest,6,DJF (train),tp_l6,own rain,0.003040421940909107
+nearest,6,DJF (train),tp_l12,own rain,0.005789630727138034
+nearest,6,DJF (train),tp_l24,own rain,0.006626352057684339
+nearest,6,DJF (train),tp_sum6,own rain,0.0026866007986388815
+nearest,6,DJF (train),tp_sum24,own rain,0.10231068231335025
+nearest,6,DJF (train),t2m_l0,other variables,0.07452786431306292
+nearest,6,DJF (train),t2m_l3,other variables,0.08735988909961322
+nearest,6,DJF (train),t2m_l6,other variables,0.106364922477195
+nearest,6,DJF (train),t2m_l24,other variables,0.07098482419673637
+nearest,6,DJF (train),d2m_l0,other variables,0.0433673818590526
+nearest,6,DJF (train),d2m_l3,other variables,0.037349817803370676
+nearest,6,DJF (train),d2m_l6,other variables,0.11199892207217389
+nearest,6,DJF (train),d2m_l24,other variables,0.019617473615040598
+nearest,6,DJF (train),u10_l0,other variables,0.26784126893864985
+nearest,6,DJF (train),u10_l3,other variables,0.03689458767963486
+nearest,6,DJF (train),u10_l6,other variables,0.017565806418478946
+nearest,6,DJF (train),u10_l24,other variables,0.02590714996718298
+nearest,6,DJF (train),v10_l0,other variables,0.16192200123765288
+nearest,6,DJF (train),v10_l3,other variables,0.028693499893756996
+nearest,6,DJF (train),v10_l6,other variables,0.028036523849518276
+nearest,6,DJF (train),v10_l24,other variables,0.019236271003380725
+nearest,6,DJF (train),msl_l0,other variables,0.2510431772296498
+nearest,6,DJF (train),msl_l3,other variables,0.026058983517614688
+nearest,6,DJF (train),msl_l6,other variables,0.025483105151606806
+nearest,6,DJF (train),msl_l24,other variables,0.03708478123585955
+nearest,6,DJF (train),tcc_l0,other variables,0.7508186722575
+nearest,6,DJF (train),tcc_l3,other variables,0.004337099801088078
+nearest,6,DJF (train),tcc_l6,other variables,0.012618743723421996
+nearest,6,DJF (train),tcc_l24,other variables,0.025628322166676987
+nearest,6,DJF (train),tcwv_l0,other variables,1.388980880538203
+nearest,6,DJF (train),tcwv_l3,other variables,0.28237390963627296
+nearest,6,DJF (train),tcwv_l6,other variables,0.1468653940774304
+nearest,6,DJF (train),tcwv_l24,other variables,0.0606319078076485
+nearest,6,DJF (train),hour_sin,calendar,0.02294650116045812
+nearest,6,DJF (train),hour_cos,calendar,0.02755829885075643
+nearest,6,DJF (train),doy_sin,calendar,0.10441467004375833
+nearest,6,DJF (train),doy_cos,calendar,0.12984982749451504
+nearest,6,DJF (train),lat,static,0.13335909317329148
+nearest,6,DJF (train),lon,static,0.0005137637097657583
+nearest,6,DJF (train),elevation_m,static,0.07342575738208036
+nearest,6,DJF (train),orography_std_m,static,0.009464630246787994
+nearest,6,DJF (train),land_sea_mask,static,0.0020147095690605894
+nearest,6,DJF (train),lake_cover,static,0.0
+nearest,6,DJF (train),n1_tp_l0,neighbour rain,0.0066476132181911346
+nearest,6,DJF (train),n2_tp_l0,neighbour rain,0.06240369545847151
+nearest,6,DJF (train),n3_tp_l0,neighbour rain,0.04183408163605237
+nearest,6,DJF (train),n4_tp_l0,neighbour rain,0.00277510698395987
+nearest,6,DJF (train),n5_tp_l0,neighbour rain,0.02775815830387201
+nearest,6,DJF (train),nmean_tp_l0,neighbour rain,0.9741468933602033
+nearest,6,DJF (train),n1_tp_l1,neighbour rain,0.0006394545696171151
+nearest,6,DJF (train),n2_tp_l1,neighbour rain,0.0024307995653309444
+nearest,6,DJF (train),n3_tp_l1,neighbour rain,0.0
+nearest,6,DJF (train),n4_tp_l1,neighbour rain,0.003769164744497997
+nearest,6,DJF (train),n5_tp_l1,neighbour rain,0.0016567766445213057
+nearest,6,DJF (train),nmean_tp_l1,neighbour rain,0.0257341252343759
+nearest,6,DJF (train),n1_tp_l3,neighbour rain,0.0
+nearest,6,DJF (train),n2_tp_l3,neighbour rain,0.0019809191472872807
+nearest,6,DJF (train),n3_tp_l3,neighbour rain,0.001002923937335388
+nearest,6,DJF (train),n4_tp_l3,neighbour rain,0.0
+nearest,6,DJF (train),n5_tp_l3,neighbour rain,0.0007488239528039119
+nearest,6,DJF (train),nmean_tp_l3,neighbour rain,0.00190460780818352
+nearest,6,DJF (train),n1_tp_l6,neighbour rain,0.002524876619605066
+nearest,6,DJF (train),n2_tp_l6,neighbour rain,0.00022809337250485133
+nearest,6,DJF (train),n3_tp_l6,neighbour rain,0.00038824196081983244
+nearest,6,DJF (train),n4_tp_l6,neighbour rain,6.323767079457117e-05
+nearest,6,DJF (train),n5_tp_l6,neighbour rain,0.00020617656506005243
+nearest,6,DJF (train),nmean_tp_l6,neighbour rain,0.005127991025958388
+nearest,6,MAM (train),tp_l0,own rain,0.09589771143887348
+nearest,6,MAM (train),tp_l1,own rain,0.011065540609726936
+nearest,6,MAM (train),tp_l2,own rain,0.0039729091990572014
+nearest,6,MAM (train),tp_l3,own rain,0.009124289968159373
+nearest,6,MAM (train),tp_l6,own rain,0.004882036395127317
+nearest,6,MAM (train),tp_l12,own rain,0.005671826275874912
+nearest,6,MAM (train),tp_l24,own rain,0.010868697242593605
+nearest,6,MAM (train),tp_sum6,own rain,0.006404789089650554
+nearest,6,MAM (train),tp_sum24,own rain,0.1337878058344329
+nearest,6,MAM (train),t2m_l0,other variables,0.07110434046019566
+nearest,6,MAM (train),t2m_l3,other variables,0.07843342143641198
+nearest,6,MAM (train),t2m_l6,other variables,0.1179770066475963
+nearest,6,MAM (train),t2m_l24,other variables,0.04774316119082876
+nearest,6,MAM (train),d2m_l0,other variables,0.030425188603363174
+nearest,6,MAM (train),d2m_l3,other variables,0.02950596803234179
+nearest,6,MAM (train),d2m_l6,other variables,0.06421530855246357
+nearest,6,MAM (train),d2m_l24,other variables,0.012345630062969569
+nearest,6,MAM (train),u10_l0,other variables,0.2077451589075665
+nearest,6,MAM (train),u10_l3,other variables,0.023288329597371628
+nearest,6,MAM (train),u10_l6,other variables,0.020643796071957085
+nearest,6,MAM (train),u10_l24,other variables,0.029392135673710858
+nearest,6,MAM (train),v10_l0,other variables,0.154658514394064
+nearest,6,MAM (train),v10_l3,other variables,0.029425725752181903
+nearest,6,MAM (train),v10_l6,other variables,0.020384552779905484
+nearest,6,MAM (train),v10_l24,other variables,0.015207720601140345
+nearest,6,MAM (train),msl_l0,other variables,0.26451311607996797
+nearest,6,MAM (train),msl_l3,other variables,0.01291551142027888
+nearest,6,MAM (train),msl_l6,other variables,0.03149002788594384
+nearest,6,MAM (train),msl_l24,other variables,0.03168731237449653
+nearest,6,MAM (train),tcc_l0,other variables,0.6206826134022414
+nearest,6,MAM (train),tcc_l3,other variables,0.004918091743081876
+nearest,6,MAM (train),tcc_l6,other variables,0.010123345844696088
+nearest,6,MAM (train),tcc_l24,other variables,0.019603056929959038
+nearest,6,MAM (train),tcwv_l0,other variables,0.9516562620924112
+nearest,6,MAM (train),tcwv_l3,other variables,0.2017290596443929
+nearest,6,MAM (train),tcwv_l6,other variables,0.09429602367921065
+nearest,6,MAM (train),tcwv_l24,other variables,0.029705556171425583
+nearest,6,MAM (train),hour_sin,calendar,0.034281769146306595
+nearest,6,MAM (train),hour_cos,calendar,0.041963528309688955
+nearest,6,MAM (train),doy_sin,calendar,0.12375585024802861
+nearest,6,MAM (train),doy_cos,calendar,0.08572840141753736
+nearest,6,MAM (train),lat,static,0.15676697287326144
+nearest,6,MAM (train),lon,static,0.0011167840375166547
+nearest,6,MAM (train),elevation_m,static,0.08465635012054647
+nearest,6,MAM (train),orography_std_m,static,0.009824838725170646
+nearest,6,MAM (train),land_sea_mask,static,0.0020998124215479345
+nearest,6,MAM (train),lake_cover,static,0.0
+nearest,6,MAM (train),n1_tp_l0,neighbour rain,0.00710268834840105
+nearest,6,MAM (train),n2_tp_l0,neighbour rain,0.059480019083451616
+nearest,6,MAM (train),n3_tp_l0,neighbour rain,0.04324777737332952
+nearest,6,MAM (train),n4_tp_l0,neighbour rain,0.0035316810236501765
+nearest,6,MAM (train),n5_tp_l0,neighbour rain,0.027304069564976056
+nearest,6,MAM (train),nmean_tp_l0,neighbour rain,0.913822955854441
+nearest,6,MAM (train),n1_tp_l1,neighbour rain,0.0011276362464612065
+nearest,6,MAM (train),n2_tp_l1,neighbour rain,0.001059312613815937
+nearest,6,MAM (train),n3_tp_l1,neighbour rain,0.0
+nearest,6,MAM (train),n4_tp_l1,neighbour rain,0.0038206216829071494
+nearest,6,MAM (train),n5_tp_l1,neighbour rain,0.0019649248437853986
+nearest,6,MAM (train),nmean_tp_l1,neighbour rain,0.025416805234727623
+nearest,6,MAM (train),n1_tp_l3,neighbour rain,0.0
+nearest,6,MAM (train),n2_tp_l3,neighbour rain,0.0016740802822925074
+nearest,6,MAM (train),n3_tp_l3,neighbour rain,0.002939127594743462
+nearest,6,MAM (train),n4_tp_l3,neighbour rain,0.0
+nearest,6,MAM (train),n5_tp_l3,neighbour rain,0.0009317238320807594
+nearest,6,MAM (train),nmean_tp_l3,neighbour rain,0.0021537515383541375
+nearest,6,MAM (train),n1_tp_l6,neighbour rain,0.003094195500849167
+nearest,6,MAM (train),n2_tp_l6,neighbour rain,0.0005841824163113355
+nearest,6,MAM (train),n3_tp_l6,neighbour rain,0.0003790381449129705
+nearest,6,MAM (train),n4_tp_l6,neighbour rain,0.0003003179262430859
+nearest,6,MAM (train),n5_tp_l6,neighbour rain,0.0005736729149627756
+nearest,6,MAM (train),nmean_tp_l6,neighbour rain,0.009868344161671382
+nearest,6,JJA (train),tp_l0,own rain,0.0947876160881911
+nearest,6,JJA (train),tp_l1,own rain,0.011880893473964023
+nearest,6,JJA (train),tp_l2,own rain,0.005165375487121218
+nearest,6,JJA (train),tp_l3,own rain,0.013182293163408241
+nearest,6,JJA (train),tp_l6,own rain,0.003714640858338188
+nearest,6,JJA (train),tp_l12,own rain,0.002652164889429546
+nearest,6,JJA (train),tp_l24,own rain,0.012163725734391825
+nearest,6,JJA (train),tp_sum6,own rain,0.002844467941698189
+nearest,6,JJA (train),tp_sum24,own rain,0.09369302862605379
+nearest,6,JJA (train),t2m_l0,other variables,0.057054904969375014
+nearest,6,JJA (train),t2m_l3,other variables,0.08443434013004174
+nearest,6,JJA (train),t2m_l6,other variables,0.2047101069234774
+nearest,6,JJA (train),t2m_l24,other variables,0.037467701894900146
+nearest,6,JJA (train),d2m_l0,other variables,0.009928763035604644
+nearest,6,JJA (train),d2m_l3,other variables,0.015950989938466036
+nearest,6,JJA (train),d2m_l6,other variables,0.04961570439525519
+nearest,6,JJA (train),d2m_l24,other variables,0.006792068822248368
+nearest,6,JJA (train),u10_l0,other variables,0.1338911179034674
+nearest,6,JJA (train),u10_l3,other variables,0.009787605666987605
+nearest,6,JJA (train),u10_l6,other variables,0.01679732141152697
+nearest,6,JJA (train),u10_l24,other variables,0.019221104998351224
+nearest,6,JJA (train),v10_l0,other variables,0.10035866964013639
+nearest,6,JJA (train),v10_l3,other variables,0.02184864745355641
+nearest,6,JJA (train),v10_l6,other variables,0.01814359596255899
+nearest,6,JJA (train),v10_l24,other variables,0.007999464448036805
+nearest,6,JJA (train),msl_l0,other variables,0.13395156637602723
+nearest,6,JJA (train),msl_l3,other variables,0.007840861892653163
+nearest,6,JJA (train),msl_l6,other variables,0.024381333474860677
+nearest,6,JJA (train),msl_l24,other variables,0.019079941698173147
+nearest,6,JJA (train),tcc_l0,other variables,0.368753838369561
+nearest,6,JJA (train),tcc_l3,other variables,0.006087948533056573
+nearest,6,JJA (train),tcc_l6,other variables,0.005830409313774687
+nearest,6,JJA (train),tcc_l24,other variables,0.01427064829770132
+nearest,6,JJA (train),tcwv_l0,other variables,1.13527961276992
+nearest,6,JJA (train),tcwv_l3,other variables,0.07877393140272397
+nearest,6,JJA (train),tcwv_l6,other variables,0.05924486836871121
+nearest,6,JJA (train),tcwv_l24,other variables,0.04217503793010303
+nearest,6,JJA (train),hour_sin,calendar,0.14473409422080558
+nearest,6,JJA (train),hour_cos,calendar,0.07338411337277233
+nearest,6,JJA (train),doy_sin,calendar,0.07592249594881417
+nearest,6,JJA (train),doy_cos,calendar,0.09629870352265482
+nearest,6,JJA (train),lat,static,0.09869573114389214
+nearest,6,JJA (train),lon,static,0.0006827792569898304
+nearest,6,JJA (train),elevation_m,static,0.06626246648198097
+nearest,6,JJA (train),orography_std_m,static,0.010737586701946144
+nearest,6,JJA (train),land_sea_mask,static,0.001973547239360314
+nearest,6,JJA (train),lake_cover,static,0.0
+nearest,6,JJA (train),n1_tp_l0,neighbour rain,0.009049517327465974
+nearest,6,JJA (train),n2_tp_l0,neighbour rain,0.06897790722355898
+nearest,6,JJA (train),n3_tp_l0,neighbour rain,0.05234530636426911
+nearest,6,JJA (train),n4_tp_l0,neighbour rain,0.004450904363503637
+nearest,6,JJA (train),n5_tp_l0,neighbour rain,0.03025735665913689
+nearest,6,JJA (train),nmean_tp_l0,neighbour rain,0.9413160483194428
+nearest,6,JJA (train),n1_tp_l1,neighbour rain,0.0009520763344750558
+nearest,6,JJA (train),n2_tp_l1,neighbour rain,0.000588126501227543
+nearest,6,JJA (train),n3_tp_l1,neighbour rain,0.0
+nearest,6,JJA (train),n4_tp_l1,neighbour rain,0.0012152480564409905
+nearest,6,JJA (train),n5_tp_l1,neighbour rain,0.0006890375350641343
+nearest,6,JJA (train),nmean_tp_l1,neighbour rain,0.02590601995386473
+nearest,6,JJA (train),n1_tp_l3,neighbour rain,0.0
+nearest,6,JJA (train),n2_tp_l3,neighbour rain,0.0022639684500785685
+nearest,6,JJA (train),n3_tp_l3,neighbour rain,0.003130789897643775
+nearest,6,JJA (train),n4_tp_l3,neighbour rain,0.0
+nearest,6,JJA (train),n5_tp_l3,neighbour rain,0.0016149131889290863
+nearest,6,JJA (train),nmean_tp_l3,neighbour rain,0.0017432331991038867
+nearest,6,JJA (train),n1_tp_l6,neighbour rain,0.0020387332640710663
+nearest,6,JJA (train),n2_tp_l6,neighbour rain,0.0010828332874409834
+nearest,6,JJA (train),n3_tp_l6,neighbour rain,0.0003558792593858327
+nearest,6,JJA (train),n4_tp_l6,neighbour rain,0.00044075541779546704
+nearest,6,JJA (train),n5_tp_l6,neighbour rain,0.0004434620874142878
+nearest,6,JJA (train),nmean_tp_l6,neighbour rain,0.006222207926560372
+nearest,6,SON (train),tp_l0,own rain,0.09673897960932322
+nearest,6,SON (train),tp_l1,own rain,0.008861906171931494
+nearest,6,SON (train),tp_l2,own rain,0.0028684886643632144
+nearest,6,SON (train),tp_l3,own rain,0.009637527281704587
+nearest,6,SON (train),tp_l6,own rain,0.0028251153398402445
+nearest,6,SON (train),tp_l12,own rain,0.004091436941743225
+nearest,6,SON (train),tp_l24,own rain,0.012093375980527888
+nearest,6,SON (train),tp_sum6,own rain,0.002420437333310318
+nearest,6,SON (train),tp_sum24,own rain,0.11667415603047285
+nearest,6,SON (train),t2m_l0,other variables,0.0634295577837935
+nearest,6,SON (train),t2m_l3,other variables,0.07243717874783731
+nearest,6,SON (train),t2m_l6,other variables,0.11616976251476856
+nearest,6,SON (train),t2m_l24,other variables,0.042217202021000405
+nearest,6,SON (train),d2m_l0,other variables,0.025495704375237162
+nearest,6,SON (train),d2m_l3,other variables,0.023897137396881096
+nearest,6,SON (train),d2m_l6,other variables,0.0588539921975769
+nearest,6,SON (train),d2m_l24,other variables,0.008957000953779132
+nearest,6,SON (train),u10_l0,other variables,0.2129702747649364
+nearest,6,SON (train),u10_l3,other variables,0.01707721384230962
+nearest,6,SON (train),u10_l6,other variables,0.015613440107808997
+nearest,6,SON (train),u10_l24,other variables,0.028491351578335995
+nearest,6,SON (train),v10_l0,other variables,0.13367660251741656
+nearest,6,SON (train),v10_l3,other variables,0.02910432048663001
+nearest,6,SON (train),v10_l6,other variables,0.023413222667432333
+nearest,6,SON (train),v10_l24,other variables,0.012808684583118046
+nearest,6,SON (train),msl_l0,other variables,0.19554363690807516
+nearest,6,SON (train),msl_l3,other variables,0.007768539877754914
+nearest,6,SON (train),msl_l6,other variables,0.023654247143355633
+nearest,6,SON (train),msl_l24,other variables,0.031012188161913645
+nearest,6,SON (train),tcc_l0,other variables,0.6120926763116548
+nearest,6,SON (train),tcc_l3,other variables,0.005082930996047132
+nearest,6,SON (train),tcc_l6,other variables,0.010412649654410785
+nearest,6,SON (train),tcc_l24,other variables,0.02569850772841015
+nearest,6,SON (train),tcwv_l0,other variables,1.1293089111688854
+nearest,6,SON (train),tcwv_l3,other variables,0.18406459617948934
+nearest,6,SON (train),tcwv_l6,other variables,0.08627344965724765
+nearest,6,SON (train),tcwv_l24,other variables,0.03850680984045279
+nearest,6,SON (train),hour_sin,calendar,0.050646224793930654
+nearest,6,SON (train),hour_cos,calendar,0.03905763628714533
+nearest,6,SON (train),doy_sin,calendar,0.24835807402911836
+nearest,6,SON (train),doy_cos,calendar,0.06985422908709872
+nearest,6,SON (train),lat,static,0.12386222136540219
+nearest,6,SON (train),lon,static,0.0008847827817501088
+nearest,6,SON (train),elevation_m,static,0.07674232923777553
+nearest,6,SON (train),orography_std_m,static,0.011572440123595555
+nearest,6,SON (train),land_sea_mask,static,0.0026747398488872194
+nearest,6,SON (train),lake_cover,static,0.0
+nearest,6,SON (train),n1_tp_l0,neighbour rain,0.00730207456316428
+nearest,6,SON (train),n2_tp_l0,neighbour rain,0.06314941713285303
+nearest,6,SON (train),n3_tp_l0,neighbour rain,0.04552071403508651
+nearest,6,SON (train),n4_tp_l0,neighbour rain,0.0036316185892201077
+nearest,6,SON (train),n5_tp_l0,neighbour rain,0.02879704290269439
+nearest,6,SON (train),nmean_tp_l0,neighbour rain,0.9387190639618072
+nearest,6,SON (train),n1_tp_l1,neighbour rain,0.0004409764510086008
+nearest,6,SON (train),n2_tp_l1,neighbour rain,0.000747118107251331
+nearest,6,SON (train),n3_tp_l1,neighbour rain,0.0
+nearest,6,SON (train),n4_tp_l1,neighbour rain,0.0014245529984085931
+nearest,6,SON (train),n5_tp_l1,neighbour rain,0.0012096371827864476
+nearest,6,SON (train),nmean_tp_l1,neighbour rain,0.015814249160759394
+nearest,6,SON (train),n1_tp_l3,neighbour rain,0.0
+nearest,6,SON (train),n2_tp_l3,neighbour rain,0.0017457217457602504
+nearest,6,SON (train),n3_tp_l3,neighbour rain,0.0007749101554213739
+nearest,6,SON (train),n4_tp_l3,neighbour rain,0.0
+nearest,6,SON (train),n5_tp_l3,neighbour rain,0.0004220618684412526
+nearest,6,SON (train),nmean_tp_l3,neighbour rain,0.0014050934076533755
+nearest,6,SON (train),n1_tp_l6,neighbour rain,0.00251409895992573
+nearest,6,SON (train),n2_tp_l6,neighbour rain,0.0001431168587010444
+nearest,6,SON (train),n3_tp_l6,neighbour rain,0.0004234296349750716
+nearest,6,SON (train),n4_tp_l6,neighbour rain,8.885812301948792e-05
+nearest,6,SON (train),n5_tp_l6,neighbour rain,0.0004127291407469123
+nearest,6,SON (train),nmean_tp_l6,neighbour rain,0.00899999231931005
+upwind,6,all (val),tp_l0,own rain,0.5782821289925593
+upwind,6,all (val),tp_l1,own rain,0.005229374720166644
+upwind,6,all (val),tp_l2,own rain,0.004304981085414676
+upwind,6,all (val),tp_l3,own rain,0.010691539906462273
+upwind,6,all (val),tp_l6,own rain,0.003663724637713655
+upwind,6,all (val),tp_l12,own rain,0.007947424006195141
+upwind,6,all (val),tp_l24,own rain,0.013276961510102445
+upwind,6,all (val),tp_sum6,own rain,0.01953843802942475
+upwind,6,all (val),tp_sum24,own rain,0.065905065371166
+upwind,6,all (val),t2m_l0,other variables,0.06115114755302314
+upwind,6,all (val),t2m_l3,other variables,0.08218163441658662
+upwind,6,all (val),t2m_l6,other variables,0.12865973552833931
+upwind,6,all (val),t2m_l24,other variables,0.039302000311902605
+upwind,6,all (val),d2m_l0,other variables,0.03596933677876648
+upwind,6,all (val),d2m_l3,other variables,0.0280104837493438
+upwind,6,all (val),d2m_l6,other variables,0.052661938488119404
+upwind,6,all (val),d2m_l24,other variables,0.01986177877685854
+upwind,6,all (val),u10_l0,other variables,0.11093613206920036
+upwind,6,all (val),u10_l3,other variables,0.031160782367275312
+upwind,6,all (val),u10_l6,other variables,0.009444251296257707
+upwind,6,all (val),u10_l24,other variables,0.009789527334293077
+upwind,6,all (val),v10_l0,other variables,0.10181855990288632
+upwind,6,all (val),v10_l3,other variables,0.0418392408169583
+upwind,6,all (val),v10_l6,other variables,0.02530660476078452
+upwind,6,all (val),v10_l24,other variables,0.008257497263580698
+upwind,6,all (val),msl_l0,other variables,0.12944087602803672
+upwind,6,all (val),msl_l3,other variables,0.0272920394695209
+upwind,6,all (val),msl_l6,other variables,0.026772867431834248
+upwind,6,all (val),msl_l24,other variables,0.01915882344239879
+upwind,6,all (val),tcc_l0,other variables,0.45618202442926514
+upwind,6,all (val),tcc_l3,other variables,0.05851643544746013
+upwind,6,all (val),tcc_l6,other variables,0.009675165922096178
+upwind,6,all (val),tcc_l24,other variables,0.012146373729024117
+upwind,6,all (val),tcwv_l0,other variables,0.920222080174809
+upwind,6,all (val),tcwv_l3,other variables,0.06919666766066698
+upwind,6,all (val),tcwv_l6,other variables,0.06256108117745748
+upwind,6,all (val),tcwv_l24,other variables,0.04261030376334057
+upwind,6,all (val),hour_sin,calendar,0.050935561276698675
+upwind,6,all (val),hour_cos,calendar,0.04793572563500271
+upwind,6,all (val),doy_sin,calendar,0.06813860742148738
+upwind,6,all (val),doy_cos,calendar,0.05969067801901468
+upwind,6,all (val),lat,static,0.08010979719779159
+upwind,6,all (val),lon,static,0.004079844322406668
+upwind,6,all (val),elevation_m,static,0.049730105956418046
+upwind,6,all (val),orography_std_m,static,0.01614472745905714
+upwind,6,all (val),land_sea_mask,static,0.0026837171339528522
+upwind,6,all (val),lake_cover,static,0.0004662915378364833
+upwind,6,all (val),upwind_outside,neighbour rain,0.0003081167057226158
+upwind,6,all (val),n1_tp_l0,neighbour rain,0.03947055792003714
+upwind,6,all (val),n2_tp_l0,neighbour rain,0.04894531975224947
+upwind,6,all (val),n3_tp_l0,neighbour rain,0.0651687565905892
+upwind,6,all (val),n4_tp_l0,neighbour rain,0.042154430455016274
+upwind,6,all (val),n5_tp_l0,neighbour rain,0.05611683358939983
+upwind,6,all (val),nmean_tp_l0,neighbour rain,0.4398093850958667
+upwind,6,all (val),n1_tp_l1,neighbour rain,0.010022402274520673
+upwind,6,all (val),n2_tp_l1,neighbour rain,0.0024211717763127187
+upwind,6,all (val),n3_tp_l1,neighbour rain,0.0012175866257979426
+upwind,6,all (val),n4_tp_l1,neighbour rain,0.0008141753155187501
+upwind,6,all (val),n5_tp_l1,neighbour rain,0.00047764435158709846
+upwind,6,all (val),nmean_tp_l1,neighbour rain,0.009574167470674334
+upwind,6,all (val),n1_tp_l3,neighbour rain,0.0011777556144970719
+upwind,6,all (val),n2_tp_l3,neighbour rain,0.0013597742547762173
+upwind,6,all (val),n3_tp_l3,neighbour rain,0.002376418931574092
+upwind,6,all (val),n4_tp_l3,neighbour rain,0.0005180738595999666
+upwind,6,all (val),n5_tp_l3,neighbour rain,0.0006262166688285766
+upwind,6,all (val),nmean_tp_l3,neighbour rain,0.002767426238549537
+upwind,6,all (val),n1_tp_l6,neighbour rain,0.0030675185211507926
+upwind,6,all (val),n2_tp_l6,neighbour rain,0.002181714739655205
+upwind,6,all (val),n3_tp_l6,neighbour rain,0.0021536696439423833
+upwind,6,all (val),n4_tp_l6,neighbour rain,0.0020310903220112806
+upwind,6,all (val),n5_tp_l6,neighbour rain,0.001388040794614972
+upwind,6,all (val),nmean_tp_l6,neighbour rain,0.005065851850329648
+upwind,6,DJF (train),tp_l0,own rain,0.6289404829311811
+upwind,6,DJF (train),tp_l1,own rain,0.005225909845669351
+upwind,6,DJF (train),tp_l2,own rain,0.0024036335498396244
+upwind,6,DJF (train),tp_l3,own rain,0.008756291933913715
+upwind,6,DJF (train),tp_l6,own rain,0.0037186458919950456
+upwind,6,DJF (train),tp_l12,own rain,0.010753564717805792
+upwind,6,DJF (train),tp_l24,own rain,0.010424180443277005
+upwind,6,DJF (train),tp_sum6,own rain,0.018440290349036645
+upwind,6,DJF (train),tp_sum24,own rain,0.06324657857319008
+upwind,6,DJF (train),t2m_l0,other variables,0.06748873005714823
+upwind,6,DJF (train),t2m_l3,other variables,0.08936787103321672
+upwind,6,DJF (train),t2m_l6,other variables,0.11212934688817985
+upwind,6,DJF (train),t2m_l24,other variables,0.048350918138815424
+upwind,6,DJF (train),d2m_l0,other variables,0.05361938157888797
+upwind,6,DJF (train),d2m_l3,other variables,0.042624212896896614
+upwind,6,DJF (train),d2m_l6,other variables,0.08327372155229189
+upwind,6,DJF (train),d2m_l24,other variables,0.0312582497336939
+upwind,6,DJF (train),u10_l0,other variables,0.1563784966421261
+upwind,6,DJF (train),u10_l3,other variables,0.052916273401637196
+upwind,6,DJF (train),u10_l6,other variables,0.011954860732700186
+upwind,6,DJF (train),u10_l24,other variables,0.011875252424234846
+upwind,6,DJF (train),v10_l0,other variables,0.13959467062569186
+upwind,6,DJF (train),v10_l3,other variables,0.05204998956899527
+upwind,6,DJF (train),v10_l6,other variables,0.02692559818585916
+upwind,6,DJF (train),v10_l24,other variables,0.010998160827676703
+upwind,6,DJF (train),msl_l0,other variables,0.15897237058722657
+upwind,6,DJF (train),msl_l3,other variables,0.0336809780778289
+upwind,6,DJF (train),msl_l6,other variables,0.029262966011307862
+upwind,6,DJF (train),msl_l24,other variables,0.027059875040035347
+upwind,6,DJF (train),tcc_l0,other variables,0.5622136225904751
+upwind,6,DJF (train),tcc_l3,other variables,0.07071352504752626
+upwind,6,DJF (train),tcc_l6,other variables,0.010625614649630428
+upwind,6,DJF (train),tcc_l24,other variables,0.0140813284464028
+upwind,6,DJF (train),tcwv_l0,other variables,0.9541596833743826
+upwind,6,DJF (train),tcwv_l3,other variables,0.06473323195757269
+upwind,6,DJF (train),tcwv_l6,other variables,0.0780254220587943
+upwind,6,DJF (train),tcwv_l24,other variables,0.049845698338236925
+upwind,6,DJF (train),hour_sin,calendar,0.018991749529643418
+upwind,6,DJF (train),hour_cos,calendar,0.028249647417194212
+upwind,6,DJF (train),doy_sin,calendar,0.04366428277635661
+upwind,6,DJF (train),doy_cos,calendar,0.08206491882325588
+upwind,6,DJF (train),lat,static,0.09013026301677748
+upwind,6,DJF (train),lon,static,0.003857816225757295
+upwind,6,DJF (train),elevation_m,static,0.049118212455729754
+upwind,6,DJF (train),orography_std_m,static,0.017016591575308937
+upwind,6,DJF (train),land_sea_mask,static,0.0019925861354445603
+upwind,6,DJF (train),lake_cover,static,0.0003269150321144553
+upwind,6,DJF (train),upwind_outside,neighbour rain,0.00020687769208402022
+upwind,6,DJF (train),n1_tp_l0,neighbour rain,0.042569137489033036
+upwind,6,DJF (train),n2_tp_l0,neighbour rain,0.04763737146098764
+upwind,6,DJF (train),n3_tp_l0,neighbour rain,0.06430355277522731
+upwind,6,DJF (train),n4_tp_l0,neighbour rain,0.03895690109474735
+upwind,6,DJF (train),n5_tp_l0,neighbour rain,0.054714677045171904
+upwind,6,DJF (train),nmean_tp_l0,neighbour rain,0.44569102381993186
+upwind,6,DJF (train),n1_tp_l1,neighbour rain,0.00909633740973801
+upwind,6,DJF (train),n2_tp_l1,neighbour rain,0.0021453320434895737
+upwind,6,DJF (train),n3_tp_l1,neighbour rain,0.0014107811037925677
+upwind,6,DJF (train),n4_tp_l1,neighbour rain,0.0007753701677567938
+upwind,6,DJF (train),n5_tp_l1,neighbour rain,0.0005605267237171229
+upwind,6,DJF (train),nmean_tp_l1,neighbour rain,0.00930365759761711
+upwind,6,DJF (train),n1_tp_l3,neighbour rain,0.0010670512249830247
+upwind,6,DJF (train),n2_tp_l3,neighbour rain,0.0010660426809857356
+upwind,6,DJF (train),n3_tp_l3,neighbour rain,0.001486552236688242
+upwind,6,DJF (train),n4_tp_l3,neighbour rain,0.0009576330218429969
+upwind,6,DJF (train),n5_tp_l3,neighbour rain,0.00048034479232265476
+upwind,6,DJF (train),nmean_tp_l3,neighbour rain,0.002742646280719087
+upwind,6,DJF (train),n1_tp_l6,neighbour rain,0.0028844793141902412
+upwind,6,DJF (train),n2_tp_l6,neighbour rain,0.002504152209116149
+upwind,6,DJF (train),n3_tp_l6,neighbour rain,0.002172018980332271
+upwind,6,DJF (train),n4_tp_l6,neighbour rain,0.0024510719406408907
+upwind,6,DJF (train),n5_tp_l6,neighbour rain,0.001524037589806719
+upwind,6,DJF (train),nmean_tp_l6,neighbour rain,0.006022545649354613
+upwind,6,MAM (train),tp_l0,own rain,0.5891375570561239
+upwind,6,MAM (train),tp_l1,own rain,0.004904306017104347
+upwind,6,MAM (train),tp_l2,own rain,0.0034064017385982163
+upwind,6,MAM (train),tp_l3,own rain,0.00966571347288685
+upwind,6,MAM (train),tp_l6,own rain,0.0055114089385070964
+upwind,6,MAM (train),tp_l12,own rain,0.007208960850366573
+upwind,6,MAM (train),tp_l24,own rain,0.01170471499938591
+upwind,6,MAM (train),tp_sum6,own rain,0.019610643078751384
+upwind,6,MAM (train),tp_sum24,own rain,0.07904174066651969
+upwind,6,MAM (train),t2m_l0,other variables,0.07106260227964288
+upwind,6,MAM (train),t2m_l3,other variables,0.08108148367833316
+upwind,6,MAM (train),t2m_l6,other variables,0.10989245532530191
+upwind,6,MAM (train),t2m_l24,other variables,0.03527885758928905
+upwind,6,MAM (train),d2m_l0,other variables,0.036712406159466165
+upwind,6,MAM (train),d2m_l3,other variables,0.02922527498389422
+upwind,6,MAM (train),d2m_l6,other variables,0.050691275505639406
+upwind,6,MAM (train),d2m_l24,other variables,0.021115695200528285
+upwind,6,MAM (train),u10_l0,other variables,0.13213656731748716
+upwind,6,MAM (train),u10_l3,other variables,0.03816251375135994
+upwind,6,MAM (train),u10_l6,other variables,0.013900839292443871
+upwind,6,MAM (train),u10_l24,other variables,0.01120787293084476
+upwind,6,MAM (train),v10_l0,other variables,0.12874707668555227
+upwind,6,MAM (train),v10_l3,other variables,0.04743928178041778
+upwind,6,MAM (train),v10_l6,other variables,0.024482753929637516
+upwind,6,MAM (train),v10_l24,other variables,0.010528445469439953
+upwind,6,MAM (train),msl_l0,other variables,0.18202728188821865
+upwind,6,MAM (train),msl_l3,other variables,0.03599335144806224
+upwind,6,MAM (train),msl_l6,other variables,0.037119879373134095
+upwind,6,MAM (train),msl_l24,other variables,0.02415232031909087
+upwind,6,MAM (train),tcc_l0,other variables,0.4365209655997175
+upwind,6,MAM (train),tcc_l3,other variables,0.06010874601288351
+upwind,6,MAM (train),tcc_l6,other variables,0.013424904055298078
+upwind,6,MAM (train),tcc_l24,other variables,0.0113996141124116
+upwind,6,MAM (train),tcwv_l0,other variables,0.6570683553949521
+upwind,6,MAM (train),tcwv_l3,other variables,0.052019192549339996
+upwind,6,MAM (train),tcwv_l6,other variables,0.05027896824837705
+upwind,6,MAM (train),tcwv_l24,other variables,0.027449359889111544
+upwind,6,MAM (train),hour_sin,calendar,0.028079370924086428
+upwind,6,MAM (train),hour_cos,calendar,0.039936709488439075
+upwind,6,MAM (train),doy_sin,calendar,0.0818519459066245
+upwind,6,MAM (train),doy_cos,calendar,0.061596405723145696
+upwind,6,MAM (train),lat,static,0.0994247545809178
+upwind,6,MAM (train),lon,static,0.0050389598357801525
+upwind,6,MAM (train),elevation_m,static,0.0615037820423235
+upwind,6,MAM (train),orography_std_m,static,0.018921589061303916
+upwind,6,MAM (train),land_sea_mask,static,0.0019379239965991396
+upwind,6,MAM (train),lake_cover,static,0.0004635483854223393
+upwind,6,MAM (train),upwind_outside,neighbour rain,0.00019190769199846564
+upwind,6,MAM (train),n1_tp_l0,neighbour rain,0.03922163942942683
+upwind,6,MAM (train),n2_tp_l0,neighbour rain,0.046107295769398045
+upwind,6,MAM (train),n3_tp_l0,neighbour rain,0.06298223280107533
+upwind,6,MAM (train),n4_tp_l0,neighbour rain,0.04019158452011555
+upwind,6,MAM (train),n5_tp_l0,neighbour rain,0.0592488084969849
+upwind,6,MAM (train),nmean_tp_l0,neighbour rain,0.4322393638595659
+upwind,6,MAM (train),n1_tp_l1,neighbour rain,0.00994847502268679
+upwind,6,MAM (train),n2_tp_l1,neighbour rain,0.002654222031391285
+upwind,6,MAM (train),n3_tp_l1,neighbour rain,0.0012396161645446186
+upwind,6,MAM (train),n4_tp_l1,neighbour rain,0.0008190095307962202
+upwind,6,MAM (train),n5_tp_l1,neighbour rain,0.0005754144476934535
+upwind,6,MAM (train),nmean_tp_l1,neighbour rain,0.00944111064265313
+upwind,6,MAM (train),n1_tp_l3,neighbour rain,0.0011348233148443538
+upwind,6,MAM (train),n2_tp_l3,neighbour rain,0.0011417132094609093
+upwind,6,MAM (train),n3_tp_l3,neighbour rain,0.0024928762985799574
+upwind,6,MAM (train),n4_tp_l3,neighbour rain,0.000429270551979589
+upwind,6,MAM (train),n5_tp_l3,neighbour rain,0.0007210049675738184
+upwind,6,MAM (train),nmean_tp_l3,neighbour rain,0.003275940529385157
+upwind,6,MAM (train),n1_tp_l6,neighbour rain,0.004314939930971833
+upwind,6,MAM (train),n2_tp_l6,neighbour rain,0.002614514475634003
+upwind,6,MAM (train),n3_tp_l6,neighbour rain,0.0027589952537905057
+upwind,6,MAM (train),n4_tp_l6,neighbour rain,0.002454615043175321
+upwind,6,MAM (train),n5_tp_l6,neighbour rain,0.0018704021833424653
+upwind,6,MAM (train),nmean_tp_l6,neighbour rain,0.005084496231513203
+upwind,6,JJA (train),tp_l0,own rain,0.5771473368155791
+upwind,6,JJA (train),tp_l1,own rain,0.007282689878766031
+upwind,6,JJA (train),tp_l2,own rain,0.007809549951095029
+upwind,6,JJA (train),tp_l3,own rain,0.01260420350978751
+upwind,6,JJA (train),tp_l6,own rain,0.003225916932628032
+upwind,6,JJA (train),tp_l12,own rain,0.006087669129793923
+upwind,6,JJA (train),tp_l24,own rain,0.019541080798867492
+upwind,6,JJA (train),tp_sum6,own rain,0.018994774380548796
+upwind,6,JJA (train),tp_sum24,own rain,0.05337878986466967
+upwind,6,JJA (train),t2m_l0,other variables,0.05651060262569675
+upwind,6,JJA (train),t2m_l3,other variables,0.09623678286032704
+upwind,6,JJA (train),t2m_l6,other variables,0.19224404325465605
+upwind,6,JJA (train),t2m_l24,other variables,0.03580196437855671
+upwind,6,JJA (train),d2m_l0,other variables,0.01850401754908059
+upwind,6,JJA (train),d2m_l3,other variables,0.01641165732917097
+upwind,6,JJA (train),d2m_l6,other variables,0.02750413640860132
+upwind,6,JJA (train),d2m_l24,other variables,0.014430522420579997
+upwind,6,JJA (train),u10_l0,other variables,0.08265572250595804
+upwind,6,JJA (train),u10_l3,other variables,0.01793603675697087
+upwind,6,JJA (train),u10_l6,other variables,0.01000809486189903
+upwind,6,JJA (train),u10_l24,other variables,0.01121203480562601
+upwind,6,JJA (train),v10_l0,other variables,0.08503921732658244
+upwind,6,JJA (train),v10_l3,other variables,0.03902864878086283
+upwind,6,JJA (train),v10_l6,other variables,0.026580363764070313
+upwind,6,JJA (train),v10_l24,other variables,0.010324264690467969
+upwind,6,JJA (train),msl_l0,other variables,0.10490396067528651
+upwind,6,JJA (train),msl_l3,other variables,0.019893906414235895
+upwind,6,JJA (train),msl_l6,other variables,0.02578786956382829
+upwind,6,JJA (train),msl_l24,other variables,0.019572818560041963
+upwind,6,JJA (train),tcc_l0,other variables,0.2617211139482454
+upwind,6,JJA (train),tcc_l3,other variables,0.03338873193987732
+upwind,6,JJA (train),tcc_l6,other variables,0.009378292214202553
+upwind,6,JJA (train),tcc_l24,other variables,0.00876552144091691
+upwind,6,JJA (train),tcwv_l0,other variables,0.7877732815681633
+upwind,6,JJA (train),tcwv_l3,other variables,0.08286162858892246
+upwind,6,JJA (train),tcwv_l6,other variables,0.03196101106067285
+upwind,6,JJA (train),tcwv_l24,other variables,0.03256115493990562
+upwind,6,JJA (train),hour_sin,calendar,0.11286173388709689
+upwind,6,JJA (train),hour_cos,calendar,0.08032561351827536
+upwind,6,JJA (train),doy_sin,calendar,0.05086410410896742
+upwind,6,JJA (train),doy_cos,calendar,0.06830184046533333
+upwind,6,JJA (train),lat,static,0.06744085786899194
+upwind,6,JJA (train),lon,static,0.004812976510331159
+upwind,6,JJA (train),elevation_m,static,0.049766493326546014
+upwind,6,JJA (train),orography_std_m,static,0.017223873509839102
+upwind,6,JJA (train),land_sea_mask,static,0.0036400753467104798
+upwind,6,JJA (train),lake_cover,static,0.0007143133941877404
+upwind,6,JJA (train),upwind_outside,neighbour rain,0.000626464535426046
+upwind,6,JJA (train),n1_tp_l0,neighbour rain,0.0436342310111184
+upwind,6,JJA (train),n2_tp_l0,neighbour rain,0.05729310525290995
+upwind,6,JJA (train),n3_tp_l0,neighbour rain,0.07450520499759103
+upwind,6,JJA (train),n4_tp_l0,neighbour rain,0.05127229316268953
+upwind,6,JJA (train),n5_tp_l0,neighbour rain,0.06390855395736114
+upwind,6,JJA (train),nmean_tp_l0,neighbour rain,0.44287246760582
+upwind,6,JJA (train),n1_tp_l1,neighbour rain,0.013719568487497615
+upwind,6,JJA (train),n2_tp_l1,neighbour rain,0.0034010304550086408
+upwind,6,JJA (train),n3_tp_l1,neighbour rain,0.0012882956029905337
+upwind,6,JJA (train),n4_tp_l1,neighbour rain,0.001387944191089096
+upwind,6,JJA (train),n5_tp_l1,neighbour rain,0.0003411569675391625
+upwind,6,JJA (train),nmean_tp_l1,neighbour rain,0.012326959017453317
+upwind,6,JJA (train),n1_tp_l3,neighbour rain,0.0018274110336144315
+upwind,6,JJA (train),n2_tp_l3,neighbour rain,0.0019200628503166087
+upwind,6,JJA (train),n3_tp_l3,neighbour rain,0.0034586472832440385
+upwind,6,JJA (train),n4_tp_l3,neighbour rain,0.0002753051454635962
+upwind,6,JJA (train),n5_tp_l3,neighbour rain,0.001031466952125044
+upwind,6,JJA (train),nmean_tp_l3,neighbour rain,0.0032354190278087625
+upwind,6,JJA (train),n1_tp_l6,neighbour rain,0.0031130929745137054
+upwind,6,JJA (train),n2_tp_l6,neighbour rain,0.002053392837745393
+upwind,6,JJA (train),n3_tp_l6,neighbour rain,0.0021277004322466995
+upwind,6,JJA (train),n4_tp_l6,neighbour rain,0.001299971564890059
+upwind,6,JJA (train),n5_tp_l6,neighbour rain,0.0013953928953970005
+upwind,6,JJA (train),nmean_tp_l6,neighbour rain,0.004297310657030986
+upwind,6,SON (train),tp_l0,own rain,0.6010032376343459
+upwind,6,SON (train),tp_l1,own rain,0.0048511204798733325
+upwind,6,SON (train),tp_l2,own rain,0.0038755457607401555
+upwind,6,SON (train),tp_l3,own rain,0.0107111706086854
+upwind,6,SON (train),tp_l6,own rain,0.003908709502859282
+upwind,6,SON (train),tp_l12,own rain,0.006635977124397593
+upwind,6,SON (train),tp_l24,own rain,0.012782040353711582
+upwind,6,SON (train),tp_sum6,own rain,0.019549848299036915
+upwind,6,SON (train),tp_sum24,own rain,0.06277652960038177
+upwind,6,SON (train),t2m_l0,other variables,0.06027025510751567
+upwind,6,SON (train),t2m_l3,other variables,0.07578223198309532
+upwind,6,SON (train),t2m_l6,other variables,0.11548888116502855
+upwind,6,SON (train),t2m_l24,other variables,0.03482146865243752
+upwind,6,SON (train),d2m_l0,other variables,0.033454809323935436
+upwind,6,SON (train),d2m_l3,other variables,0.025582420221349707
+upwind,6,SON (train),d2m_l6,other variables,0.04615330585781577
+upwind,6,SON (train),d2m_l24,other variables,0.018488768057664206
+upwind,6,SON (train),u10_l0,other variables,0.11794080270760132
+upwind,6,SON (train),u10_l3,other variables,0.03283350752209342
+upwind,6,SON (train),u10_l6,other variables,0.011554458079572833
+upwind,6,SON (train),u10_l24,other variables,0.01136850719002625
+upwind,6,SON (train),v10_l0,other variables,0.11376320906428605
+upwind,6,SON (train),v10_l3,other variables,0.04320617755286099
+upwind,6,SON (train),v10_l6,other variables,0.02830464356775559
+upwind,6,SON (train),v10_l24,other variables,0.010558766346088573
+upwind,6,SON (train),msl_l0,other variables,0.12516038368954838
+upwind,6,SON (train),msl_l3,other variables,0.023225914268432898
+upwind,6,SON (train),msl_l6,other variables,0.027359721575993763
+upwind,6,SON (train),msl_l24,other variables,0.021854266339374262
+upwind,6,SON (train),tcc_l0,other variables,0.43524093442038825
+upwind,6,SON (train),tcc_l3,other variables,0.057937725077495214
+upwind,6,SON (train),tcc_l6,other variables,0.009898183672012744
+upwind,6,SON (train),tcc_l24,other variables,0.013820203124297208
+upwind,6,SON (train),tcwv_l0,other variables,0.7778506087660736
+upwind,6,SON (train),tcwv_l3,other variables,0.05559639727716714
+upwind,6,SON (train),tcwv_l6,other variables,0.049978436441082276
+upwind,6,SON (train),tcwv_l24,other variables,0.0313893909550282
+upwind,6,SON (train),hour_sin,calendar,0.0429527145847469
+upwind,6,SON (train),hour_cos,calendar,0.04025860323943351
+upwind,6,SON (train),doy_sin,calendar,0.10152953893548672
+upwind,6,SON (train),doy_cos,calendar,0.05411205998552892
+upwind,6,SON (train),lat,static,0.07935137800942794
+upwind,6,SON (train),lon,static,0.004225031464505707
+upwind,6,SON (train),elevation_m,static,0.051142651226292205
+upwind,6,SON (train),orography_std_m,static,0.017647926833581424
+upwind,6,SON (train),land_sea_mask,static,0.0031669640553352346
+upwind,6,SON (train),lake_cover,static,0.00033898573043078105
+upwind,6,SON (train),upwind_outside,neighbour rain,0.0002700319557931553
+upwind,6,SON (train),n1_tp_l0,neighbour rain,0.04026051003170155
+upwind,6,SON (train),n2_tp_l0,neighbour rain,0.04675328636794201
+upwind,6,SON (train),n3_tp_l0,neighbour rain,0.0630476047473797
+upwind,6,SON (train),n4_tp_l0,neighbour rain,0.04235463510118482
+upwind,6,SON (train),n5_tp_l0,neighbour rain,0.06063476158193614
+upwind,6,SON (train),nmean_tp_l0,neighbour rain,0.43827355625046605
+upwind,6,SON (train),n1_tp_l1,neighbour rain,0.008963599236709092
+upwind,6,SON (train),n2_tp_l1,neighbour rain,0.002140645392436516
+upwind,6,SON (train),n3_tp_l1,neighbour rain,0.0011283736377657194
+upwind,6,SON (train),n4_tp_l1,neighbour rain,0.0007235852306295531
+upwind,6,SON (train),n5_tp_l1,neighbour rain,0.0003468448224670165
+upwind,6,SON (train),nmean_tp_l1,neighbour rain,0.008485982225106442
+upwind,6,SON (train),n1_tp_l3,neighbour rain,0.0010772021433125742
+upwind,6,SON (train),n2_tp_l3,neighbour rain,0.0008320587413389129
+upwind,6,SON (train),n3_tp_l3,neighbour rain,0.0023126664305587047
+upwind,6,SON (train),n4_tp_l3,neighbour rain,0.0004225937977881548
+upwind,6,SON (train),n5_tp_l3,neighbour rain,0.0004779357457103705
+upwind,6,SON (train),nmean_tp_l3,neighbour rain,0.002438275209504132
+upwind,6,SON (train),n1_tp_l6,neighbour rain,0.0031942005560808575
+upwind,6,SON (train),n2_tp_l6,neighbour rain,0.001894350813148983
+upwind,6,SON (train),n3_tp_l6,neighbour rain,0.002030145322235883
+upwind,6,SON (train),n4_tp_l6,neighbour rain,0.001810376930380051
+upwind,6,SON (train),n5_tp_l6,neighbour rain,0.0010102437288072616
+upwind,6,SON (train),nmean_tp_l6,neighbour rain,0.0048909583708476555
+own,1,all (val),tp_l0,own rain,1.2597152770683564
+own,1,all (val),tp_l1,own rain,0.09957738347570247
+own,1,all (val),tp_l2,own rain,0.01972287669361523
+own,1,all (val),tp_l3,own rain,0.00788254288001143
+own,1,all (val),tp_l6,own rain,0.0075580440178040775
+own,1,all (val),tp_l12,own rain,0.007251111046567317
+own,1,all (val),tp_l24,own rain,0.018275426027560798
+own,1,all (val),tp_sum6,own rain,0.495697463360267
+own,1,all (val),tp_sum24,own rain,0.07061723000562463
+own,1,all (val),t2m_l0,other variables,0.046685338874780546
+own,1,all (val),t2m_l3,other variables,0.06567069905343491
+own,1,all (val),t2m_l6,other variables,0.07222218305046167
+own,1,all (val),t2m_l24,other variables,0.026279290872781372
+own,1,all (val),d2m_l0,other variables,0.04260481705046719
+own,1,all (val),d2m_l3,other variables,0.0648778412492757
+own,1,all (val),d2m_l6,other variables,0.04049006839059753
+own,1,all (val),d2m_l24,other variables,0.019621674847571453
+own,1,all (val),u10_l0,other variables,0.03405240534585286
+own,1,all (val),u10_l3,other variables,0.02471606383092636
+own,1,all (val),u10_l6,other variables,0.007363965184550251
+own,1,all (val),u10_l24,other variables,0.012166425499741496
+own,1,all (val),v10_l0,other variables,0.027783142840529105
+own,1,all (val),v10_l3,other variables,0.04804047484661936
+own,1,all (val),v10_l6,other variables,0.028674947573189013
+own,1,all (val),v10_l24,other variables,0.0070624846417863185
+own,1,all (val),msl_l0,other variables,0.09125423274195751
+own,1,all (val),msl_l3,other variables,0.04533850462410997
+own,1,all (val),msl_l6,other variables,0.01146895928077621
+own,1,all (val),msl_l24,other variables,0.014738868953473525
+own,1,all (val),tcc_l0,other variables,0.6869480872628153
+own,1,all (val),tcc_l3,other variables,0.05051755397996525
+own,1,all (val),tcc_l6,other variables,0.005681867357741343
+own,1,all (val),tcc_l24,other variables,0.00820119422914215
+own,1,all (val),tcwv_l0,other variables,1.1649851771221824
+own,1,all (val),tcwv_l3,other variables,0.10399399460592877
+own,1,all (val),tcwv_l6,other variables,0.11370700610749271
+own,1,all (val),tcwv_l24,other variables,0.04362799675905803
+own,1,all (val),hour_sin,calendar,0.10158885987406807
+own,1,all (val),hour_cos,calendar,0.034401237847147104
+own,1,all (val),doy_sin,calendar,0.08452475698058147
+own,1,all (val),doy_cos,calendar,0.043333373699504324
+own,1,all (val),lat,static,0.04976152590002442
+own,1,all (val),lon,static,0.0008960832196989603
+own,1,all (val),elevation_m,static,0.03952875684601131
+own,1,all (val),orography_std_m,static,0.02226402004925625
+own,1,all (val),land_sea_mask,static,0.001391937598801061
+own,1,all (val),lake_cover,static,0.0
+nearest,1,all (val),tp_l0,own rain,0.35654455124640005
+nearest,1,all (val),tp_l1,own rain,0.03288559293345956
+nearest,1,all (val),tp_l2,own rain,0.033930236721660366
+nearest,1,all (val),tp_l3,own rain,0.030147787511785543
+nearest,1,all (val),tp_l6,own rain,0.016294951151298115
+nearest,1,all (val),tp_l12,own rain,0.006858654649860551
+nearest,1,all (val),tp_l24,own rain,0.01389115624786412
+nearest,1,all (val),tp_sum6,own rain,0.041345319451265745
+nearest,1,all (val),tp_sum24,own rain,0.08796365619265874
+nearest,1,all (val),t2m_l0,other variables,0.08103675357541192
+nearest,1,all (val),t2m_l3,other variables,0.07529134431449483
+nearest,1,all (val),t2m_l6,other variables,0.06305288750740505
+nearest,1,all (val),t2m_l24,other variables,0.02927478225501294
+nearest,1,all (val),d2m_l0,other variables,0.052878209656815715
+nearest,1,all (val),d2m_l3,other variables,0.05046214319448042
+nearest,1,all (val),d2m_l6,other variables,0.04814650209305889
+nearest,1,all (val),d2m_l24,other variables,0.011368748795472693
+nearest,1,all (val),u10_l0,other variables,0.058922472586904584
+nearest,1,all (val),u10_l3,other variables,0.03193826344755531
+nearest,1,all (val),u10_l6,other variables,0.022613680174415104
+nearest,1,all (val),u10_l24,other variables,0.024279841566349117
+nearest,1,all (val),v10_l0,other variables,0.02369991846886223
+nearest,1,all (val),v10_l3,other variables,0.057802771719151554
+nearest,1,all (val),v10_l6,other variables,0.04207830264668056
+nearest,1,all (val),v10_l24,other variables,0.013112609169637213
+nearest,1,all (val),msl_l0,other variables,0.12962896985217093
+nearest,1,all (val),msl_l3,other variables,0.044238760862490116
+nearest,1,all (val),msl_l6,other variables,0.02072517268861544
+nearest,1,all (val),msl_l24,other variables,0.017650995586064276
+nearest,1,all (val),tcc_l0,other variables,0.6695199960286037
+nearest,1,all (val),tcc_l3,other variables,0.03838945620173372
+nearest,1,all (val),tcc_l6,other variables,0.0077301079630757484
+nearest,1,all (val),tcc_l24,other variables,0.007039273779466784
+nearest,1,all (val),tcwv_l0,other variables,1.408342751020774
+nearest,1,all (val),tcwv_l3,other variables,0.2351712292295028
+nearest,1,all (val),tcwv_l6,other variables,0.1348945853638556
+nearest,1,all (val),tcwv_l24,other variables,0.058083053691029195
+nearest,1,all (val),hour_sin,calendar,0.1273275782096045
+nearest,1,all (val),hour_cos,calendar,0.04393886144306123
+nearest,1,all (val),doy_sin,calendar,0.14775362213024792
+nearest,1,all (val),doy_cos,calendar,0.05760898170938542
+nearest,1,all (val),lat,static,0.03229705127350033
+nearest,1,all (val),lon,static,0.03743320087128424
+nearest,1,all (val),elevation_m,static,0.07052161221972937
+nearest,1,all (val),orography_std_m,static,0.017537033574303307
+nearest,1,all (val),land_sea_mask,static,0.011672619788346737
+nearest,1,all (val),lake_cover,static,0.0003640067406656406
+nearest,1,all (val),n1_tp_l0,neighbour rain,0.052711380762928285
+nearest,1,all (val),n2_tp_l0,neighbour rain,0.03719987460464127
+nearest,1,all (val),n3_tp_l0,neighbour rain,0.03838132849759266
+nearest,1,all (val),n4_tp_l0,neighbour rain,0.00974269458839007
+nearest,1,all (val),n5_tp_l0,neighbour rain,0.01588188841397282
+nearest,1,all (val),nmean_tp_l0,neighbour rain,1.5959156802970291
+nearest,1,all (val),n1_tp_l1,neighbour rain,0.00899519026011133
+nearest,1,all (val),n2_tp_l1,neighbour rain,0.008460516096411453
+nearest,1,all (val),n3_tp_l1,neighbour rain,0.014534868751135382
+nearest,1,all (val),n4_tp_l1,neighbour rain,0.01129428209903637
+nearest,1,all (val),n5_tp_l1,neighbour rain,0.016488254893017237
+nearest,1,all (val),nmean_tp_l1,neighbour rain,0.05290671156139605
+nearest,1,all (val),n1_tp_l3,neighbour rain,0.0021540519494388163
+nearest,1,all (val),n2_tp_l3,neighbour rain,0.0018928047747912824
+nearest,1,all (val),n3_tp_l3,neighbour rain,0.0011272353144922776
+nearest,1,all (val),n4_tp_l3,neighbour rain,0.0031769493498804446
+nearest,1,all (val),n5_tp_l3,neighbour rain,0.00105014105332783
+nearest,1,all (val),nmean_tp_l3,neighbour rain,0.00537588166401479
+nearest,1,all (val),n1_tp_l6,neighbour rain,0.00377346501763468
+nearest,1,all (val),n2_tp_l6,neighbour rain,0.0007495658724010509
+nearest,1,all (val),n3_tp_l6,neighbour rain,0.0015255525247798855
+nearest,1,all (val),n4_tp_l6,neighbour rain,0.0011211348768348937
+nearest,1,all (val),n5_tp_l6,neighbour rain,0.001230897314895889
+nearest,1,all (val),nmean_tp_l6,neighbour rain,0.006355236067249756
+upwind,1,all (val),tp_l0,own rain,1.0889437096430017
+upwind,1,all (val),tp_l1,own rain,0.03744851564990015
+upwind,1,all (val),tp_l2,own rain,0.01555175277385803
+upwind,1,all (val),tp_l3,own rain,0.01068827315879798
+upwind,1,all (val),tp_l6,own rain,0.00805811648415092
+upwind,1,all (val),tp_l12,own rain,0.003975059479607969
+upwind,1,all (val),tp_l24,own rain,0.012229162442442855
+upwind,1,all (val),tp_sum6,own rain,0.17951451125700205
+upwind,1,all (val),tp_sum24,own rain,0.05251545229974995
+upwind,1,all (val),t2m_l0,other variables,0.047451502313574624
+upwind,1,all (val),t2m_l3,other variables,0.059772198703617684
+upwind,1,all (val),t2m_l6,other variables,0.054076669448821994
+upwind,1,all (val),t2m_l24,other variables,0.023450312711145834
+upwind,1,all (val),d2m_l0,other variables,0.04522654214582516
+upwind,1,all (val),d2m_l3,other variables,0.06035339847741518
+upwind,1,all (val),d2m_l6,other variables,0.043597952744646076
+upwind,1,all (val),d2m_l24,other variables,0.02573103964841357
+upwind,1,all (val),u10_l0,other variables,0.02556675089731466
+upwind,1,all (val),u10_l3,other variables,0.0302986467282394
+upwind,1,all (val),u10_l6,other variables,0.019030705052808763
+upwind,1,all (val),u10_l24,other variables,0.013463152942275958
+upwind,1,all (val),v10_l0,other variables,0.039536119118810845
+upwind,1,all (val),v10_l3,other variables,0.03693409861744372
+upwind,1,all (val),v10_l6,other variables,0.021539407735743945
+upwind,1,all (val),v10_l24,other variables,0.004484514614742862
+upwind,1,all (val),msl_l0,other variables,0.05855376399639251
+upwind,1,all (val),msl_l3,other variables,0.027475006777850718
+upwind,1,all (val),msl_l6,other variables,0.01307127729916208
+upwind,1,all (val),msl_l24,other variables,0.010235595914595226
+upwind,1,all (val),tcc_l0,other variables,0.527249114760749
+upwind,1,all (val),tcc_l3,other variables,0.06910849017406023
+upwind,1,all (val),tcc_l6,other variables,0.006763392511920313
+upwind,1,all (val),tcc_l24,other variables,0.007061727102294901
+upwind,1,all (val),tcwv_l0,other variables,0.7774702576354913
+upwind,1,all (val),tcwv_l3,other variables,0.0559574090103282
+upwind,1,all (val),tcwv_l6,other variables,0.0626159197676446
+upwind,1,all (val),tcwv_l24,other variables,0.03269581748460318
+upwind,1,all (val),hour_sin,calendar,0.06855800080261239
+upwind,1,all (val),hour_cos,calendar,0.033058561713389036
+upwind,1,all (val),doy_sin,calendar,0.046304361439979735
+upwind,1,all (val),doy_cos,calendar,0.02401233755522408
+upwind,1,all (val),lat,static,0.016620241839401605
+upwind,1,all (val),lon,static,0.007731972162459553
+upwind,1,all (val),elevation_m,static,0.029921165187796736
+upwind,1,all (val),orography_std_m,static,0.012658301478557154
+upwind,1,all (val),land_sea_mask,static,0.00436457158497143
+upwind,1,all (val),lake_cover,static,0.0008206723471026212
+upwind,1,all (val),upwind_outside,neighbour rain,0.0009843746359339644
+upwind,1,all (val),n1_tp_l0,neighbour rain,0.06073000574584587
+upwind,1,all (val),n2_tp_l0,neighbour rain,0.07920679403198214
+upwind,1,all (val),n3_tp_l0,neighbour rain,0.07059196823682716
+upwind,1,all (val),n4_tp_l0,neighbour rain,0.04530578005195135
+upwind,1,all (val),n5_tp_l0,neighbour rain,0.033825661371865275
+upwind,1,all (val),nmean_tp_l0,neighbour rain,0.6432863795706255
+upwind,1,all (val),n1_tp_l1,neighbour rain,0.024625333072923406
+upwind,1,all (val),n2_tp_l1,neighbour rain,0.014187716418967404
+upwind,1,all (val),n3_tp_l1,neighbour rain,0.00797112345257996
+upwind,1,all (val),n4_tp_l1,neighbour rain,0.0057438457501984485
+upwind,1,all (val),n5_tp_l1,neighbour rain,0.004898106846944525
+upwind,1,all (val),nmean_tp_l1,neighbour rain,0.03195361065248633
+upwind,1,all (val),n1_tp_l3,neighbour rain,0.0031628802113699292
+upwind,1,all (val),n2_tp_l3,neighbour rain,0.002663348923953538
+upwind,1,all (val),n3_tp_l3,neighbour rain,0.0027757803813900964
+upwind,1,all (val),n4_tp_l3,neighbour rain,0.0021430507278321674
+upwind,1,all (val),n5_tp_l3,neighbour rain,0.0015598202329353992
+upwind,1,all (val),nmean_tp_l3,neighbour rain,0.0060669167947834945
+upwind,1,all (val),n1_tp_l6,neighbour rain,0.0027242045449694116
+upwind,1,all (val),n2_tp_l6,neighbour rain,0.0019437770492440791
+upwind,1,all (val),n3_tp_l6,neighbour rain,0.0013568974578282613
+upwind,1,all (val),n4_tp_l6,neighbour rain,0.002407546655401748
+upwind,1,all (val),n5_tp_l6,neighbour rain,0.0013420461811659169
+upwind,1,all (val),nmean_tp_l6,neighbour rain,0.0059988770701507755
+own,24,all (val),tp_l0,own rain,0.21314218533892876
+own,24,all (val),tp_l1,own rain,0.015988993792643815
+own,24,all (val),tp_l2,own rain,0.003889873266949612
+own,24,all (val),tp_l3,own rain,0.0030088610132196947
+own,24,all (val),tp_l6,own rain,0.007785214456993461
+own,24,all (val),tp_l12,own rain,0.004752260182315092
+own,24,all (val),tp_l24,own rain,0.0070470511728666484
+own,24,all (val),tp_sum6,own rain,0.07713205580659135
+own,24,all (val),tp_sum24,own rain,0.06822607283433325
+own,24,all (val),t2m_l0,other variables,0.03636309367173561
+own,24,all (val),t2m_l3,other variables,0.028974139097159447
+own,24,all (val),t2m_l6,other variables,0.01166925536747571
+own,24,all (val),t2m_l24,other variables,0.026884409810180494
+own,24,all (val),d2m_l0,other variables,0.016603153315628585
+own,24,all (val),d2m_l3,other variables,0.03722239721048824
+own,24,all (val),d2m_l6,other variables,0.061703786696503664
+own,24,all (val),d2m_l24,other variables,0.02979847473765522
+own,24,all (val),u10_l0,other variables,0.21108828475661726
+own,24,all (val),u10_l3,other variables,0.05785774112553901
+own,24,all (val),u10_l6,other variables,0.018982913859255303
+own,24,all (val),u10_l24,other variables,0.022232036357275577
+own,24,all (val),v10_l0,other variables,0.1323752232104093
+own,24,all (val),v10_l3,other variables,0.0304561612483214
+own,24,all (val),v10_l6,other variables,0.031054609776620043
+own,24,all (val),v10_l24,other variables,0.035420498289973
+own,24,all (val),msl_l0,other variables,0.16297518770493047
+own,24,all (val),msl_l3,other variables,0.06110914590181768
+own,24,all (val),msl_l6,other variables,0.02588746651392422
+own,24,all (val),msl_l24,other variables,0.028046958056029952
+own,24,all (val),tcc_l0,other variables,0.4104227098779927
+own,24,all (val),tcc_l3,other variables,0.1452215536307765
+own,24,all (val),tcc_l6,other variables,0.12519745363378101
+own,24,all (val),tcc_l24,other variables,0.014682122291922329
+own,24,all (val),tcwv_l0,other variables,0.6078958796552565
+own,24,all (val),tcwv_l3,other variables,0.06223655305022019
+own,24,all (val),tcwv_l6,other variables,0.02914052147043475
+own,24,all (val),tcwv_l24,other variables,0.04902189798758722
+own,24,all (val),hour_sin,calendar,0.0010476803856471957
+own,24,all (val),hour_cos,calendar,0.0008172131218937514
+own,24,all (val),doy_sin,calendar,0.20308972164460015
+own,24,all (val),doy_cos,calendar,0.16516651639074814
+own,24,all (val),lat,static,0.11082677149972492
+own,24,all (val),lon,static,0.004189938685575784
+own,24,all (val),elevation_m,static,0.056119200230726564
+own,24,all (val),orography_std_m,static,0.010987469537176317
+own,24,all (val),land_sea_mask,static,0.0002946377072804638
+own,24,all (val),lake_cover,static,0.0
+nearest,24,all (val),tp_l0,own rain,0.007627594074200672
+nearest,24,all (val),tp_l1,own rain,0.006390151025928817
+nearest,24,all (val),tp_l2,own rain,0.001282730983114403
+nearest,24,all (val),tp_l3,own rain,0.0
+nearest,24,all (val),tp_l6,own rain,0.001049203541735394
+nearest,24,all (val),tp_l12,own rain,0.0033436567961313804
+nearest,24,all (val),tp_l24,own rain,0.0018384066034724284
+nearest,24,all (val),tp_sum6,own rain,0.0037473146137739044
+nearest,24,all (val),tp_sum24,own rain,0.08300735460746549
+nearest,24,all (val),t2m_l0,other variables,0.0563818480359048
+nearest,24,all (val),t2m_l3,other variables,0.030224790155661947
+nearest,24,all (val),t2m_l6,other variables,0.007501209021768659
+nearest,24,all (val),t2m_l24,other variables,0.029403644106463553
+nearest,24,all (val),d2m_l0,other variables,0.015185470674833152
+nearest,24,all (val),d2m_l3,other variables,0.04804633416693473
+nearest,24,all (val),d2m_l6,other variables,0.05815327821719453
+nearest,24,all (val),d2m_l24,other variables,0.02747131195546898
+nearest,24,all (val),u10_l0,other variables,0.2948773211863645
+nearest,24,all (val),u10_l3,other variables,0.01230587339259472
+nearest,24,all (val),u10_l6,other variables,0.01765455152889229
+nearest,24,all (val),u10_l24,other variables,0.03208209763481331
+nearest,24,all (val),v10_l0,other variables,0.14214780026385399
+nearest,24,all (val),v10_l3,other variables,0.04146975148057922
+nearest,24,all (val),v10_l6,other variables,0.026087802766290337
+nearest,24,all (val),v10_l24,other variables,0.057672195264573164
+nearest,24,all (val),msl_l0,other variables,0.28609961953190755
+nearest,24,all (val),msl_l3,other variables,0.017387160681707023
+nearest,24,all (val),msl_l6,other variables,0.03642963751038257
+nearest,24,all (val),msl_l24,other variables,0.03591507282804752
+nearest,24,all (val),tcc_l0,other variables,0.36076828924803567
+nearest,24,all (val),tcc_l3,other variables,0.13247685848252555
+nearest,24,all (val),tcc_l6,other variables,0.13913823715282578
+nearest,24,all (val),tcc_l24,other variables,0.02281745995220088
+nearest,24,all (val),tcwv_l0,other variables,0.7999712729874021
+nearest,24,all (val),tcwv_l3,other variables,0.007203246439444023
+nearest,24,all (val),tcwv_l6,other variables,0.037547115835607346
+nearest,24,all (val),tcwv_l24,other variables,0.04607341079978328
+nearest,24,all (val),hour_sin,calendar,0.002092584149220757
+nearest,24,all (val),hour_cos,calendar,0.000379219418837598
+nearest,24,all (val),doy_sin,calendar,0.31170436293440296
+nearest,24,all (val),doy_cos,calendar,0.25293281218594676
+nearest,24,all (val),lat,static,0.1686697989196289
+nearest,24,all (val),lon,static,0.003697044040032894
+nearest,24,all (val),elevation_m,static,0.06374541590884313
+nearest,24,all (val),orography_std_m,static,0.009171498099967885
+nearest,24,all (val),land_sea_mask,static,0.0
+nearest,24,all (val),lake_cover,static,0.0
+nearest,24,all (val),n1_tp_l0,neighbour rain,0.001397630602511462
+nearest,24,all (val),n2_tp_l0,neighbour rain,0.0021677590795429746
+nearest,24,all (val),n3_tp_l0,neighbour rain,0.004648788022967632
+nearest,24,all (val),n4_tp_l0,neighbour rain,0.00018106979044147287
+nearest,24,all (val),n5_tp_l0,neighbour rain,0.0013005401251878026
+nearest,24,all (val),nmean_tp_l0,neighbour rain,0.38053945811319206
+nearest,24,all (val),n1_tp_l1,neighbour rain,0.0026502855033342944
+nearest,24,all (val),n2_tp_l1,neighbour rain,0.0018946281569599864
+nearest,24,all (val),n3_tp_l1,neighbour rain,0.0
+nearest,24,all (val),n4_tp_l1,neighbour rain,0.0014983363683306436
+nearest,24,all (val),n5_tp_l1,neighbour rain,0.0
+nearest,24,all (val),nmean_tp_l1,neighbour rain,0.008959062958723427
+nearest,24,all (val),n1_tp_l3,neighbour rain,0.0013006414195691413
+nearest,24,all (val),n2_tp_l3,neighbour rain,0.0005720659122419801
+nearest,24,all (val),n3_tp_l3,neighbour rain,0.0
+nearest,24,all (val),n4_tp_l3,neighbour rain,0.0007283456382941607
+nearest,24,all (val),n5_tp_l3,neighbour rain,0.0
+nearest,24,all (val),nmean_tp_l3,neighbour rain,0.005592740797490703
+nearest,24,all (val),n1_tp_l6,neighbour rain,0.0016261656636505169
+nearest,24,all (val),n2_tp_l6,neighbour rain,0.0006494329035200069
+nearest,24,all (val),n3_tp_l6,neighbour rain,0.0
+nearest,24,all (val),n4_tp_l6,neighbour rain,0.0009450960137727902
+nearest,24,all (val),n5_tp_l6,neighbour rain,0.0009478436075580211
+nearest,24,all (val),nmean_tp_l6,neighbour rain,0.007544314626985802
+upwind,24,all (val),tp_l0,own rain,0.13495906727185944
+upwind,24,all (val),tp_l1,own rain,0.000556471534614568
+upwind,24,all (val),tp_l2,own rain,0.00030218621227400905
+upwind,24,all (val),tp_l3,own rain,0.0008401389321119754
+upwind,24,all (val),tp_l6,own rain,0.0016540576934426245
+upwind,24,all (val),tp_l12,own rain,0.010950830339947617
+upwind,24,all (val),tp_l24,own rain,0.00734884927491734
+upwind,24,all (val),tp_sum6,own rain,0.01207630302057366
+upwind,24,all (val),tp_sum24,own rain,0.07400978892498536
+upwind,24,all (val),t2m_l0,other variables,0.03388483791118519
+upwind,24,all (val),t2m_l3,other variables,0.020340673054908373
+upwind,24,all (val),t2m_l6,other variables,0.023748381594229578
+upwind,24,all (val),t2m_l24,other variables,0.03401145654442034
+upwind,24,all (val),d2m_l0,other variables,0.017363452022814814
+upwind,24,all (val),d2m_l3,other variables,0.032471220254843614
+upwind,24,all (val),d2m_l6,other variables,0.0609018045147927
+upwind,24,all (val),d2m_l24,other variables,0.029112966307126766
+upwind,24,all (val),u10_l0,other variables,0.19141510806659265
+upwind,24,all (val),u10_l3,other variables,0.03709495900621416
+upwind,24,all (val),u10_l6,other variables,0.028785500055008593
+upwind,24,all (val),u10_l24,other variables,0.01804082193576748
+upwind,24,all (val),v10_l0,other variables,0.11113808766484412
+upwind,24,all (val),v10_l3,other variables,0.03958407010185718
+upwind,24,all (val),v10_l6,other variables,0.021135474615859615
+upwind,24,all (val),v10_l24,other variables,0.029595621399646756
+upwind,24,all (val),msl_l0,other variables,0.15768829283149158
+upwind,24,all (val),msl_l3,other variables,0.039745551381537146
+upwind,24,all (val),msl_l6,other variables,0.03058888123959685
+upwind,24,all (val),msl_l24,other variables,0.030007475829549695
+upwind,24,all (val),tcc_l0,other variables,0.43007328344416673
+upwind,24,all (val),tcc_l3,other variables,0.1409443770043518
+upwind,24,all (val),tcc_l6,other variables,0.07513421949786828
+upwind,24,all (val),tcc_l24,other variables,0.013616463976853496
+upwind,24,all (val),tcwv_l0,other variables,0.572676744358069
+upwind,24,all (val),tcwv_l3,other variables,0.07166897468741443
+upwind,24,all (val),tcwv_l6,other variables,0.0206507105357485
+upwind,24,all (val),tcwv_l24,other variables,0.042717220159646456
+upwind,24,all (val),hour_sin,calendar,0.0039082084791751915
+upwind,24,all (val),hour_cos,calendar,0.0024467187375986177
+upwind,24,all (val),doy_sin,calendar,0.18582615200062588
+upwind,24,all (val),doy_cos,calendar,0.14374835580605833
+upwind,24,all (val),lat,static,0.10428027609249148
+upwind,24,all (val),lon,static,0.0052670838356231155
+upwind,24,all (val),elevation_m,static,0.0470524762803191
+upwind,24,all (val),orography_std_m,static,0.018093886466959044
+upwind,24,all (val),land_sea_mask,static,0.001597856411832672
+upwind,24,all (val),lake_cover,static,0.0007081306839096183
+upwind,24,all (val),upwind_outside,neighbour rain,0.0002767022562277015
+upwind,24,all (val),n1_tp_l0,neighbour rain,0.009159257093246484
+upwind,24,all (val),n2_tp_l0,neighbour rain,0.02271626735140606
+upwind,24,all (val),n3_tp_l0,neighbour rain,0.03724684638708228
+upwind,24,all (val),n4_tp_l0,neighbour rain,0.006100714010154419
+upwind,24,all (val),n5_tp_l0,neighbour rain,0.0061813609968522
+upwind,24,all (val),nmean_tp_l0,neighbour rain,0.17039528178509175
+upwind,24,all (val),n1_tp_l1,neighbour rain,0.0005001555015349322
+upwind,24,all (val),n2_tp_l1,neighbour rain,0.000119184043105235
+upwind,24,all (val),n3_tp_l1,neighbour rain,0.00033375162246355506
+upwind,24,all (val),n4_tp_l1,neighbour rain,0.0005323070780552152
+upwind,24,all (val),n5_tp_l1,neighbour rain,0.00043123783513136907
+upwind,24,all (val),nmean_tp_l1,neighbour rain,0.0017322562536463664
+upwind,24,all (val),n1_tp_l3,neighbour rain,0.0006781723437301591
+upwind,24,all (val),n2_tp_l3,neighbour rain,0.0006212609527799517
+upwind,24,all (val),n3_tp_l3,neighbour rain,0.0004272379718129172
+upwind,24,all (val),n4_tp_l3,neighbour rain,0.0011044243287336992
+upwind,24,all (val),n5_tp_l3,neighbour rain,0.0008002467770549909
+upwind,24,all (val),nmean_tp_l3,neighbour rain,0.002944494927106101
+upwind,24,all (val),n1_tp_l6,neighbour rain,0.0024056187696710877
+upwind,24,all (val),n2_tp_l6,neighbour rain,0.0015403956120948606
+upwind,24,all (val),n3_tp_l6,neighbour rain,0.0010081496669081124
+upwind,24,all (val),n4_tp_l6,neighbour rain,0.0011270585056505937
+upwind,24,all (val),n5_tp_l6,neighbour rain,0.001340350767680858
+upwind,24,all (val),nmean_tp_l6,neighbour rain,0.005409199716489966

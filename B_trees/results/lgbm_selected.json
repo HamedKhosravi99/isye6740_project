@@ -1,0 +1,74 @@
+{
+ "nearest": {
+  "amount": {
+   "config_id": 0,
+   "config": {
+    "num_leaves": 63,
+    "min_child_samples": 50,
+    "feature_fraction": 0.8,
+    "lambda_l2": 1.0
+   },
+   "best_iter": 311,
+   "val_metric": 1.3506829130117166
+  },
+  "occ": {
+   "config_id": 1,
+   "config": {
+    "num_leaves": 31,
+    "min_child_samples": 200,
+    "feature_fraction": 1.0,
+    "lambda_l2": 10.0
+   },
+   "best_iter": 188,
+   "val_metric": 0.0636128605074069
+  }
+ },
+ "own": {
+  "amount": {
+   "config_id": 0,
+   "config": {
+    "num_leaves": 63,
+    "min_child_samples": 50,
+    "feature_fraction": 0.8,
+    "lambda_l2": 1.0
+   },
+   "best_iter": 323,
+   "val_metric": 1.3652257295318673
+  },
+  "occ": {
+   "config_id": 7,
+   "config": {
+    "num_leaves": 63,
+    "min_child_samples": 1000,
+    "feature_fraction": 0.6,
+    "lambda_l2": 0.0
+   },
+   "best_iter": 165,
+   "val_metric": 0.06506189867055494
+  }
+ },
+ "upwind": {
+  "amount": {
+   "config_id": 4,
+   "config": {
+    "num_leaves": 255,
+    "min_child_samples": 50,
+    "feature_fraction": 0.6,
+    "lambda_l2": 10.0
+   },
+   "best_iter": 141,
+   "val_metric": 1.3653026894836
+  },
+  "occ": {
+   "config_id": 4,
+   "config": {
+    "num_leaves": 255,
+    "min_child_samples": 50,
+    "feature_fraction": 0.6,
+    "lambda_l2": 10.0
+   },
+   "best_iter": 114,
+   "val_metric": 0.06417987692826901
+  }
+ }
+}

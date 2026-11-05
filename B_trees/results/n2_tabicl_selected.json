@@ -1,0 +1,6 @@
+{
+ "variant": "nearest",
+ "K_tuned": 72,
+ "M": 1000,
+ "n_estimators": 1
+}

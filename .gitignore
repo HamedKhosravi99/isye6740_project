@@ -18,3 +18,7 @@ geotab/metadata/eval_subsample_cap*.npy
 data/external/
 data/cache/
 .pytest_cache/
+B_trees/results/logs/
+B_trees/models/
+# Role B raw cold-start tables (their predictions are in results/preds/*cold*)
+B_trees/results/*.parquet

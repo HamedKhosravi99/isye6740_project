@@ -1,0 +1,372 @@
+{
+ "0": {
+  "own": {
+   "occ": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 155,
+    "val_metric": 0.06520295099688786
+   },
+   "amount": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 608,
+    "val_metric": 1.3413679444507458
+   }
+  },
+  "nearest": {
+   "occ": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 182,
+    "val_metric": 0.06340899859646558
+   },
+   "amount": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 397,
+    "val_metric": 1.3253963545318792
+   }
+  },
+  "upwind": {
+   "occ": {
+    "config_id": 4,
+    "config": {
+     "num_leaves": 255,
+     "min_child_samples": 50,
+     "feature_fraction": 0.6,
+     "lambda_l2": 10.0
+    },
+    "trees": 101,
+    "val_metric": 0.06429116249152451
+   },
+   "amount": {
+    "config_id": 0,
+    "config": {
+     "num_leaves": 63,
+     "min_child_samples": 50,
+     "feature_fraction": 0.8,
+     "lambda_l2": 1.0
+    },
+    "trees": 265,
+    "val_metric": 1.3264605461268801
+   }
+  }
+ },
+ "1": {
+  "own": {
+   "occ": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 200,
+    "val_metric": 0.06669348796634864
+   },
+   "amount": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 526,
+    "val_metric": 1.3491365677027953
+   }
+  },
+  "nearest": {
+   "occ": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 176,
+    "val_metric": 0.06525022312141475
+   },
+   "amount": {
+    "config_id": 0,
+    "config": {
+     "num_leaves": 63,
+     "min_child_samples": 50,
+     "feature_fraction": 0.8,
+     "lambda_l2": 1.0
+    },
+    "trees": 396,
+    "val_metric": 1.3426261449640897
+   }
+  },
+  "upwind": {
+   "occ": {
+    "config_id": 7,
+    "config": {
+     "num_leaves": 63,
+     "min_child_samples": 1000,
+     "feature_fraction": 0.6,
+     "lambda_l2": 0.0
+    },
+    "trees": 196,
+    "val_metric": 0.06562891651719904
+   },
+   "amount": {
+    "config_id": 4,
+    "config": {
+     "num_leaves": 255,
+     "min_child_samples": 50,
+     "feature_fraction": 0.6,
+     "lambda_l2": 10.0
+    },
+    "trees": 142,
+    "val_metric": 1.3516958562940242
+   }
+  }
+ },
+ "2": {
+  "own": {
+   "occ": {
+    "config_id": 7,
+    "config": {
+     "num_leaves": 63,
+     "min_child_samples": 1000,
+     "feature_fraction": 0.6,
+     "lambda_l2": 0.0
+    },
+    "trees": 137,
+    "val_metric": 0.06643969842333407
+   },
+   "amount": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 437,
+    "val_metric": 1.4312217139469157
+   }
+  },
+  "nearest": {
+   "occ": {
+    "config_id": 2,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 1000,
+     "feature_fraction": 0.6,
+     "lambda_l2": 10.0
+    },
+    "trees": 182,
+    "val_metric": 0.06468304978385324
+   },
+   "amount": {
+    "config_id": 0,
+    "config": {
+     "num_leaves": 63,
+     "min_child_samples": 50,
+     "feature_fraction": 0.8,
+     "lambda_l2": 1.0
+    },
+    "trees": 292,
+    "val_metric": 1.403953969220442
+   }
+  },
+  "upwind": {
+   "occ": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 220,
+    "val_metric": 0.06497372195762274
+   },
+   "amount": {
+    "config_id": 4,
+    "config": {
+     "num_leaves": 255,
+     "min_child_samples": 50,
+     "feature_fraction": 0.6,
+     "lambda_l2": 10.0
+    },
+    "trees": 217,
+    "val_metric": 1.4125139966047235
+   }
+  }
+ },
+ "3": {
+  "own": {
+   "occ": {
+    "config_id": 4,
+    "config": {
+     "num_leaves": 255,
+     "min_child_samples": 50,
+     "feature_fraction": 0.6,
+     "lambda_l2": 10.0
+    },
+    "trees": 99,
+    "val_metric": 0.06412693787572052
+   },
+   "amount": {
+    "config_id": 0,
+    "config": {
+     "num_leaves": 63,
+     "min_child_samples": 50,
+     "feature_fraction": 0.8,
+     "lambda_l2": 1.0
+    },
+    "trees": 283,
+    "val_metric": 1.4120103400705466
+   }
+  },
+  "nearest": {
+   "occ": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 169,
+    "val_metric": 0.06278711817047704
+   },
+   "amount": {
+    "config_id": 0,
+    "config": {
+     "num_leaves": 63,
+     "min_child_samples": 50,
+     "feature_fraction": 0.8,
+     "lambda_l2": 1.0
+    },
+    "trees": 337,
+    "val_metric": 1.390693057106574
+   }
+  },
+  "upwind": {
+   "occ": {
+    "config_id": 4,
+    "config": {
+     "num_leaves": 255,
+     "min_child_samples": 50,
+     "feature_fraction": 0.6,
+     "lambda_l2": 10.0
+    },
+    "trees": 101,
+    "val_metric": 0.06301050950926564
+   },
+   "amount": {
+    "config_id": 0,
+    "config": {
+     "num_leaves": 63,
+     "min_child_samples": 50,
+     "feature_fraction": 0.8,
+     "lambda_l2": 1.0
+    },
+    "trees": 212,
+    "val_metric": 1.404287203748714
+   }
+  }
+ },
+ "4": {
+  "own": {
+   "occ": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 162,
+    "val_metric": 0.06482303871362664
+   },
+   "amount": {
+    "config_id": 0,
+    "config": {
+     "num_leaves": 63,
+     "min_child_samples": 50,
+     "feature_fraction": 0.8,
+     "lambda_l2": 1.0
+    },
+    "trees": 255,
+    "val_metric": 1.3813614600989605
+   }
+  },
+  "nearest": {
+   "occ": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 175,
+    "val_metric": 0.06327095151249279
+   },
+   "amount": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 480,
+    "val_metric": 1.3657521052616903
+   }
+  },
+  "upwind": {
+   "occ": {
+    "config_id": 1,
+    "config": {
+     "num_leaves": 31,
+     "min_child_samples": 200,
+     "feature_fraction": 1.0,
+     "lambda_l2": 10.0
+    },
+    "trees": 177,
+    "val_metric": 0.06335443472212202
+   },
+   "amount": {
+    "config_id": 4,
+    "config": {
+     "num_leaves": 255,
+     "min_child_samples": 50,
+     "feature_fraction": 0.6,
+     "lambda_l2": 10.0
+    },
+    "trees": 135,
+    "val_metric": 1.3594938830165593
+   }
+  }
+ }
+}

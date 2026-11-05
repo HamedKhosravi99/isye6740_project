@@ -1,0 +1,9 @@
+{
+ "variant": "nearest",
+ "K_tuned": 72,
+ "G1": {
+  "rounds": 5,
+  "learning_rate": 0.05
+ },
+ "G1'": 25.0
+}

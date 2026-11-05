@@ -401,3 +401,13 @@ def test_explicit_origins_for_cold_start():
     assert np.array_equal(d["origin_idx"], ep["eval"]) and d["x_seq"].shape[0] == len(ep["eval"])
     with pytest.raises(ValueError):
         data.load("val", 6, origin_idx=[5])                      # no 72 h window before it
+
+
+def test_compare_partial_validation_subsets():
+    f = _oracle("val", 6)
+    sub = f[f["origin_time"].dt.hour % 6 == 0]
+    g = sub.assign(mu_total=sub["mu_total"] + 1.0)
+    out = sc.compare(g, sub, horizon=6, split="val", n_boot=50, allow_partial=True)
+    assert out.loc["rmse", "diff"] > 0
+    with pytest.raises(ValueError, match="missing"):
+        sc.compare(g, sub, horizon=6, split="val", n_boot=50)
