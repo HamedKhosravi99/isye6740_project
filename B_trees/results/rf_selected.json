@@ -1,0 +1,50 @@
+{
+ "nearest": {
+  "amount": {
+   "config_id": 2,
+   "config": {
+    "max_features": 0.3,
+    "min_samples_leaf": 20
+   }
+  },
+  "occ": {
+   "config_id": 2,
+   "config": {
+    "max_features": 0.3,
+    "min_samples_leaf": 20
+   }
+  }
+ },
+ "own": {
+  "amount": {
+   "config_id": 2,
+   "config": {
+    "max_features": 0.3,
+    "min_samples_leaf": 20
+   }
+  },
+  "occ": {
+   "config_id": 2,
+   "config": {
+    "max_features": 0.3,
+    "min_samples_leaf": 20
+   }
+  }
+ },
+ "upwind": {
+  "amount": {
+   "config_id": 2,
+   "config": {
+    "max_features": 0.3,
+    "min_samples_leaf": 20
+   }
+  },
+  "occ": {
+   "config_id": 2,
+   "config": {
+    "max_features": 0.3,
+    "min_samples_leaf": 20
+   }
+  }
+ }
+}

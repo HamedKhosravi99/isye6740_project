@@ -1,0 +1,34 @@
+# Role B single test run: freeze, 13 prediction parts in parallel, then the analysis.
+JOB freeze stage_args.sub
+VARS freeze name="t_freeze" stage="08_freeze" extra="" cpus="1" omp="1" torch="1" mem="8GB"
+JOB lgbm stage_args.sub
+VARS lgbm name="t_lgbm" stage="08a_test_trees" extra="--part lgbm" cpus="16" omp="16" torch="1" mem="64GB"
+JOB rf stage_args.sub
+VARS rf name="t_rf" stage="08a_test_trees" extra="--part rf" cpus="16" omp="16" torch="1" mem="64GB"
+JOB grq4 stage_args.sub
+VARS grq4 name="t_grq4" stage="08a_test_trees" extra="--part rq4" cpus="4" omp="4" torch="1" mem="24GB"
+JOB gn2 stage_args.sub
+VARS gn2 name="t_gn2" stage="08a_test_trees" extra="--part n2" cpus="4" omp="4" torch="1" mem="24GB"
+JOB t3s0 stage_args.sub
+VARS t3s0 name="t_t3s0" stage="08b_test_tabicl" extra="--part stage3 --seed 0" cpus="4" omp="4" torch="4" mem="32GB"
+JOB t3s1 stage_args.sub
+VARS t3s1 name="t_t3s1" stage="08b_test_tabicl" extra="--part stage3 --seed 1" cpus="4" omp="4" torch="4" mem="32GB"
+JOB t3s2 stage_args.sub
+VARS t3s2 name="t_t3s2" stage="08b_test_tabicl" extra="--part stage3 --seed 2" cpus="4" omp="4" torch="4" mem="32GB"
+JOB t4f0 stage_args.sub
+VARS t4f0 name="t_t4f0" stage="08b_test_tabicl" extra="--part n2 --fold 0" cpus="4" omp="4" torch="4" mem="24GB"
+JOB t4f1 stage_args.sub
+VARS t4f1 name="t_t4f1" stage="08b_test_tabicl" extra="--part n2 --fold 1" cpus="4" omp="4" torch="4" mem="24GB"
+JOB t4f2 stage_args.sub
+VARS t4f2 name="t_t4f2" stage="08b_test_tabicl" extra="--part n2 --fold 2" cpus="4" omp="4" torch="4" mem="24GB"
+JOB t4f3 stage_args.sub
+VARS t4f3 name="t_t4f3" stage="08b_test_tabicl" extra="--part n2 --fold 3" cpus="4" omp="4" torch="4" mem="24GB"
+JOB t4f4 stage_args.sub
+VARS t4f4 name="t_t4f4" stage="08b_test_tabicl" extra="--part n2 --fold 4" cpus="4" omp="4" torch="4" mem="24GB"
+JOB t4asm stage_args.sub
+VARS t4asm name="t_t4asm" stage="08b_test_tabicl" extra="--part assemble" cpus="1" omp="1" torch="1" mem="16GB"
+JOB analysis stage_args.sub
+VARS analysis name="t_analysis" stage="08c_test_analysis" extra="" cpus="8" omp="8" torch="1" mem="32GB"
+PARENT freeze CHILD lgbm rf grq4 gn2 t3s0 t3s1 t3s2 t4f0 t4f1 t4f2 t4f3 t4f4
+PARENT t4f0 t4f1 t4f2 t4f3 t4f4 CHILD t4asm
+PARENT lgbm rf grq4 gn2 t3s0 t3s1 t3s2 t4asm CHILD analysis

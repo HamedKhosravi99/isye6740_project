@@ -1,0 +1,16 @@
+# Role B validation stages. tests first; then three independent chains.
+JOB tests stage.sub
+VARS tests stage="tests" cpus="4" omp="4" torch="1" mem="16GB"
+JOB rf stage.sub
+VARS rf stage="02_rf_val" cpus="16" omp="16" torch="1" mem="48GB"
+JOB diag stage.sub
+VARS diag stage="03_fit_diagnostics" cpus="16" omp="16" torch="1" mem="48GB"
+JOB rq4 stage.sub
+VARS rq4 stage="05_rq4_folds" cpus="16" omp="16" torch="1" mem="32GB"
+JOB n2g stage.sub
+VARS n2g stage="06_cold_lgbm" cpus="4" omp="4" torch="1" mem="24GB"
+JOB n2t stage.sub
+VARS n2t stage="07_cold_tabicl" cpus="4" omp="4" torch="4" mem="24GB"
+PARENT tests CHILD rf rq4 n2t
+PARENT rf CHILD diag
+PARENT rq4 CHILD n2g

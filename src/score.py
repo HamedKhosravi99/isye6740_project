@@ -379,13 +379,15 @@ def score(runs, horizon: int | None = None, split: str | None = None,
 
 
 def compare(a, b, horizon: int | None = None, split: str | None = None,
-            n_boot: int = N_BOOT, season: str | None = None) -> pd.DataFrame:
+            n_boot: int = N_BOOT, season: str | None = None,
+            allow_partial: bool = False) -> pd.DataFrame:
     """Paired comparison a − b on identical rows. a and b: a file, a DataFrame, or a list of
     seed files of one model. Per metric: the difference of the county-averaged metric, its
     block-bootstrap 95 % CI, and a two-sided p-value from the normal approximation with the
-    bootstrap standard error (continuous, so Holm can work with many contrasts)."""
-    pa, _, ia, ka = _evaluate(a, horizon, split, n_boot, season)
-    pb, _, ib, kb = _evaluate(b, horizon, split, n_boot, season)
+    bootstrap standard error (continuous, so Holm can work with many contrasts).
+    allow_partial: for validation subsets of expensive models (both sides on the same rows)."""
+    pa, _, ia, ka = _evaluate(a, horizon, split, n_boot, season, allow_partial)
+    pb, _, ib, kb = _evaluate(b, horizon, split, n_boot, season, allow_partial)
     if (ia["horizon"], ia["split"]) != (ib["horizon"], ib["split"]) or not ka.equals(kb):
         raise ValueError("a and b must cover the same split, horizon and rows")
     rows = []
