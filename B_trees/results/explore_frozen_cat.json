@@ -1,0 +1,39 @@
+{
+ "family": "cat",
+ "selected": {
+  "own": {
+   "occ": {
+    "config": {
+     "depth": 6,
+     "l2_leaf_reg": 3.0
+    },
+    "val_metric": 0.06518000059907711
+   },
+   "amount": {
+    "config": {
+     "depth": 8,
+     "l2_leaf_reg": 10.0
+    },
+    "val_metric": 1.4071864202069362
+   }
+  },
+  "nearest": {
+   "occ": {
+    "config": {
+     "depth": 6,
+     "l2_leaf_reg": 10.0
+    },
+    "val_metric": 0.06363933674947798
+   },
+   "amount": {
+    "config": {
+     "depth": 8,
+     "l2_leaf_reg": 3.0
+    },
+    "val_metric": 1.3941769128998855
+   }
+  }
+ },
+ "code_sha256": "b97ed36e41af8e6edb371408d6af57814fd03e8497d09b52dc39d08738470d74",
+ "frozen_at": "2026-11-05 16:46"
+}

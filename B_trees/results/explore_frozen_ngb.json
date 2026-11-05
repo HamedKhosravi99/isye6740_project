@@ -1,0 +1,12 @@
+{
+ "family": "ngb",
+ "selected": {
+  "dist": "Normal on log1p(total)",
+  "n_estimators": 1500,
+  "lr": 0.05,
+  "base": "tree depth 5, leaf 200",
+  "train_rows": 400000
+ },
+ "code_sha256": "b97ed36e41af8e6edb371408d6af57814fd03e8497d09b52dc39d08738470d74",
+ "frozen_at": "2026-11-05 18:08"
+}

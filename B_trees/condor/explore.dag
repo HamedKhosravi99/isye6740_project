@@ -1,0 +1,12 @@
+# Role B explore models: four families in parallel, each tune → freeze → test once; then analysis.
+JOB xgb stage_args.sub
+VARS xgb name="x_xgb" stage="09_explore" extra="xgb" cpus="16" omp="16" torch="1" mem="48GB"
+JOB cat stage_args.sub
+VARS cat name="x_cat" stage="09_explore" extra="cat" cpus="16" omp="16" torch="1" mem="48GB"
+JOB qlgbm stage_args.sub
+VARS qlgbm name="x_qlgbm" stage="09_explore" extra="qlgbm" cpus="16" omp="16" torch="1" mem="48GB"
+JOB ngb stage_args.sub
+VARS ngb name="x_ngb" stage="09_explore" extra="ngb" cpus="2" omp="2" torch="1" mem="32GB"
+JOB analysis stage_args.sub
+VARS analysis name="x_analysis" stage="09_explore" extra="analysis" cpus="4" omp="4" torch="1" mem="24GB"
+PARENT xgb cat qlgbm ngb CHILD analysis

@@ -51,9 +51,15 @@ gradient boosting decisively when target labels are scarce (K = 8: 0.833 vs 0.68
 lose when source data is abundant. N2 tests whether that holds for spatio-temporal
 precipitation, where neighbours carry real signal.
 
-Closest prior work: TabPFN-TS (TabPFN for time series, arXiv 2501.02945); cold-start
-photovoltaic forecasting with time-series foundation models (arXiv 2606.07457). Not found:
-precipitation at new locations with spatial context in-context.
+Closest prior work (checked): TabPFN-TS (arXiv 2501.02945) uses only a series' own history
+as context; cold-start photovoltaic forecasting (arXiv 2606.07457) uses a physics-simulated
+history as context, with no model trained on other sites. Spatial information at prediction
+time exists elsewhere — Gaussian-process precipitation forecasts at withheld stations (arXiv
+2602.03609), retrieval of correlated locations for temperature at new sites (arXiv
+2510.16695), cross-series attention in Chronos-2 (arXiv 2510.15821). Not found: hourly
+precipitation at a held-out location with a tabular foundation model given the target's few
+labelled hours plus neighbouring locations' rows, compared against global gradient boosting
+with and without adaptation on the same hours. (Result: see `B_trees/README.md`.)
 
 ### N3 — A controlled answer to "does space help?" · *empirical design*
 

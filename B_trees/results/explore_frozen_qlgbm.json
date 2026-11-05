@@ -1,0 +1,13 @@
+{
+ "family": "qlgbm",
+ "selected": {
+  "config": "the Stage 1 amount configuration per variant",
+  "alphas": [
+   0.1,
+   0.5,
+   0.9
+  ]
+ },
+ "code_sha256": "b97ed36e41af8e6edb371408d6af57814fd03e8497d09b52dc39d08738470d74",
+ "frozen_at": "2026-11-05 16:30"
+}
