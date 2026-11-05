@@ -1,7 +1,5 @@
 # What Hamed did — weather project
 
-*(The earlier GeoTabShift work is in [`geotab/what_hamed_did.md`](geotab/what_hamed_did.md).)*
-
 - **Data check** — [`ER5_data/DATA_CHECK.md`](ER5_data/DATA_CHECK.md): loads, no gaps, matches
   NOAA climatology; seven county pairs share a grid cell.
 - **Target analysis** — [`ER5_data/TARGET_ANALYSIS.md`](ER5_data/TARGET_ANALYSIS.md):
