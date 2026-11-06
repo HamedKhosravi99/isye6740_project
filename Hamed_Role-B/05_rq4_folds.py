@@ -1,6 +1,6 @@
 """Stage 5 — RQ4 spatial hold-out models (validation side only; test predictions in Stage 6).
 
-    python B_trees/05_rq4_folds.py
+    python Hamed_Role-B/05_rq4_folds.py
 
 For each fold k and variant: choose among the 3 best Stage 1 configurations using validation
 × fold k's training counties only (Stage 1 saw every county's validation labels, so its choice

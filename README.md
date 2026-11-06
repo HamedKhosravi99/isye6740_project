@@ -97,6 +97,7 @@ Thanks — it makes picking the project back up weeks later far less painful.
 | **Is the data OK?** | [`ER5_data/DATA_CHECK.md`](ER5_data/DATA_CHECK.md) — independent verification |
 | **Suggested plan** | [`suggested-plan.md`](suggested-plan.md) — CRISP-DM checklist, roles A–E; the one blocking step is done |
 | **Shared loader, splits, spatial data, scorer** | [`SHARED_PACKAGE.md`](SHARED_PACKAGE.md) — use it for all data and scoring |
+| **Role B (Hamed): trees, random forest, TabICL, cold start** | [`Hamed_Role-B/`](Hamed_Role-B/) — code, results, figures and write-up |
 | Earlier proposal | [`valentine_weather_proposed_project_topic.md`](valentine_weather_proposed_project_topic.md) |
 | Who did what | `what_*_did.md` |
 | Earlier project (archived) | [`geotab/`](geotab/) |

@@ -1,6 +1,6 @@
 """Stage 1b — random forest with and without spatial information, tuned on validation (H = 6).
 
-    python B_trees/02_rf_val.py
+    python Hamed_Role-B/02_rf_val.py
 
 Same four configurations for every variant — max_features {sqrt, 0.3} × min_samples_leaf
 {20, 100}; 200 trees, each on a 10 % bootstrap sample (≈ 200 k rows), which bounds memory and

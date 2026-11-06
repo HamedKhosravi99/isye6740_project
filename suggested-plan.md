@@ -59,7 +59,7 @@ time exists elsewhere — Gaussian-process precipitation forecasts at withheld s
 2510.16695), cross-series attention in Chronos-2 (arXiv 2510.15821). Not found: hourly
 precipitation at a held-out location with a tabular foundation model given the target's few
 labelled hours plus neighbouring locations' rows, compared against global gradient boosting
-with and without adaptation on the same hours. (Result: see `B_trees/README.md`.)
+with and without adaptation on the same hours. (Result: see `Hamed_Role-B/README.md`.)
 
 ### N3 — A controlled answer to "does space help?" · *empirical design*
 

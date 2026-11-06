@@ -1,6 +1,6 @@
 """Stage 1c — LightGBM at every horizon: all three variants × H = 1, 3, 12, 24 × 3 seeds.
 
-    python B_trees/01b_lgbm_horizons.py        # after 01_lgbm_val.py
+    python Hamed_Role-B/01b_lgbm_horizons.py        # after 01_lgbm_val.py
 
 Each variant keeps the configuration selected at H = 6; the number of trees is re-chosen by
 early stopping on val at each horizon (the same procedure for every variant). Every variant

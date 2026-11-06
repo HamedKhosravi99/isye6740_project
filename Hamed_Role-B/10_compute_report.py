@@ -1,6 +1,6 @@
 """Compute report for Role B (universal settings: parameter count, training time, hardware).
 
-    python B_trees/10_compute_report.py
+    python Hamed_Role-B/10_compute_report.py
 
 Reads the HTCondor job logs (results/logs/condor_*.log: host, CPUs, wall and CPU time, peak
 memory) and the three stages that ran on a laptop before the move to ISyE, plus model sizes

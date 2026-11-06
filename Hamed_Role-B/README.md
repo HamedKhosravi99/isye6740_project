@@ -190,19 +190,19 @@ noise rather than skill on top of a model trained on 1.3–1.6 M rows.
 ## Reproduce
 
 ```bash
-python B_trees/01_lgbm_val.py          # Stage 1: LightGBM tuning, H = 6, 3 seeds
-python B_trees/01b_lgbm_horizons.py    # all variants × horizons × seeds
-python B_trees/02_rf_val.py            # random forest
-python B_trees/03_fit_diagnostics.py   # how the trees fit the data
-python B_trees/04_tfm_val.py           # TabICL settings + own vs nearest
-python B_trees/05_rq4_folds.py         # RQ4 fold models (also N2's G0)
-python B_trees/06_cold_lgbm.py         # N2 G-methods, tuned on validation
-python B_trees/07_cold_tabicl.py       # N2 T-methods, tuned on validation
-python B_trees/08_freeze.py            # freeze; then the single test run:
-python B_trees/08a_test_trees.py && python B_trees/08b_test_tabicl.py && python B_trees/08c_test_analysis.py
+python Hamed_Role-B/01_lgbm_val.py          # Stage 1: LightGBM tuning, H = 6, 3 seeds
+python Hamed_Role-B/01b_lgbm_horizons.py    # all variants × horizons × seeds
+python Hamed_Role-B/02_rf_val.py            # random forest
+python Hamed_Role-B/03_fit_diagnostics.py   # how the trees fit the data
+python Hamed_Role-B/04_tfm_val.py           # TabICL settings + own vs nearest
+python Hamed_Role-B/05_rq4_folds.py         # RQ4 fold models (also N2's G0)
+python Hamed_Role-B/06_cold_lgbm.py         # N2 G-methods, tuned on validation
+python Hamed_Role-B/07_cold_tabicl.py       # N2 T-methods, tuned on validation
+python Hamed_Role-B/08_freeze.py            # freeze; then the single test run:
+python Hamed_Role-B/08a_test_trees.py && python Hamed_Role-B/08b_test_tabicl.py && python Hamed_Role-B/08c_test_analysis.py
 ```
 
 On the ISyE pool: `condor/val.dag` (validation stages) and `condor/test.dag` (freeze → 13
-parallel prediction jobs → analysis), submitted with `condor_submit_dag` from `B_trees/condor/`.
+parallel prediction jobs → analysis), submitted with `condor_submit_dag` from `Hamed_Role-B/condor/`.
 Packages: `requirements.txt` (pinned; CPU torch). Run torch scripts in their own process —
 torch and LightGBM in one process can deadlock on macOS.

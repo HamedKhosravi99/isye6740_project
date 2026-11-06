@@ -1,6 +1,6 @@
 """Stage 6b — the single test run, TabICL part: own vs + nearest on test_common; N2 T0 / T1.
 
-    python B_trees/08b_test_tabicl.py [--refreeze "reason"]    # own process (torch)
+    python Hamed_Role-B/08b_test_tabicl.py [--refreeze "reason"]    # own process (torch)
 
 Same frozen settings, the same context rows (seeded) as on validation. Existing prediction
 files are kept, so a crash resumes.

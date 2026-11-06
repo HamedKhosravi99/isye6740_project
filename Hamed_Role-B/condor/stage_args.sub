@@ -1,11 +1,11 @@
 # One Role B test-run part: stage + extra arguments. Variables from the DAG.
 universe              = vanilla
-executable            = $ENV(HOME)/isye6740_project/B_trees/condor/run_stage.sh
+executable            = $ENV(HOME)/isye6740_project/Hamed_Role-B/condor/run_stage.sh
 arguments             = $(stage) $(extra)
 initialdir            = $ENV(HOME)/isye6740_project
-log                   = B_trees/results/logs/condor_$(name).log
-output                = B_trees/results/logs/condor_$(name).out
-error                 = B_trees/results/logs/condor_$(name).err
+log                   = Hamed_Role-B/results/logs/condor_$(name).log
+output                = Hamed_Role-B/results/logs/condor_$(name).out
+error                 = Hamed_Role-B/results/logs/condor_$(name).err
 request_cpus          = $(cpus)
 request_memory        = $(mem)
 request_disk          = 4GB

@@ -1,6 +1,6 @@
 """Stage 3 — a tabular foundation model in context: TabICL, own vs + nearest (validation, H = 6).
 
-    python B_trees/04_tfm_val.py
+    python Hamed_Role-B/04_tfm_val.py
 
 TabICL replaces TabPFN here: on this laptop it is 3–5× cheaper at the same context size, and
 its regressor returns the predictive mean (what RMSE rewards).

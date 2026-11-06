@@ -19,7 +19,7 @@
   - occurrence threshold H/6 mm keeps base rates at 0.12–0.23 across horizons;
   - a fixed 00/06/12/18 UTC test subset would put half the origins on ERA5's 06/18 UTC
     forecast seam, so the common origins rotate through the hours.
-- **Role B (trees, random forest, TabICL, cold start)** — [`B_trees/README.md`](B_trees/README.md).
+- **Role B (trees, random forest, TabICL, cold start)** — [`Hamed_Role-B/README.md`](Hamed_Role-B/README.md).
   Run on the ISyE HTCondor pool; every choice made on validation, then one frozen test run.
   - Neighbouring counties' rain helps LightGBM, random forest and TabICL at 1–6 h (Δ Brier
     −0.0025 at 1 h, −0.0014 at 6 h, Holm-significant); the gain fades by 12–24 h.
