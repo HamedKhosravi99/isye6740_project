@@ -1,6 +1,6 @@
 """Stage 4a — N2 cold start with LightGBM (occurrence, H = 6): tune on validation episodes.
 
-    python B_trees/06_cold_lgbm.py               # after 05_rq4_folds.py
+    python Hamed_Role-B/06_cold_lgbm.py               # after 05_rq4_folds.py
 
 A county is new when its fold is held out. Methods (information set of SHARED_PACKAGE.md):
   G0   the fold's model (trained on its training counties), zero-shot — ignores the K hours

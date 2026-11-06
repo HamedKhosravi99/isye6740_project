@@ -1,7 +1,7 @@
 """Stage 7 — Role B's explore menu: XGBoost, CatBoost, quantile LightGBM, NGBoost (H = 6).
 
-    python B_trees/09_explore.py xgb | cat | qlgbm | ngb     # one HTCondor job each
-    python B_trees/09_explore.py analysis                    # after all four
+    python Hamed_Role-B/09_explore.py xgb | cat | qlgbm | ngb     # one HTCondor job each
+    python Hamed_Role-B/09_explore.py analysis                    # after all four
 
 Explore models (universal settings: one seed). Same protocol as the core models, inside one job:
 tune on validation (a small grid, identical for both variants, early stopping on val), write the

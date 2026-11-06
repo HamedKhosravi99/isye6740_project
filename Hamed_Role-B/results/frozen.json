@@ -1,5 +1,5 @@
 {
- "code_sha256": "2c8c468a2060c4399b570b3ce147db64e7aa7786c314243dc891af2c06d361b6",
+ "code_sha256": "3a14b6ef8d9f1de94a5dddc4b749af066d4e0e6d652d2d5d272405fa8327796d",
  "selected": {
   "lgbm_selected": {
    "nearest": {
@@ -518,5 +518,11 @@
   }
  },
  "frozen_at": "2026-11-05 08:02",
- "refrozen": []
+ "refrozen": [
+  {
+   "at": "2026-11-05 20:14",
+   "reason": "folder renamed B_trees -> Hamed_Role-B after all runs; only usage lines in docstrings changed, no computation or setting",
+   "code_sha256": "3a14b6ef8d9f1de94a5dddc4b749af066d4e0e6d652d2d5d272405fa8327796d"
+  }
+ ]
 }

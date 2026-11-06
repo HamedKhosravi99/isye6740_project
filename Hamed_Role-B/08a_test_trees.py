@@ -1,6 +1,6 @@
 """Stage 6a — the single test run, trees part: LightGBM, random forest, RQ4, N2 (G-methods).
 
-    python B_trees/08a_test_trees.py [--refreeze "reason"]
+    python Hamed_Role-B/08a_test_trees.py [--refreeze "reason"]
 
 Every model is refitted exactly as on validation (same configuration, seed and early-stopping
 rule on val), then predicts the 2022 test once. Existing prediction files are kept, so a crash

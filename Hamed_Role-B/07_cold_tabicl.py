@@ -1,6 +1,6 @@
 """Stage 4b — N2 cold start with TabICL in context (occurrence, H = 6): tune on validation.
 
-    python B_trees/07_cold_tabicl.py             # own process (torch); after 05_rq4_folds.py
+    python Hamed_Role-B/07_cold_tabicl.py             # own process (torch); after 05_rq4_folds.py
 
   T0  context = the new county's K labelled hours only. Descriptive: at K = 24 most histories
       hold a single class. One-class rule, fixed in advance: p = (positives + α·π) / (K_rows + α)

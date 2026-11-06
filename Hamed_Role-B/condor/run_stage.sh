@@ -10,6 +10,6 @@ echo "stage $1 on $(hostname), cpus ${B_THREADS:-?}, start $(date '+%F %T')"
 if [ "$1" = "tests" ]; then
   python -m pytest tests/ -q -p no:cacheprovider
 else
-  python -W ignore "B_trees/$1.py" "${@:2}"
+  python -W ignore "Hamed_Role-B/$1.py" "${@:2}"
 fi
 echo "stage $1 end $(date '+%F %T')"

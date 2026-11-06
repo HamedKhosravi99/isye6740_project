@@ -1,6 +1,6 @@
 """Stage 2 — how the trees fit the data (the instructor's question), on validation.
 
-    python B_trees/03_fit_diagnostics.py        # after 01, 01b and 02
+    python Hamed_Role-B/03_fit_diagnostics.py        # after 01, 01b and 02
 
 Honest validation: the 13 validation weeks are split into alternating halves — early stopping
 on weeks 0, 2, …, 12 and reporting on weeks 1, 3, …, 11 — so the numbers here are not

@@ -1,6 +1,6 @@
 """Stage 1a — LightGBM with and without spatial information, tuned on validation (H = 6).
 
-    python B_trees/01_lgbm_val.py
+    python Hamed_Role-B/01_lgbm_val.py
 
 1. Same 8 configurations for every variant (own / + nearest / + upwind), early stopping on val:
    classifier for p_occ (selected on val Brier), regressor for mu_total (selected on val RMSE).
