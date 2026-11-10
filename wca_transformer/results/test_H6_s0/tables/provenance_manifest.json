@@ -1,0 +1,32 @@
+{
+  "timestamp_utc": "2026-11-09 20:11:16Z",
+  "source_repository": "https://github.com/HamedKhosravi99/isye6740_project",
+  "branch": "wca-transformer",
+  "git_commit": "7190c0673b782d6be8e7b01c26b08d7f8441b767",
+  "training_manifest_commit": "972fdef75d583d3a5efe8fa710ad7e0d41e522c8",
+  "hardware": {
+    "host": "valentine-vm (Azure Standard_D2s_v5)",
+    "cpu": "Intel(R) Xeon(R) 6973P-C (2 vCPUs)",
+    "ram": "7.7 GiB",
+    "os": "Linux 7.0.0-1017-azure (Ubuntu 24.04 LTS)",
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+  },
+  "checkpoints": {
+    "wca": "87a78fcc45681cb7a36892575e4dc89ad65ea68940b8201b3d3ce69fb5fae723",
+    "spatial": "307e4feebaee44e74e1cabe00314f80a220ce00d53a718dc308e358cca212375",
+    "own": "c1077d8c03c244a371c8c0435f7bb2769a42cbad7e866ef8fc25e2f40cc6169b"
+  },
+  "evaluation": {
+    "split": "test_common",
+    "year": 2022,
+    "date_range": "2022-01-01 05:00:00 to 2022-12-30 20:00:00",
+    "n_origins": 1456,
+    "n_counties": 159,
+    "n_rows": 231504,
+    "horizon_hours": 6,
+    "occurrence_threshold_mm": 1.0,
+    "scorer": "src.score.score and src.score.compare",
+    "bootstrap_iterations": 1000,
+    "bootstrap_seed": 6740
+  }
+}

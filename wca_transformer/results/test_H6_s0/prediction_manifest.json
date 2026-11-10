@@ -1,0 +1,50 @@
+{
+  "storage": "Git LFS upload pending; original binaries preserved in Google Drive",
+  "files": [
+    {
+      "name": "baseline_climatology__H6__test_common.parquet",
+      "repository_target": "results/preds/baseline_climatology__H6__test_common.parquet",
+      "size_bytes": 957054,
+      "sha256": "1f0871c21ec2061c5eba3ecfb9f84f9452800cc49af0c4f35353a96b757509e3",
+      "split": "test_common",
+      "horizon": 6,
+      "rows": 231504
+    },
+    {
+      "name": "baseline_persistence__H6__test_common.parquet",
+      "repository_target": "results/preds/baseline_persistence__H6__test_common.parquet",
+      "size_bytes": 1157144,
+      "sha256": "1210e2ca0e0ee1f457f9166c44ad7a73da9a9d16afbe3fe8aace6775ea6ca977",
+      "split": "test_common",
+      "horizon": 6,
+      "rows": 231504
+    },
+    {
+      "name": "transformer_own__H6__test_common__s0.parquet",
+      "repository_target": "results/preds/transformer_own__H6__test_common__s0.parquet",
+      "size_bytes": 3195405,
+      "sha256": "d3773546f3dfc1a91617a451620acbb9afe16110b87c4663913a74f7fd27b3ba",
+      "split": "test_common",
+      "horizon": 6,
+      "rows": 231504
+    },
+    {
+      "name": "transformer_spatial__H6__test_common__s0.parquet",
+      "repository_target": "results/preds/transformer_spatial__H6__test_common__s0.parquet",
+      "size_bytes": 3189019,
+      "sha256": "cc8c63dd10af15e496a1f25374a27b77d6f866e778fba9a74258a76719cf6998",
+      "split": "test_common",
+      "horizon": 6,
+      "rows": 231504
+    },
+    {
+      "name": "transformer_wca__H6__test_common__s0.parquet",
+      "repository_target": "results/preds/transformer_wca__H6__test_common__s0.parquet",
+      "size_bytes": 3191057,
+      "sha256": "f4ae2d381f5bb8374c073949b1c243d437ce00aa2803c38a50591bc4e03a7f71",
+      "split": "test_common",
+      "horizon": 6,
+      "rows": 231504
+    }
+  ]
+}
