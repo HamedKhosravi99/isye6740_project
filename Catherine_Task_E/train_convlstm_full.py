@@ -1,4 +1,5 @@
 import argparse
+import random
 import sys
 from pathlib import Path
 
@@ -34,7 +35,7 @@ class PrecipitationDataset(Dataset):
             dtype=np.float32,
         ).copy()
 
-        # Clip negative precipitation and use log1p targets.
+        # Match the target transformation used for seed 42.
         y = np.log1p(np.maximum(y, 0.0))
 
         return torch.from_numpy(x), torch.from_numpy(y)
@@ -96,7 +97,7 @@ def validate(model, loader, device):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Train spatial and non-spatial ConvLSTM models."
+        description="Train ConvLSTM models with multiple random seeds."
     )
 
     parser.add_argument(
@@ -104,7 +105,7 @@ def main():
         type=int,
         choices=[1, 3],
         default=3,
-        help="Convolution kernel size: 1 (non-spatial) or 3 (spatial).",
+        help="Use 1 for non-spatial or 3 for spatial ConvLSTM.",
     )
 
     parser.add_argument(
@@ -114,24 +115,59 @@ def main():
         help="Number of training epochs.",
     )
 
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=42,
+        help="Random seed.",
+    )
+
+    parser.add_argument(
+        "--horizon",
+        type=int,
+        default=6,
+        help="Forecast horizon in hours.",
+    )
+
+    parser.add_argument(
+        "--stride",
+        type=int,
+        default=6,
+        help="Temporal sampling stride.",
+    )
+
     args = parser.parse_args()
 
-    torch.manual_seed(42)
-    np.random.seed(42)
+    if args.epochs < 1:
+        parser.error("--epochs must be at least 1")
 
-    horizon = 6
+    if args.stride < 1:
+        parser.error("--stride must be at least 1")
+
+    seed = args.seed
     kernel_size = args.kernel_size
-    batch_size = 4
     epochs = args.epochs
+    horizon = args.horizon
+    stride = args.stride
+    batch_size = 4
 
-    print("=== ConvLSTM Full Training ===", flush=True)
-    print("Kernel size:", kernel_size, flush=True)
-    print("Epochs:", epochs, flush=True)
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
 
     device = torch.device(
         "cuda" if torch.cuda.is_available() else "cpu"
     )
 
+    print("=== ConvLSTM Full Training ===", flush=True)
+    print("Seed:", seed, flush=True)
+    print("Kernel size:", kernel_size, flush=True)
+    print("Horizon:", horizon, flush=True)
+    print("Stride:", stride, flush=True)
+    print("Epochs:", epochs, flush=True)
     print("Device:", device, flush=True)
 
     if device.type == "cuda":
@@ -144,23 +180,22 @@ def main():
     train_data = load(
         "train",
         horizon=horizon,
-        stride=6,
+        stride=stride,
     )
 
     print("Loading validation data...", flush=True)
     val_data = load(
         "val",
         horizon=horizon,
-        stride=6,
+        stride=stride,
     )
 
     # The shared data loader returns dictionaries.
-    print("Train X:", train_data["x_seq"].shape)
-    print("Train Y:", train_data["y_total"].shape)
-    print("Val X:", val_data["x_seq"].shape)
-    print("Val Y:", val_data["y_total"].shape)
+    print("Train X:", train_data["x_seq"].shape, flush=True)
+    print("Train Y:", train_data["y_total"].shape, flush=True)
+    print("Val X:", val_data["x_seq"].shape, flush=True)
+    print("Val Y:", val_data["y_total"].shape, flush=True)
 
-    # Create datasets and batch loaders.
     train_dataset = PrecipitationDataset(train_data)
     val_dataset = PrecipitationDataset(val_data)
 
@@ -178,12 +213,11 @@ def main():
         num_workers=0,
     )
 
-    print("Training samples:", len(train_dataset))
-    print("Validation samples:", len(val_dataset))
-    print("Training batches:", len(train_loader))
-    print("Validation batches:", len(val_loader))
+    print("Training samples:", len(train_dataset), flush=True)
+    print("Validation samples:", len(val_dataset), flush=True)
+    print("Training batches:", len(train_loader), flush=True)
+    print("Validation batches:", len(val_loader), flush=True)
 
-    # Initialize the ConvLSTM model.
     grid_index = spatial.grid_index()
 
     model = ConvLSTM(
@@ -191,8 +225,7 @@ def main():
         kernel_size=kernel_size,
     ).to(device)
 
-    print("Model initialized successfully!")
-
+    print("Model initialized successfully!", flush=True)
     print(
         "Parameters:",
         sum(p.numel() for p in model.parameters()),
@@ -206,20 +239,21 @@ def main():
 
     best_val_rmse = float("inf")
 
-    checkpoint_dir = (
-        ROOT / "Catherine_Task_E" / "checkpoints"
-    )
+    checkpoint_dir = ROOT / "Catherine_Task_E" / "checkpoints"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
-    checkpoint_dir.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
+    # Include kernel, horizon, and seed to prevent overwriting other runs.
     checkpoint_path = (
-        checkpoint_dir / f"convlstm_k{kernel_size}_best.pt"
+        checkpoint_dir
+        / f"convlstm_k{kernel_size}_H{horizon}_seed{seed}_best.pt"
     )
 
-    # Train and save the best validation checkpoint.
+    if checkpoint_path.exists():
+        raise FileExistsError(
+            f"Checkpoint already exists: {checkpoint_path}. "
+            "Move or rename it before retraining this configuration."
+        )
+
     for epoch in range(epochs):
         print(
             f"Starting epoch {epoch + 1}/{epochs}",
@@ -257,7 +291,8 @@ def main():
                     "val_log_rmse": val_rmse,
                     "kernel_size": kernel_size,
                     "horizon": horizon,
-                    "seed": 42,
+                    "stride": stride,
+                    "seed": seed,
                 },
                 checkpoint_path,
             )
