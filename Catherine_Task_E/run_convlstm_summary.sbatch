@@ -15,4 +15,5 @@ cd ~/isye6740_project
 module load python/3.11.9
 source ~/scratch/isye6740-v100-venv/bin/activate
 
-python -u Catherine_Task_E/summarize_convlstm_seeds.py
+python -u Catherine_Task_E/summarize_convlstm_seeds.py \
+  --horizon "${HORIZON:-6}"

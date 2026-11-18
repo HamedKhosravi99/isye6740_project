@@ -26,5 +26,5 @@ python -u Catherine_Task_E/train_convlstm_full.py \
     --kernel-size "${KERNEL_SIZE}" \
     --seed "${SEED}" \
     --epochs 5 \
-    --horizon 6 \
+    --horizon "${HORIZON:-6}" \
     --stride 6

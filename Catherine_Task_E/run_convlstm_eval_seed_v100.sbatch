@@ -22,6 +22,6 @@ echo "Evaluating seed: ${SEED}"
 
 python -u Catherine_Task_E/evaluate_convlstm.py \
     --seed "${SEED}" \
-    --horizon 6 \
+    --horizon "${HORIZON:-6}" \
     --stride 6 \
     --n-boot 1000
