@@ -22,3 +22,6 @@ Hamed_Role-B/results/logs/
 Hamed_Role-B/models/
 # Role B raw cold-start tables (their predictions are in results/preds/*cold*)
 Hamed_Role-B/results/*.parquet
+# Role A: fitted models and run logs (rebuild with Vivian_Role-A/06_n4_boosted.py)
+Vivian_Role-A/models/
+Vivian_Role-A/logs/

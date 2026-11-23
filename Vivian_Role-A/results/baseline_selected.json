@@ -1,0 +1,4 @@
+{
+ "lagrangian_alpha": 4.0,
+ "rule": "lowest validation RMSE at 6 h among alpha > 0"
+}

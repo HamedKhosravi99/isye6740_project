@@ -1,0 +1,197 @@
+{
+ "code_sha256": "97b1cfe559213614e9cf6192828476adf32d4aea711419912f783ea2ff4f718f",
+ "selected": {
+  "regime_selected": {
+   "cfg": {
+    "mode": "raw",
+    "n_state": 5,
+    "n_regimes": 12,
+    "n_rain": 10,
+    "gmm_seed": 0,
+    "state_lags": [
+     0,
+     6
+    ],
+    "rain_lags": [
+     0,
+     1,
+     3,
+     6
+    ]
+   },
+   "val_brier_rainonly": 0.08412518386275969,
+   "val_brier_own": 0.06864389783679867,
+   "val_brier_rain_regime": 0.07561330838542736,
+   "val_brier_own_regime": 0.06762475862879759,
+   "rule": "criterion: validation Brier at 6 h of a pooled logistic regression on the county's own rain history plus the regime probabilities (where the regimes must carry the non-precipitation information). Best (state, EOFs) pair by its best value; then the smallest K that reaches 90% of that pair's largest gain over rain history alone."
+  },
+  "baseline_selected": {
+   "lagrangian_alpha": 4.0,
+   "rule": "lowest validation RMSE at 6 h among alpha > 0"
+  },
+  "lowrank_selected": {
+   "r": 20,
+   "m": 10,
+   "p": 3,
+   "kind": "iter",
+   "val_rmse_6h": 1.4886759661184916,
+   "rule": "lowest validation RMSE at 6 h (per county, then averaged) on the grid"
+  },
+  "hgb_selected": {
+   "config": {
+    "learning_rate": 0.1,
+    "max_iter": 2000,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 200,
+    "l2_regularization": 1.0,
+    "max_features": 0.8,
+    "early_stopping": true,
+    "n_iter_no_change": 30,
+    "tol": 0.0,
+    "scoring": "loss"
+   },
+   "note": "fixed for every feature set; trees by early stopping on val"
+  }
+ },
+ "prereg": {
+  "family1_n4": {
+   "what": "N4 with the fixed boosted model: does local or global information help, and does each add to the other? Every horizon, all seasons pooled.",
+   "contrasts": [
+    [
+     [
+      "hgb",
+      "local"
+     ],
+     [
+      "hgb",
+      "own"
+     ]
+    ],
+    [
+     [
+      "hgb",
+      "global"
+     ],
+     [
+      "hgb",
+      "own"
+     ]
+    ],
+    [
+     [
+      "hgb",
+      "both"
+     ],
+     [
+      "hgb",
+      "local"
+     ]
+    ],
+    [
+     [
+      "hgb",
+      "both"
+     ],
+     [
+      "hgb",
+      "global"
+     ]
+    ]
+   ],
+   "horizons": [
+    1,
+    3,
+    6,
+    12,
+    24
+   ],
+   "metrics": [
+    "brier",
+    "rmse"
+   ]
+  },
+  "family2_season": {
+   "what": "N4 season hypothesis: the relative Brier gain (skill against own) of global is larger in JJA than in DJF, and that of local is larger in DJF than in JJA. Seasons are disjoint blocks of weeks, so the two skills are treated as independent: z = (skill_JJA \u2212 skill_DJF) / sqrt(se_JJA\u00b2 + se_DJF\u00b2), two-sided.",
+   "contrasts": [
+    [
+     [
+      "hgb",
+      "local"
+     ],
+     [
+      "hgb",
+      "own"
+     ]
+    ],
+    [
+     [
+      "hgb",
+      "global"
+     ],
+     [
+      "hgb",
+      "own"
+     ]
+    ]
+   ],
+   "horizons": [
+    1,
+    3,
+    6,
+    12,
+    24
+   ],
+   "metrics": [
+    "brier"
+   ]
+  },
+  "family3_linear": {
+   "what": "Regime and low-rank models against the linear own-history control.",
+   "contrasts": [
+    [
+     [
+      "glm",
+      "regime"
+     ],
+     [
+      "glm",
+      "own"
+     ]
+    ],
+    [
+     [
+      "moe",
+      "regime"
+     ],
+     [
+      "glm",
+      "own"
+     ]
+    ],
+    [
+     [
+      "lowrank",
+      "var"
+     ],
+     [
+      "glm",
+      "own"
+     ]
+    ]
+   ],
+   "horizons": [
+    1,
+    3,
+    6,
+    12,
+    24
+   ],
+   "metrics": [
+    "brier",
+    "rmse"
+   ]
+  }
+ },
+ "frozen_at": "2026-11-23 14:35",
+ "refrozen": []
+}

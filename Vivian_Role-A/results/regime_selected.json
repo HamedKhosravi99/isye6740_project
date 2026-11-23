@@ -1,0 +1,24 @@
+{
+ "cfg": {
+  "mode": "raw",
+  "n_state": 5,
+  "n_regimes": 12,
+  "n_rain": 10,
+  "gmm_seed": 0,
+  "state_lags": [
+   0,
+   6
+  ],
+  "rain_lags": [
+   0,
+   1,
+   3,
+   6
+  ]
+ },
+ "val_brier_rainonly": 0.08412518386275969,
+ "val_brier_own": 0.06864389783679867,
+ "val_brier_rain_regime": 0.07561330838542736,
+ "val_brier_own_regime": 0.06762475862879759,
+ "rule": "criterion: validation Brier at 6 h of a pooled logistic regression on the county's own rain history plus the regime probabilities (where the regimes must carry the non-precipitation information). Best (state, EOFs) pair by its best value; then the smallest K that reaches 90% of that pair's largest gain over rain history alone."
+}

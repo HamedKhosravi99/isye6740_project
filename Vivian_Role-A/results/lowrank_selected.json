@@ -1,0 +1,8 @@
+{
+ "r": 20,
+ "m": 10,
+ "p": 3,
+ "kind": "iter",
+ "val_rmse_6h": 1.4886759661184916,
+ "rule": "lowest validation RMSE at 6 h (per county, then averaged) on the grid"
+}

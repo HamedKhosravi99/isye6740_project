@@ -1,0 +1,15 @@
+{
+ "config": {
+  "learning_rate": 0.1,
+  "max_iter": 2000,
+  "max_leaf_nodes": 63,
+  "min_samples_leaf": 200,
+  "l2_regularization": 1.0,
+  "max_features": 0.8,
+  "early_stopping": true,
+  "n_iter_no_change": 30,
+  "tol": 0.0,
+  "scoring": "loss"
+ },
+ "note": "fixed for every feature set; trees by early stopping on val"
+}
