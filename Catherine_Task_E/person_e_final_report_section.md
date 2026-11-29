@@ -114,3 +114,36 @@ Finally, a failure to reject the null hypothesis for ConvLSTM does not establish
 Primary results: Table 10 (final H6 test metrics) and Table 11 (paired comparisons).
 
 Supporting results: ConvLSTM and U-Net horizon ablations, the five-fold spatial hold-out comparison, Bayesian hierarchy diagnostics, worst-county performance, and compute-budget information.
+
+
+## Computational Cost and Reproducibility
+
+Independent H6 timing reruns were conducted to document the
+computational requirements of the neural and hierarchical Bayesian
+forecasting models. All neural configurations used 20 training epochs
+with three fixed random seeds (42, 123, and 456) on an NVIDIA RTX
+A4000 GPU. Mean wall-clock training times were 185.86 +/- 0.95 s for
+spatial ConvLSTM (3x3), 173.84 +/- 1.01 s for pointwise ConvLSTM
+(1x1), 40.02 +/- 2.56 s for spatial U-Net (3x3), 36.00 +/- 1.33 s
+for pointwise U-Net (1x1), 46.23 +/- 1.21 s for LSTM, and
+146.74 +/- 1.44 s for TCN. Reported uncertainties are sample standard
+deviations across three seeds.
+
+The hierarchical Bayesian hurdle models were timed on CPU using
+500 stochastic variational inference steps per occurrence and
+positive-amount component. The County IND and County BYM
+configurations required 70.37 s and 94.37 s, respectively, measured
+as the sum of per-variant Wet and Gamma processing times. The
+corresponding Region IND and Region BYM configurations required
+119.78 s and 165.24 s, measured as the sum of their complete
+component command durations. The Bayesian timings are single-run
+measurements, and the County and Region timings differ in scope,
+so they should not be interpreted as a strictly controlled
+performance comparison.
+
+All timing measurements were made in independent H6 reruns, and
+previously selected model checkpoints were preserved. These timings
+are distinct from the full training budgets spanning five forecast
+horizons. Model parameter counts, training budgets, hardware,
+individual timing measurements, and reproducibility limitations
+are summarized in Table 8.

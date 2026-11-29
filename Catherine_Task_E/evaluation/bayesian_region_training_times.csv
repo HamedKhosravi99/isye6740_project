@@ -1,0 +1,5 @@
+model,part,variant,steps,device,elapsed_seconds,peak_memory_kb,status
+region_ind,wet,ind,500,CPU,58.39,2285644,success
+region_bym,wet,bym,500,CPU,79.90,2407052,success
+region_ind,gamma,ind,500,CPU,61.39,2299848,success
+region_bym,gamma,bym,500,CPU,85.34,2423636,success
