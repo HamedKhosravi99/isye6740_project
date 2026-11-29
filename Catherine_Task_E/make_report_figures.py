@@ -108,18 +108,12 @@ ax.axhline(
 ax.set_xticks(h)
 ax.set_xlabel("Forecast horizon (hours)")
 ax.set_ylabel("RMSE difference: 3x3 - 1x1 (mm)")
-ax.set_title("(B) Spatial benefit with 95% CI")
+ax.set_title("(B) Spatial RMSE Difference (95% CI)")
 ax.grid(axis="y", alpha=0.2)
 
 # H1 is the only horizon significant after
 # Holm correction of five RMSE comparisons.
-ax.annotate(
-    "H1: Holm-significant",
-    xy=(1, float(diff[0])),
-    xytext=(4, float(diff.min()) - 0.035),
-    arrowprops={"arrowstyle": "->", "lw": 0.8},
-    fontsize=8,
-)
+
 
 fig.suptitle(
     "U-Net Spatial Ablation Across Forecast Horizons",
@@ -127,14 +121,9 @@ fig.suptitle(
     fontweight="bold",
 )
 
-fig.text(
-    0.5, 0.005,
-    "2021 validation | 3 seeds | 20 epochs | "
-    "Negative differences favor spatial convolution",
-    ha="center", fontsize=9,
-)
 
-fig.tight_layout(rect=[0, 0.045, 1, 0.94])
+
+fig.tight_layout(rect=[0, 0, 1, 0.94])
 
 save(fig, "fig1_unet_horizon_ablation")
 
@@ -228,15 +217,9 @@ fig.suptitle(
     fontweight="bold",
 )
 
-fig.text(
-    0.5, 0.005,
-    "2022 test_common | H6 | 5 spatial folds | "
-    "159 held-out counties | seed 42",
-    ha="center",
-    fontsize=9,
-)
 
-fig.tight_layout(rect=[0, 0.05, 1, 0.94])
+
+fig.tight_layout(rect=[0, 0, 1, 0.94])
 
 save(fig, "fig2_spatial_holdout_h6")
 
@@ -343,15 +326,9 @@ fig.suptitle(
     fontweight="bold",
 )
 
-fig.text(
-    0.5, 0.005,
-    "2021 validation | H6 | Single SVI fit per model | "
-    "Both panels use expanded y-axes",
-    ha="center",
-    fontsize=9,
-)
 
-fig.tight_layout(rect=[0, 0.055, 1, 0.94])
+
+fig.tight_layout(rect=[0, 0, 1, 0.94])
 
 save(fig, "fig3_bayesian_hierarchy")
 
