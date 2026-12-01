@@ -142,6 +142,14 @@ validation, freeze (`results/explore_frozen_*.json`), predict the test once. Ful
   between, so it is reported as a failure of this distributional choice rather than re-run on the
   test (a zero-inflated or truncated distribution would be needed).
 
+## Prediction files
+
+In `results/preds/` (Git LFS), for the team's combined table: the core models' `test_common`
+files — LightGBM, random forest and TabICL, every horizon and seed — and the LightGBM `spatial`
+files (RQ4). Kept on the ISyE copy (`~/isye6740_project/results/preds/`) and available on
+request: validation, cold-start (`cold24/72/168`), full-test and explore-model files. NGBoost's
+files are not shared — their amount column is the failed mean described above.
+
 ## Compute
 
 [`results/COMPUTE.md`](results/COMPUTE.md): every stage with host, CPUs, wall time and memory,
