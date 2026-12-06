@@ -45,8 +45,14 @@ def main(horizons):
                           **{m: s.loc[m, "value"] if m in s.index else np.nan for m in METRICS}})
         for a, b in CONTRASTS:
             if a in have and b in have:
-                n = min(len(have[a]), len(have[b]))
-                c = compare(have[a][:n], have[b][:n])
+                a_seeds = [Path(file).stem.rsplit("_s",1) [-1] for file in have [a]]
+                b_seeds = [Path(file).stem.rsplit("__s", 1)[-1] for file in have[b]]
+                if a_seeds != b_seeds:
+                    raise ValueError(
+                        f"H{h}: {a} has seeds {a_seeds}, but {b} has seeds {b_seeds}"
+                    )
+                n = len(a_seeds)
+                c = compare(have[a], have[b])
                 for m in METRICS:
                     if m in c.index:
                         r = c.loc[m]
