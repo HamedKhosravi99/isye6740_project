@@ -1,0 +1,6 @@
+{
+  "best_val_loss": 0.8505840301513672,
+  "train_seconds": 41.2,
+  "predict_seconds": 15.1,
+  "parameters": 70147
+}

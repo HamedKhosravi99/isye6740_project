@@ -1,0 +1,12 @@
+{"epoch": 0, "train_loss": 5.070210897826969, "val_loss": 2.1896533966064453, "val_rmse": 4.199533462524414, "val_brier": 0.11789874732494354, "seconds": 2.2, "improved": true}
+{"epoch": 1, "train_loss": 3.996635761584442, "val_loss": 2.469496011734009, "val_rmse": 4.547865390777588, "val_brier": 0.11751765012741089, "seconds": 2.1, "improved": false}
+{"epoch": 2, "train_loss": 4.505691762434873, "val_loss": 2.3386712074279785, "val_rmse": 4.4057488441467285, "val_brier": 0.11529920995235443, "seconds": 2.1, "improved": false}
+{"epoch": 3, "train_loss": 3.5000759567195994, "val_loss": 2.120417356491089, "val_rmse": 4.159844398498535, "val_brier": 0.11301791667938232, "seconds": 2.2, "improved": true}
+{"epoch": 4, "train_loss": 3.5883768052495015, "val_loss": 2.0328073501586914, "val_rmse": 4.0557661056518555, "val_brier": 0.11164618283510208, "seconds": 2.2, "improved": true}
+{"epoch": 5, "train_loss": 4.401124533787475, "val_loss": 2.0744268894195557, "val_rmse": 4.100433826446533, "val_brier": 0.11007377505302429, "seconds": 2.2, "improved": false}
+{"epoch": 6, "train_loss": 3.207524479568384, "val_loss": 2.0357847213745117, "val_rmse": 4.037933349609375, "val_brier": 0.11282564699649811, "seconds": 2.1, "improved": false}
+{"epoch": 7, "train_loss": 3.0395486104543172, "val_loss": 2.4637293815612793, "val_rmse": 4.563013553619385, "val_brier": 0.1106082871556282, "seconds": 2.1, "improved": false}
+{"epoch": 8, "train_loss": 3.722101118108227, "val_loss": 2.450824737548828, "val_rmse": 4.558430194854736, "val_brier": 0.10861892253160477, "seconds": 2.1, "improved": false}
+{"epoch": 9, "train_loss": 3.303679541111667, "val_loss": 2.4670753479003906, "val_rmse": 4.586363792419434, "val_brier": 0.10927392542362213, "seconds": 2.1, "improved": false}
+{"epoch": 10, "train_loss": 4.820272201695907, "val_loss": 2.347461462020874, "val_rmse": 4.453078746795654, "val_brier": 0.10794957727193832, "seconds": 2.1, "improved": false}
+{"epoch": 11, "train_loss": 3.5405842783364245, "val_loss": 2.361229181289673, "val_rmse": 4.436835765838623, "val_brier": 0.1108795776963234, "seconds": 2.1, "improved": false}

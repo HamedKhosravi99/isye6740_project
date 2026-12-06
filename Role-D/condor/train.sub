@@ -1,0 +1,16 @@
+# Role D runs on CPU slots: one line of jobs.txt per run ("variant horizon seed [--fold k]").
+#   condor_submit Role-D/condor/train.sub
+universe              = vanilla
+executable            = $ENV(HOME)/isye6740_project/Role-D/condor/run.sh
+arguments             = --variant $(variant) --horizon $(horizon) --seed $(seed) $(extra)
+initialdir            = $ENV(HOME)/isye6740_project
+log                   = Role-D/logs/condor.log
+output                = Role-D/logs/$(variant)_H$(horizon)_s$(seed)$(tag).out
+error                 = Role-D/logs/$(variant)_H$(horizon)_s$(seed)$(tag).err
+request_cpus          = 8
+request_memory        = 12GB
+request_disk          = 2GB
+should_transfer_files = NO
+environment           = "HOME=$ENV(HOME) D_THREADS=8 OMP_NUM_THREADS=8"
+requirements          = (OpSys == "LINUX") && (Arch == "X86_64") && (TARGET.Machine =!= "isye-hpc1231-4.isye.gatech.edu")
+queue variant, horizon, seed, extra, tag from $(jobs)

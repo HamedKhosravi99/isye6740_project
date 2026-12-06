@@ -1,0 +1,5 @@
+all, 6, 0, --fold=0, _f0
+all, 6, 0, --fold=1, _f1
+all, 6, 0, --fold=2, _f2
+all, 6, 0, --fold=3, _f3
+all, 6, 0, --fold=4, _f4

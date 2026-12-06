@@ -1,0 +1,18 @@
+# Role D runs on GPU slots (CUDA 12.8 torch in .venv-gpu; not V100): one line of jobs.txt per run ("variant horizon seed [--fold k]").
+#   condor_submit jobs=Role-D/condor/jobs_folds.txt Role-D/condor/train_gpu_multi.sub  (variant "all" = the four variants in one job)
+universe              = vanilla
+executable            = $ENV(HOME)/isye6740_project/Role-D/condor/run.sh
+arguments             = --variant $(variant) --horizon $(horizon) --seed $(seed) $(extra)
+initialdir            = $ENV(HOME)/isye6740_project
+log                   = Role-D/logs/condor.log
+output                = Role-D/logs/multi_H$(horizon)_s$(seed)$(tag).out
+error                 = Role-D/logs/multi_H$(horizon)_s$(seed)$(tag).err
+request_cpus          = 4
+request_gpus          = 1
+require_gpus          = Capability >= 7.5
+request_memory        = 12GB
+request_disk          = 2GB
+should_transfer_files = NO
+environment           = "HOME=$ENV(HOME) D_THREADS=4 OMP_NUM_THREADS=4 D_VENV=.venv-gpu"
+requirements          = (OpSys == "LINUX") && (Arch == "X86_64") && (TARGET.Machine =!= "isye-hpc1231-4.isye.gatech.edu")
+queue variant, horizon, seed, extra, tag from $(jobs)

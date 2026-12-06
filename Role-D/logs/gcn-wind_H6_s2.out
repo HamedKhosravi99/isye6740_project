@@ -1,0 +1,37 @@
+run --variant gcn-wind --horizon 6 --seed 2 on isye-c1721.isye.gatech.edu, threads 4, start 2026-12-06 16:43:53
+{"epoch": 0, "train_loss": 0.9635309272993291, "val_loss": 0.49086999893188477, "val_rmse": 1.5441060066223145, "val_brier": 0.07763294875621796, "seconds": 2.3, "improved": true}
+{"epoch": 1, "train_loss": 0.6914483476351141, "val_loss": 0.4709929823875427, "val_rmse": 1.489320993423462, "val_brier": 0.07572489231824875, "seconds": 2.1, "improved": true}
+{"epoch": 2, "train_loss": 0.6823557892367279, "val_loss": 0.45421111583709717, "val_rmse": 1.4848480224609375, "val_brier": 0.07236691564321518, "seconds": 2.1, "improved": true}
+{"epoch": 3, "train_loss": 0.8059806626885936, "val_loss": 0.4361693859100342, "val_rmse": 1.4546983242034912, "val_brier": 0.06819204986095428, "seconds": 2.1, "improved": true}
+{"epoch": 4, "train_loss": 0.696117085868599, "val_loss": 0.4305197596549988, "val_rmse": 1.450059413909912, "val_brier": 0.06780121475458145, "seconds": 2.2, "improved": true}
+{"epoch": 5, "train_loss": 0.6751312042873235, "val_loss": 0.4168482720851898, "val_rmse": 1.4002535343170166, "val_brier": 0.06781227141618729, "seconds": 2.2, "improved": true}
+{"epoch": 6, "train_loss": 0.6672949003813572, "val_loss": 0.43188679218292236, "val_rmse": 1.4504634141921997, "val_brier": 0.06908762454986572, "seconds": 2.1, "improved": false}
+{"epoch": 7, "train_loss": 0.652821182474544, "val_loss": 0.4162793457508087, "val_rmse": 1.4201833009719849, "val_brier": 0.06591445207595825, "seconds": 2.1, "improved": true}
+{"epoch": 8, "train_loss": 0.6643163005433685, "val_loss": 0.42410778999328613, "val_rmse": 1.4324091672897339, "val_brier": 0.0667933002114296, "seconds": 2.1, "improved": false}
+{"epoch": 9, "train_loss": 0.6203138517933331, "val_loss": 0.42180681228637695, "val_rmse": 1.4173576831817627, "val_brier": 0.06681007146835327, "seconds": 2.1, "improved": false}
+{"epoch": 10, "train_loss": 0.7678901404026294, "val_loss": 0.4243869185447693, "val_rmse": 1.4343830347061157, "val_brier": 0.06639908999204636, "seconds": 2.1, "improved": false}
+{"epoch": 11, "train_loss": 0.6502969414686222, "val_loss": 0.4410751760005951, "val_rmse": 1.4546078443527222, "val_brier": 0.07040724158287048, "seconds": 2.1, "improved": false}
+{"epoch": 12, "train_loss": 0.634406196134245, "val_loss": 0.4051331877708435, "val_rmse": 1.3606984615325928, "val_brier": 0.06733980029821396, "seconds": 2.1, "improved": true}
+{"epoch": 13, "train_loss": 0.5359263256041158, "val_loss": 0.4326409101486206, "val_rmse": 1.4434764385223389, "val_brier": 0.0685976892709732, "seconds": 2.1, "improved": false}
+{"epoch": 14, "train_loss": 0.5942059763053407, "val_loss": 0.4143328070640564, "val_rmse": 1.4119755029678345, "val_brier": 0.06617514789104462, "seconds": 2.1, "improved": false}
+{"epoch": 15, "train_loss": 0.5559935365080788, "val_loss": 0.4418025016784668, "val_rmse": 1.4958562850952148, "val_brier": 0.06762386858463287, "seconds": 2.1, "improved": false}
+{"epoch": 16, "train_loss": 0.5858880504936692, "val_loss": 0.40088576078414917, "val_rmse": 1.3521558046340942, "val_brier": 0.06569414585828781, "seconds": 2.2, "improved": true}
+{"epoch": 17, "train_loss": 0.5942079686506606, "val_loss": 0.42745882272720337, "val_rmse": 1.416365385055542, "val_brier": 0.06819834560155869, "seconds": 2.1, "improved": false}
+{"epoch": 18, "train_loss": 0.5972256637979712, "val_loss": 0.4129065275192261, "val_rmse": 1.3860172033309937, "val_brier": 0.06738096475601196, "seconds": 2.1, "improved": false}
+{"epoch": 19, "train_loss": 0.5898212215062696, "val_loss": 0.4156974256038666, "val_rmse": 1.429202914237976, "val_brier": 0.06529707461595535, "seconds": 2.1, "improved": false}
+{"epoch": 20, "train_loss": 0.5916841153896518, "val_loss": 0.4115079641342163, "val_rmse": 1.3994015455245972, "val_brier": 0.06684447824954987, "seconds": 2.1, "improved": false}
+{"epoch": 21, "train_loss": 0.6062025681405009, "val_loss": 0.4193844795227051, "val_rmse": 1.4226078987121582, "val_brier": 0.0661364495754242, "seconds": 2.1, "improved": false}
+{"epoch": 22, "train_loss": 0.5790987451899339, "val_loss": 0.4066328704357147, "val_rmse": 1.3939454555511475, "val_brier": 0.06517038494348526, "seconds": 2.1, "improved": false}
+{"epoch": 23, "train_loss": 0.5538815902356139, "val_loss": 0.39824122190475464, "val_rmse": 1.3582037687301636, "val_brier": 0.0656081885099411, "seconds": 2.2, "improved": true}
+{"epoch": 24, "train_loss": 0.583382355976294, "val_loss": 0.4298073947429657, "val_rmse": 1.4454172849655151, "val_brier": 0.06761997938156128, "seconds": 2.1, "improved": false}
+{"epoch": 25, "train_loss": 0.5727488627022361, "val_loss": 0.4269825220108032, "val_rmse": 1.435610294342041, "val_brier": 0.06766560673713684, "seconds": 2.1, "improved": false}
+{"epoch": 26, "train_loss": 0.5598074118064462, "val_loss": 0.40104207396507263, "val_rmse": 1.360719919204712, "val_brier": 0.06690996885299683, "seconds": 2.1, "improved": false}
+{"epoch": 27, "train_loss": 0.6138678274237284, "val_loss": 0.44957777857780457, "val_rmse": 1.5109491348266602, "val_brier": 0.06834305077791214, "seconds": 2.1, "improved": false}
+{"epoch": 28, "train_loss": 0.5656267332430369, "val_loss": 0.4133315682411194, "val_rmse": 1.3979225158691406, "val_brier": 0.06622115522623062, "seconds": 2.1, "improved": false}
+{"epoch": 29, "train_loss": 0.5236236649524343, "val_loss": 0.4019511342048645, "val_rmse": 1.3659710884094238, "val_brier": 0.0655854344367981, "seconds": 2.1, "improved": false}
+{"epoch": 30, "train_loss": 0.527032416695022, "val_loss": 0.44326964020729065, "val_rmse": 1.4931800365447998, "val_brier": 0.06727039813995361, "seconds": 2.1, "improved": false}
+[src.data] test_common: 2022 test data — run it once, after your model is final.
+~/isye6740_project/results/preds/gnn_gcn-wind__H6__val__s2.parquet {'value': {'rmse': 1.358203906085076, 'rmse_ex_top1': 1.114206861531721, 'mae': 0.5301207201970121, 'bias': 0.01821847130302663, 'auroc': 0.9359535930393363, 'auprc': 0.7111250487262328, 'brier': 0.06560819047172431, 'ece': 0.01016684585089595}, 'ci_low': {'rmse': 1.0148264921767431, 'rmse_ex_top1': 0.8353583558754852, 'mae': 0.33303859377199846, 'bias': -0.07280986338627969, 'auroc': 0.9095473991494193, 'auprc': 0.6060993506513767, 'brier': 0.043275068908075365, 'ece': 0.0042183400840228695}, 'ci_high': {'rmse': 1.6419266795653717, 'rmse_ex_top1': 1.3447242002152677, 'mae': 0.7361362155670533, 'bias': 0.11221178150684367, 'auroc': 0.9582209614583549, 'auprc': 0.7796071470256132, 'brier': 0.08863589567548638, 'ece': 0.027888206946579612}, 'worst_county': {'rmse': 'Dade', 'rmse_ex_top1': 'Camden', 'mae': 'Dade', 'bias': nan, 'auroc': 'Spalding', 'auprc': 'Toombs', 'brier': 'Glynn', 'ece': nan}, 'worst_value': {'rmse': 2.014995919146495, 'rmse_ex_top1': 1.4136293179556716, 'mae': 0.7716349323362031, 'bias': nan, 'auroc': 0.9168379769087631, 'auprc': 0.6313411464806568, 'brier': 0.0851146377651562, 'ece': nan}, 'use': {'rmse': 'headline', 'rmse_ex_top1': 'descriptive: drops rows by their observed value, so it rewards shrunken forecasts; never a contrast or tuning target', 'mae': 'descriptive: not a proper score for a mean forecast', 'bias': 'diagnostic', 'auroc': 'headline', 'auprc': 'headline', 'brier': 'headline', 'ece': 'diagnostic: pooled over all rows (per-county ECE has a noise floor)'}}
+~/isye6740_project/results/preds/gnn_gcn-wind__H6__test_common__s2.parquet 
+gcn-wind_H6_s2: done
+end 2026-12-06 16:45:21
