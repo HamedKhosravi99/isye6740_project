@@ -1,0 +1,485 @@
+\documentclass[10pt]{article}
+\usepackage[preprint]{tmlr}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+
+\definecolor{linkblue}{HTML}{0B4F8C}
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\newcommand{\Hl}{H}                       % lead time
+\newcommand{\vbar}{\bar{\mathbf v}}
+\newcommand{\1}{\mathbf{1}}
+\renewcommand{\arraystretch}{1.12}
+
+\title{Spatial Information in Tree-Based Hourly Rain Forecasting:\\ Nearby Counties, Wind Direction, and Unseen Locations}
+
+\author{\name Hamed Khosravi \\
+\addr H.~Milton Stewart School of Industrial and Systems Engineering\\
+Georgia Institute of Technology, Atlanta, GA, USA}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A rain forecast for a county a few hours ahead can draw on two sources of recent information: the weather observed in the county itself and the rain currently falling elsewhere. We measure how much the second source improves tree-based forecasts of hourly rain 1 to 24 hours ahead for the 159 counties of Georgia, United States, using ERA5 reanalysis data for 2020--2022. Each model is trained three times on identical rows with an identical tuning budget: with the county's own history only, with the rain at the five nearest grid cells added, and with the rain at five cells upwind added, where upwind is found by tracing the near-surface wind back six hours. On the held-out 2022 test year, adding the five nearest cells lowers the Brier score of a gradient-boosted tree model (LightGBM) by 6.9\% one hour ahead, 3.9\% at three hours and 2.2\% at six hours, all significant after a Holm correction; at 12 and 24 hours the gain is about 1\% and not significant. A random forest and the tabular foundation model TabICL gain the same 2.0--2.4\% at six hours. Choosing neighbors by wind direction never improves on choosing them by distance. The fitted models give calibrated rain probabilities but shrink heavy-rain amounts toward the mean. Finally, a county held out of training is forecast nearly as well as a county seen in training, and adapting the model with up to one week of local labels does not improve it.
+\end{abstract}
+
+% =====================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Forecasts of rain a few hours ahead guide flood warnings, field work and the planning of outdoor operations. At the scale of a county, such a forecast can use two kinds of recent information: the weather observed in the county itself, and the rain currently falling in the counties around it. This report measures how much the second kind improves tree-based forecasts of hourly rain from 1 to 24 hours ahead.
+
+There is a physical reason to expect nearby rain to help. Rain falls from weather systems that move. If a rain field drifted with a constant velocity $\mathbf v$ and neither grew nor decayed, the rain at location $\mathbf c$ after $h$ hours would equal the rain now at the point upstream of it:
+\begin{equation}
+  r(\mathbf c,\, t+h) \;=\; r(\mathbf c - \mathbf v h,\; t).
+  \label{eq:advection}
+\end{equation}
+Equation~\eqref{eq:advection} is the solution of the advection equation $\partial r/\partial t + \mathbf v\cdot\nabla r = 0$, and it underlies \emph{Lagrangian persistence}, the standard extrapolation baseline in radar-based precipitation nowcasting \citep{germann2002scale,pulkkinen2019pysteps}. It suggests that the rain observed now at nearby locations, and in particular at locations upwind, carries information about the rain a county will receive.
+
+Real rain fields do not follow Equation~\eqref{eq:advection} exactly. Rain cells form, grow and decay, and the velocity that carries them is not observed directly. How much nearby rain improves a statistical forecast, how far ahead it helps, and whether the wind direction identifies more useful neighbors are therefore empirical questions. Deep spatio-temporal models, such as convolutional recurrent networks \citep{shi2015convlstm} and graph neural networks \citep{li2018dcrnn}, build spatial structure into their architecture; comparing such a model with a non-spatial one changes the architecture and the input at the same time. Tree ensembles, which remain strong learners for tabular data \citep{grinsztajn2022tree}, allow a cleaner test: the same model can be trained with and without the spatial features, on the same rows and with the same tuning budget.
+
+We use this design to answer three questions about forecasts for the 159 counties of Georgia:
+\begin{enumerate}[label=(Q\arabic*)]
+  \item Does the rain at nearby counties improve the forecast, and at which lead times?
+  \item Does choosing neighbors by wind direction improve on choosing them by distance?
+  \item How well can a county that the model never saw in training be forecast, and do a few hours of labelled data from that county help?
+\end{enumerate}
+
+We answer them with hourly ERA5 reanalysis data for 2020--2022 \citep{hersbach2020era5}. Three feature sets differ only in a spatial block: the county's own history, the same history plus the rain at the five nearest grid cells, and the same history plus the rain at five cells upwind. Three model families are fitted to each set: LightGBM gradient boosting \citep{ke2017lightgbm}, random forests \citep{breiman2001random} and the tabular foundation model TabICL \citep{qu2025tabicl}. All choices are made on validation data, the settings and code are frozen, and the 2022 test year is scored once, with a block bootstrap for uncertainty and a Holm correction for multiple comparisons.
+
+Our main findings are:
+\begin{itemize}
+  \item Rain at the five nearest cells lowers the Brier score of LightGBM by 6.9\% one hour ahead, 3.9\% at three hours and 2.2\% at six hours; beyond six hours the gain is about 1\% and not significant (\cref{sec:res-space}). A random forest, TabICL, XGBoost and CatBoost show the same gain at six hours (\cref{sec:res-families}).
+  \item Upwind neighbors never forecast better than the nearest neighbors (\cref{sec:res-direction}). The 10\,m wind typically moves air only about two grid cells in six hours, a distance the nearest neighbors already cover.
+  \item All six metrics improve or stay level; nearby rain sharpens the probabilities while their calibration stays unchanged (\cref{sec:res-metrics}). The fitted trees give calibrated probabilities but shrink heavy-rain amounts toward the mean (\cref{sec:res-fit}).
+  \item A county held out of training is forecast almost as well as a county seen in training, and adapting the model with up to one week of local labels does not improve it (\cref{sec:res-unseen,sec:res-cold}).
+\end{itemize}
+
+This report covers the tree-based models of a team project in which other members study the same questions with linear models, transformers, graph neural networks, convolutional networks and Bayesian hierarchical models, using the same data loader, data splits and scoring code.
+
+% =====================================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Precipitation nowcasting.}
+Operational nowcasting systems estimate the motion of the rain field from consecutive radar images and extrapolate the latest image along that motion, which is Equation~\eqref{eq:advection} with a velocity field estimated from the rain itself \citep{germann2002scale,pulkkinen2019pysteps}. Deep learning methods learn how the field evolves instead of assuming that it only moves: ConvLSTM combines convolutions with recurrent units for radar nowcasting \citep{shi2015convlstm}, and DGMR generates probabilistic radar forecasts with a conditional generative model \citep{ravuri2021dgmr}. At longer ranges, learned global models such as GraphCast forecast the full atmospheric state \citep{lam2023graphcast}. These methods work with gridded radar or full model states. We study county time series and a tabular learner, and we isolate the value of the spatial input by adding or removing it while keeping the model fixed.
+
+\paragraph{Spatial structure in spatio-temporal learning.}
+Graph neural networks pass information along edges between locations. DCRNN models traffic as a diffusion process on a road graph \citep{li2018dcrnn}, and PM2.5-GNN makes the edges between monitoring stations depend on the wind, so that pollution flows from upwind to downwind stations \citep{wang2020pm25gnn}. Our upwind feature set applies the same wind-direction idea to tabular features.
+
+\paragraph{Trees and tabular foundation models.}
+Gradient boosting fits an additive model of small trees by functional gradient descent \citep{friedman2001greedy}; XGBoost adds second-order updates and regularized leaf values \citep{chen2016xgboost}, and LightGBM adds histogram-based split finding and leaf-wise growth \citep{ke2017lightgbm}. Random forests average many decorrelated deep trees \citep{breiman2001random}. On medium-sized tabular benchmarks these ensembles still match or beat deep networks \citep{grinsztajn2022tree}. Tabular foundation models are transformers pretrained on synthetic tables that predict a new row from labelled context rows without any training on the target data \citep{hollmann2025tabpfn}; TabICL extends this approach to large contexts \citep{qu2025tabicl}. Such in-context learners are natural candidates when a new location offers only a few labelled examples, a setting we test in \cref{sec:res-cold}.
+
+% =====================================================================================
+\section{Data and Forecasting Task}
+\label{sec:data}
+
+\paragraph{ERA5 county series.}
+ERA5 is a global reanalysis: it combines a weather model with observations to estimate the state of the atmosphere every hour on a $0.25^\circ$ latitude--longitude grid \citep{hersbach2020era5}. In Georgia a grid cell spans about 28\,km north--south and 23\,km east--west. For each county we take a representative point inside its boundary and extract the series of the nearest grid point for every hour from 1 January 2020 to 31 December 2022, a total of 26{,}304 hours. The 159 counties fall in 152 distinct grid cells, because seven pairs of small counties share a cell and therefore share identical series. We use eight variables: total precipitation, 2\,m temperature, 2\,m dew point, the eastward and northward components of the 10\,m wind, mean sea-level pressure, total cloud cover, and total column water vapor. The data pass two basic checks: the mean annual precipitation over counties is 1{,}271\,mm, close to the long-term state average of about 1{,}270\,mm reported by NOAA, and 54\% of county-hours have no rain.
+
+\paragraph{Rain is local.}
+Rain varies over much shorter distances than the other variables, so the rain in other counties carries information that a county's own series does not. The correlation between the hourly rain of two counties falls from 0.91 for counties less than 25\,km apart to 0.59 at 50--100\,km and 0.12 at 300--500\,km. The correlation of hourly temperature stays at or above 0.93 at every distance within the state.
+
+\paragraph{Targets.}
+A forecast is issued at an origin hour $t$ for a county $c$ and a lead time $\Hl \in \{1, 3, 6, 12, 24\}$ hours. Let $r_c(s)$ denote the rain in millimeters in the hour ending at $s$, which is known at time $s$. The amount target and the occurrence target are
+\begin{equation}
+  Y_{c,t} = \sum_{j=1}^{\Hl} r_c(t+j), \qquad Z_{c,t} = \1\{Y_{c,t} > \Hl/6\ \text{mm}\},
+  \label{eq:targets}
+\end{equation}
+so a rain event means more than 1\,mm per six hours. In 2022 the event occurs in 10.0\% of cases at a lead time of 1\,h, 13.8\% at 6\,h and 20.5\% at 24\,h. Each model outputs a probability $p \approx P(Z=1)$ and an amount $\mu \approx \mathbb E[Y]$.
+
+\paragraph{Data splits.}
+The models are trained on 2020--2021, validated on 13 one-week blocks spread through 2021 (every fourth week), and tested on 2022. Every sample uses 72 hours of input and at most 24 hours of target, so a 96-hour gap separates training samples from validation samples and no hour appears in both. The training set holds 12{,}724 forecast origins, or about 2.0 million county rows. Every model is scored on the same test rows: four forecast origins per day, rotated through the hours of the day so that every hour is equally represented, for 1{,}456 origins and 231{,}504 county rows per lead time.
+
+% =====================================================================================
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Feature sets}
+\label{sec:features}
+
+Each row describes one county at one forecast origin. The three feature sets share a common block and differ only in their spatial block (\cref{tab:features}).
+
+\begin{table}[t]
+\centering
+\caption{Feature sets. Each row of the data is one county at one forecast origin; lags are in hours before the origin, and rain enters as $\log(1 + \text{mm})$. The three sets share the 47 own-history features.}
+\label{tab:features}
+\small
+\begin{tabular}{@{}lp{0.68\linewidth}r@{}}
+\toprule
+Group & Features & Count \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Own history} (all three sets)}\\
+\quad Own rain & rain at lags 0, 1, 2, 3, 6, 12, 24; totals over the last 6 and 24 hours & 9 \\
+\quad Other weather & 7 variables (temperature, dew point, wind $u$ and $v$, pressure, cloud cover, water vapor) at lags 0, 3, 6, 24 & 28 \\
+\quad Calendar & hour of day and day of year, as sine and cosine & 4 \\
+\quad Location & latitude, longitude, elevation, sub-grid terrain variability, land--sea mask, lake cover & 6 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Spatial block} (one of)}\\
+\quad Nearest & rain of the 5 nearest cells at lags 0, 1, 3, 6, and their mean at each lag & 24 \\
+\quad Upwind & the same 24 features for the 5 cells nearest the upstream point, plus a fallback flag & 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Nearest neighbors.}
+The nearest set adds the rain at the five grid cells closest to the county by great-circle distance. The county's own cell is excluded, and a cell shared by two counties is counted once, so the five neighbors always carry five different series. For each neighbor we include the rain at lags 0, 1, 3 and 6 hours, and we add the mean over the five neighbors at each lag.
+
+\paragraph{Upwind neighbors.}
+The upwind set chooses five cells with Equation~\eqref{eq:advection}. Let $\vbar_c(t)$ be the county's 10\,m wind averaged over the six hours ending at the origin, so no information after the origin is used. The upstream point is
+\begin{equation}
+  \mathbf u_c(t) \;=\; \mathbf c - \tau\, \vbar_c(t), \qquad \tau = 6\ \text{h},
+  \label{eq:upstream}
+\end{equation}
+the place where the air now over the county was six hours ago; the displacement is converted to latitude and longitude offsets. The five distinct cells nearest to $\mathbf u_c(t)$, again excluding the county's own cell, are the upwind neighbors. They are recomputed every hour, and they receive the same 24 rain features as the nearest set. When the upstream point lies more than 25\,km from every Georgia cell, the set falls back to the nearest five and a binary feature flags the fallback; this happens on 17\% of test rows. \Cref{fig:map} shows both neighbor sets for one county and hour.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.46\linewidth]{figures/neighbours_map.pdf}
+\caption{Nearest and upwind neighbor sets for Bibb County at 12:00 UTC on 16 January 2022. The 10\,m wind averaged over the previous six hours was 7.7\,m/s from the east-northeast, which places the upstream point $u$ 166\,km away. Gray dots are the 152 grid cells used by Georgia's counties.}
+\label{fig:map}
+\end{figure}
+
+Because the three sets share every other feature, the change in error from own history to nearest measures the value of nearby rain, and the change from nearest to upwind measures the value of wind direction.
+
+\subsection{Models}
+\label{sec:models}
+
+\paragraph{Gradient boosting (LightGBM).}
+Gradient boosting builds an additive score from small regression trees \citep{friedman2001greedy}:
+\begin{equation}
+  F(\mathbf x) \;=\; F_0 + \eta \sum_{m=1}^{M} f_m(\mathbf x), \qquad p(\mathbf x) = \sigma\big(F(\mathbf x)\big) = \frac{1}{1 + e^{-F(\mathbf x)}},
+  \label{eq:boosting}
+\end{equation}
+where $F_0$ is the log-odds of the training base rate, each $f_m$ is a tree, and $\eta = 0.05$ is the learning rate. The occurrence model minimizes the log loss $\ell(y, p) = -y\log p - (1-y)\log(1-p)$. Each new tree is fitted to the first and second derivatives of this loss with respect to the current score,
+\begin{equation}
+  g_i = p_i - y_i, \qquad h_i = p_i\,(1 - p_i),
+  \label{eq:gradients}
+\end{equation}
+so it corrects the rows that the current model predicts worst. Let $G$ and $Q$ be the sums of $g_i$ and $h_i$ over the rows that reach a leaf, and let $\lambda$ be an $L_2$ penalty on the leaf values. The leaf value is the Newton step $w = -G/(Q + \lambda)$, and a split is chosen to maximize $G_L^2/(Q_L+\lambda) + G_R^2/(Q_R+\lambda) - G^2/(Q+\lambda)$, the reduction in the second-order approximation of the loss from splitting a leaf into a left and a right child \citep{chen2016xgboost}. LightGBM finds splits on histograms of the feature values and grows the leaf with the largest reduction first \citep{ke2017lightgbm}. The amount model uses the squared error $(y - F)^2$, for which $g_i = F(\mathbf x_i) - y_i$ and $h_i = 1$, so each tree fits the current residuals.
+
+Training adds up to 3{,}000 trees, each fitted on a random 80\% of the rows, and stops when the validation loss has not improved for 50 rounds; the model with the lowest validation loss is kept. Eight hyperparameter configurations, sampled once from a grid over the number of leaves, the minimum number of rows per leaf, the fraction of features per tree and $\lambda$ (\cref{app:settings}), are tried for every feature set. The occurrence model is selected by validation Brier score and the amount model by validation RMSE, both at a lead time of 6\,h; the selected configuration is reused at the other lead times, each with its own early stopping. Every model is fitted with three random seeds.
+
+\paragraph{Random forest.}
+A random forest averages $B = 200$ deep trees, each grown on a bootstrap sample of 10\% of the training rows and choosing every split from a random 30\% of the features, with at least 20 rows per leaf \citep{breiman2001random}; these settings were selected on validation from four configurations. The forecast probability is the average over trees of the fraction of rain events in the leaf that the row reaches. Averaging decorrelated trees reduces variance, whereas boosting reduces bias.
+
+\paragraph{TabICL.}
+TabICL is a transformer pretrained on synthetic tables that predicts by in-context learning: given a set $D$ of labelled context rows and a query row $\mathbf x$, it outputs $p(y \mid \mathbf x, D)$ in a single forward pass, with no training on the target data \citep{qu2025tabicl}. We use the released classifier (27.6 million parameters) and regressor (28.5 million parameters) unchanged, with a context of 4{,}000 training rows drawn at random. This context size was chosen on validation by a cost rule fixed in advance. Both feature sets use the same context rows, drawn with three seeds. Because every query needs a pass over the context, TabICL was run at 6\,h only, for the own-history and nearest sets.
+
+\subsection{Forecasting a county never seen}
+\label{sec:cold-methods}
+
+To evaluate a new county we hold out whole regions. The counties are divided into five contiguous latitude bands of 29 to 36 counties. For each band, models are trained on the other four bands, excluding counties within 50\,km of the held-out band so that near-identical neighboring series do not enter training. A held-out county therefore has no training data at all.
+
+In the cold-start setting, the new county also provides $K \in \{24, 72, 168\}$ labelled hours just before the evaluation window. We compare five forecasters of occurrence at 6\,h, all built on the nearest feature set:
+\begin{itemize}
+  \item \textbf{G0} (zero-shot): the band's LightGBM model, which ignores the $K$ hours.
+  \item \textbf{G1} (fine-tuned): G0 followed by five more boosting rounds fitted to the $K$ hours, starting from G0's scores, with a learning rate of 0.05, at most four leaves per tree and at least three rows per leaf.
+  \item \textbf{G1$'$} (shifted): G0's log-odds plus one offset $\delta$ that minimizes the log loss on the $K$ hours plus a penalty $\lambda\delta^2/2$ with $\lambda = 25$. The penalty keeps $\delta$ near zero when the $K$ hours contain few or no rain events.
+  \item \textbf{T1} (TabICL in context): TabICL with the $K$ hours plus 1{,}000 rows from the five nearest training counties as context, excluding training hours within 30 days of the episode.
+  \item \textbf{T0}: TabICL with the $K$ hours alone as context, reported for reference.
+\end{itemize}
+G1, G1$'$ and T1 use exactly the same information. The test has 12 episodes, one per month of 2022, each a 14-day window starting on the 8th of the month. All settings were tuned at $K = 72$ on 13 validation episodes in 2021 and then frozen.
+
+% =====================================================================================
+\section{Evaluation Protocol}
+\label{sec:eval}
+
+\paragraph{Metrics.}
+The primary metric for occurrence is the Brier score, the mean of $(p - Z)^2$ \citep{brier1950verification}; lower is better. It is a proper scoring rule, so it rewards forecasts that are both calibrated and sharp \citep{gneiting2007scoring}. The primary metric for amount is the root mean squared error (RMSE) of $\mu$. We also report the area under the ROC curve (AUROC) and the area under the precision--recall curve (AUPRC), which measure how well rainy cases are ranked above dry ones, with AUPRC focusing on the rarer rainy cases; the expected calibration error (ECE), the average gap between forecast probability and observed frequency over ten probability bins \citep{naeini2015ece}; and the mean absolute error (MAE) of the amount. All metrics except ECE are computed for each county and averaged over counties; ECE is pooled over all rows.
+
+\paragraph{Uncertainty.}
+Forecast errors are correlated in time and between neighboring counties. We therefore resample whole weeks: each of 1{,}000 bootstrap replicates draws 7-day blocks with replacement, jointly for all counties \citep{kunsch1989jackknife}. Comparisons are paired, because both models are scored on the same replicates, and for multi-seed models the seeds are averaged within each replicate. We report the difference between two models, its 95\% percentile interval, and a two-sided $p$-value from the normal approximation with the bootstrap standard error. The cold-start comparisons resample the 12 episodes instead of weeks.
+
+\paragraph{Multiple testing.}
+The contrasts were fixed before the test run in two families, each corrected with Holm's method \citep{holm1979simple}. The first family, space and direction, has 19 contrasts (own versus nearest, own versus upwind and nearest versus upwind for LightGBM at five lead times and for the random forest at 6\,h, and own versus nearest for TabICL at 6\,h), each on the Brier score and RMSE, for 38 tests. The second family, cold start, has three contrasts at each $K$ (G1 $-$ G0, G1$'$ $-$ G0 and T1 $-$ G1), for nine tests on the Brier score. We call a difference significant when its Holm-adjusted $p$-value, written $p_{\mathrm H}$, is below 0.05.
+
+\paragraph{A single test run.}
+Every choice of features, hyperparameters, context size and cold-start setting was made on validation data. Before the test run the selected settings and a hash of the prediction code were stored, and the test scripts refused to run if either had changed. The 2022 test year was then scored once.
+
+% =====================================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Nearby rain helps most in the first six hours}
+\label{sec:res-space}
+
+We first test whether adding the rain at the five nearest cells improves LightGBM, and how the improvement changes with lead time.
+
+\begin{table}[t]
+\centering
+\caption{The value of space and of wind direction for LightGBM on the 2022 test year (three seeds). Lower is better for both metrics. Differences are given with 95\% block-bootstrap intervals; $p_{\mathrm H}$ is the Holm-adjusted $p$-value over the 38 tests of the first family.}
+\label{tab:space}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rccccccc@{}}
+\toprule
+Lead & \multicolumn{3}{c}{Score} & \multicolumn{2}{c}{Nearest $-$ own} & \multicolumn{2}{c}{Upwind $-$ nearest} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+(h) & Own & Nearest & Upwind & Difference [95\% CI] & $p_{\mathrm H}$ & Difference [95\% CI] & $p_{\mathrm H}$ \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Brier score}}\\
+1 & 0.0361 & 0.0336 & 0.0338 & $-$0.0025 [$-$0.0030, $-$0.0020] & $<$0.001 & +0.0002 [$-$0.0002, 0.0007] & 1.00 \\
+3 & 0.0491 & 0.0472 & 0.0469 & $-$0.0019 [$-$0.0024, $-$0.0014] & $<$0.001 & $-$0.0003 [$-$0.0009, 0.0004] & 1.00 \\
+6 & 0.0623 & 0.0610 & 0.0612 & $-$0.0014 [$-$0.0020, $-$0.0008] & $<$0.001 & +0.0002 [$-$0.0005, 0.0009] & 1.00 \\
+12 & 0.0838 & 0.0829 & 0.0838 & $-$0.0009 [$-$0.0016, $-$0.0002] & 0.37 & +0.0009 [$-$0.0001, 0.0018] & 1.00 \\
+24 & 0.1183 & 0.1167 & 0.1184 & $-$0.0016 [$-$0.0030, $-$0.0003] & 0.64 & +0.0017 [$-$0.0004, 0.0039] & 1.00 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{RMSE of the amount (mm)}}\\
+1 & 0.357 & 0.339 & 0.339 & $-$0.018 [$-$0.022, $-$0.013] & $<$0.001 & +0.000 [$-$0.004, 0.005] & 1.00 \\
+3 & 0.980 & 0.959 & 0.967 & $-$0.020 [$-$0.027, $-$0.014] & $<$0.001 & +0.008 [0.000, 0.018] & 1.00 \\
+6 & 1.751 & 1.732 & 1.738 & $-$0.019 [$-$0.029, $-$0.007] & 0.03 & +0.005 [$-$0.011, 0.019] & 1.00 \\
+12 & 3.083 & 3.063 & 3.094 & $-$0.019 [$-$0.034, $-$0.007] & 0.15 & +0.031 [0.006, 0.053] & 0.24 \\
+24 & 5.403 & 5.385 & 5.380 & $-$0.019 [$-$0.034, $-$0.003] & 0.38 & $-$0.005 [$-$0.034, 0.022] & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/space_direction.pdf}
+\caption{Change in the Brier score (a) and in the RMSE of the amount (b) for LightGBM on the 2022 test year, by lead time, with 95\% block-bootstrap intervals. Values below zero mean the first model of the pair is better. Orange: adding the nearest cells to the own-history model. Blue: replacing the nearest cells by upwind cells.}
+\label{fig:space}
+\end{figure}
+
+\textbf{Nearby rain improves the forecast at every lead time, and the gain is largest and significant in the first six hours (\cref{tab:space}, \cref{fig:space}).} The Brier score falls by 6.9\% at 1\,h (from 0.0361 to 0.0336), by 3.9\% at 3\,h and by 2.2\% at 6\,h, all with $p_{\mathrm H} < 0.001$. At 12 and 24\,h the reduction is about 1\% and is not significant after the correction. The RMSE of the amount falls by about 0.02\,mm at every lead time and the reduction is significant up to 6\,h. Because the RMSE itself grows from 0.36\,mm at 1\,h to 5.40\,mm at 24\,h, the same absolute reduction is 5.0\% of the error at 1\,h and 0.3\% at 24\,h.
+
+This pattern matches the picture behind Equation~\eqref{eq:advection}. Rain at a cell 25 to 50\,km away can reach the county within a few hours, whereas the rain that will fall 12 or 24 hours later is still beyond the five nearest cells.
+
+\subsection{The gain does not depend on the learner}
+\label{sec:res-families}
+
+A gain from nearby rain could reflect how one particular learner uses its features. We therefore repeat the comparison at 6\,h with the random forest and TabICL, which are part of the registered tests, and, as an exploratory check outside those tests, with XGBoost \citep{chen2016xgboost} and CatBoost \citep{prokhorenkova2018catboost}, each with one seed and tuned on validation in the same way.
+
+\begin{table}[t]
+\centering
+\caption{The value of the nearest cells for five learners at 6\,h on the 2022 test year. Lower Brier and higher AUROC are better. For the registered learners $p$ is Holm-adjusted ($p_{\mathrm H}$); XGBoost and CatBoost are exploratory and their $p$-values are unadjusted.}
+\label{tab:families}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& & \multicolumn{2}{c}{Brier score} & & & & \multicolumn{2}{c}{AUROC}\\
+\cmidrule(lr){3-4}\cmidrule(l){8-9}
+Learner & Seeds & Own & Nearest & Difference [95\% CI] & Change & $p$ & Own & Nearest \\
+\midrule
+LightGBM & 3 & 0.0623 & 0.0610 & $-$0.0014 [$-$0.0020, $-$0.0008] & $-$2.2\% & $<$0.001 & 0.941 & 0.944 \\
+Random forest & 3 & 0.0640 & 0.0627 & $-$0.0013 [$-$0.0018, $-$0.0008] & $-$2.0\% & $<$0.001 & 0.936 & 0.938 \\
+TabICL & 3 & 0.0645 & 0.0629 & $-$0.0015 [$-$0.0021, $-$0.0010] & $-$2.4\% & $<$0.001 & 0.937 & 0.940 \\
+\midrule
+XGBoost & 1 & 0.0624 & 0.0609 & $-$0.0015 [$-$0.0019, $-$0.0010] & $-$2.4\% & $<$0.001 & 0.940 & 0.944 \\
+CatBoost & 1 & 0.0621 & 0.0607 & $-$0.0014 [$-$0.0020, $-$0.0008] & $-$2.3\% & $<$0.001 & 0.941 & 0.944 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{All five learners gain about the same from nearby rain: between 2.0\% and 2.4\% of the Brier score at 6\,h (\cref{tab:families}).} Every difference is significant, and AUROC rises by 0.002 to 0.003 in every case. The three gradient-boosting libraries also reach nearly the same Brier score with the nearest cells (0.0607 to 0.0611 for the single-seed runs, 0.0610 for LightGBM with three seeds), lower than the random forest (0.0627) and TabICL (0.0629). The value of nearby rain is therefore a property of the data rather than of one learner.
+
+\subsection{Wind direction does not choose better neighbors}
+\label{sec:res-direction}
+
+Equation~\eqref{eq:advection} suggests that neighbors upwind should be more informative than equally distant neighbors in other directions. We test this by comparing the upwind and nearest feature sets with the same model and rows.
+
+\textbf{Choosing neighbors by wind direction never improves on choosing them by distance, for any model or lead time (\cref{tab:space}, \cref{fig:space}).} No upwind-versus-nearest contrast is significant (all $p_{\mathrm H} \ge 0.24$). At 6\,h the upwind set raises the Brier score by 0.0002, or 0.3\%, with a 95\% interval from $-0.0005$ to $+0.0009$; for the random forest the difference is $+0.0003$, with an interval from just below zero to 0.0007. The fallback to nearest neighbors does not explain the result: on the 83\% of test rows where the upstream point lies inside Georgia, the Brier difference at 6\,h is $0.0000$ [$-0.0008$, 0.0008]. Upwind neighbors still help relative to own history at short lead times (a Brier reduction of 0.0012 at 6\,h, $p_{\mathrm H} < 0.001$), because they are usually close to the county as well.
+
+Two properties of the 10\,m wind explain why direction adds nothing. First, rain systems are carried by the winds of the lower few kilometers of the atmosphere, which are usually faster than the wind 10\,m above the ground and often blow in a different direction. Second, the median 10\,m wind speed in 2022 was 2.5\,m/s, which moves air about 54\,km in six hours: about two grid cells, a distance the nearest five cells already cover. The upwind cells therefore either repeat the nearest ones or point in a direction that does not match the motion of the rain.
+
+\subsection{Nearby rain sharpens the forecast without changing calibration}
+\label{sec:res-metrics}
+
+The Brier score and RMSE each combine several properties of a forecast. To see which properties nearby rain changes, we compare all six metrics for LightGBM with and without the nearest cells, correcting over the 30 resulting tests.
+
+\begin{table}[t]
+\centering
+\caption{Percent improvement from adding the nearest cells to LightGBM, by metric and lead time, on the 2022 test year (three seeds). Positive values mean the model with the nearest cells is better. Bold: significant after a Holm correction over the 30 tests in this table.}
+\label{tab:metrics}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Metric & Measures & 1\,h & 3\,h & 6\,h & 12\,h & 24\,h \\
+\midrule
+Brier score & overall probability error & \textbf{6.9} & \textbf{3.9} & \textbf{2.2} & 1.1 & 1.3 \\
+AUROC & ranking of rainy cases & \textbf{0.5} & \textbf{0.4} & \textbf{0.3} & 0.2 & 0.5 \\
+AUPRC & ranking, focused on rainy cases & \textbf{2.7} & \textbf{2.1} & \textbf{1.5} & \textbf{1.2} & 1.6 \\
+ECE & calibration & 5.3 & 5.7 & 6.2 & 12.4 & 13.2 \\
+RMSE & amount error & \textbf{5.0} & \textbf{2.1} & \textbf{1.1} & 0.6 & 0.3 \\
+MAE & amount error & \textbf{7.3} & \textbf{3.8} & \textbf{2.0} & 0.5 & \textbf{0.9} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Nearby rain improves the ranking of rainy cases and the amount error, while calibration does not change significantly at any lead time (\cref{tab:metrics}).} AUROC and AUPRC improve significantly up to 6\,h, and AUPRC up to 12\,h; the relative gains in AUROC are small (0.3--0.5\%) because AUROC is already between 0.85 and 0.98. The ECE improvement is never significant. With the nearest cells, the 6\,h model reaches a Brier score of 0.0610, an AUROC of 0.944, an AUPRC of 0.746, an ECE of 0.0063 and an RMSE of 1.73\,mm. The own-history model was already well calibrated, so nearby rain makes the probabilities sharper, moving them closer to 0 or 1 when the outcome is predictable, rather than better calibrated.
+
+\paragraph{Seasons.}
+The gain is largest in winter. At 6\,h the nearest cells lower the Brier score by 4.8\% in December--February (a reduction of 0.0021, 95\% interval 0.0009 to 0.0035), against 2.4\% in spring, 1.1\% in summer and 2.2\% in autumn. The intervals overlap, so this comparison is descriptive. It is consistent with winter rain arriving with fronts that cross many counties, whereas summer storms often form in place.
+
+\subsection{How the fitted trees use the data}
+\label{sec:res-fit}
+
+Beyond accuracy, we examine how the trees fit the data: how many boosting rounds they need, how much data the neighbor features require, which inputs the models rely on, and how well probabilities and amounts match the observations. All diagnostics in this subsection use the validation weeks of 2021.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/boosting_fit.pdf}
+\caption{How LightGBM fits the occurrence target at 6\,h, on validation data. (a) Log loss on the training and validation rows as trees are added, for the own-history model; early stopping keeps the model with the lowest validation loss. (b) Validation Brier score against the number of training forecast origins (1\%, 3\%, 10\%, 30\% and 100\% of 12{,}724), for the three feature sets.}
+\label{fig:boosting}
+\end{figure}
+
+\paragraph{Boosting rounds and training data.}
+\textbf{Early stopping ends training well before the training loss stops falling (\cref{fig:boosting}a).} For the own-history model at 6\,h, the validation log loss is lowest at 148 trees, where the training log loss is 0.168 and the validation log loss 0.207; further trees keep lowering the training loss but not the validation loss. The nearest model stops at 188 trees. The upwind model stops earliest, at 104 trees, with the largest gap between training and validation loss (0.144 versus 0.205), plausibly because its neighbor set changes every hour. The learning curves in \cref{fig:boosting}b show that the validation Brier score falls from 0.085 with 1\% of the training origins to 0.065 with all of them, without a plateau. The neighbor features help only from about 10\% of the training data onward; with 1\% or 3\% of the data the model with neighbors is no better than the own-history model.
+
+\paragraph{Which inputs the models use.}
+\textbf{Once the neighbors' rain is available, it takes over most of the role of the county's own rain.} We attribute LightGBM's predictions to groups of features with TreeSHAP \citep{lundberg2020treeshap}. In the nearest model at 6\,h, the other weather variables account for 65\% of the attribution, the neighbors' rain for 20\%, the county's own rain for 5\%, the calendar for 6\% and the location for 4\%; in the own-history model, the county's own rain accounts for 23\%. The share of the neighbors' rain falls with lead time, from 29\% at 1\,h to 10\% at 24\,h. Grouped permutation importance in the random forest leads to the same conclusion with a different ranking: shuffling the neighbors' rain raises the validation Brier score by 0.038, the other weather variables by 0.020 and the county's own rain by only 0.004.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/calibration_extremes.pdf}
+\caption{Probabilities and amounts on validation data at 6\,h. (a) Reliability diagram: observed frequency of rain events in ten bins of forecast probability; the dashed diagonal is perfect calibration. (b) Mean error of the amount forecast in each decile of the observed 6-hour total; the deciles are of hours with rain.}
+\label{fig:calibration}
+\end{figure}
+
+\paragraph{Probabilities and amounts.}
+\textbf{The probabilities are calibrated, but heavy-rain amounts are shrunk toward the mean (\cref{fig:calibration}).} When LightGBM with the nearest cells forecasts a 45\% chance of a rain event, the event occurs 44\% of the time; at 85\% it occurs 84\% of the time. The random forest pulls its probabilities toward the middle (a forecast of 0.75 is followed by an event 79\% of the time), and TabICL is too confident above 0.6 (0.85 is followed by an event 78\% of the time). The amount forecasts are biased in opposite directions at the two ends: the lighter deciles of rainy hours are over-forecast by 0.6 to 0.8\,mm, while the wettest decile, with a mean of 9.1\,mm in six hours, is forecast at 4.7\,mm. A squared-error model forecasts the conditional mean, so it hedges toward the average when heavy rain is hard to predict; those few heavy-rain rows dominate the RMSE.
+
+\subsection{Counties never seen in training}
+\label{sec:res-unseen}
+
+A forecaster for a new location has no local training data. We measure how much accuracy is lost when a county's whole latitude band is held out of training, using LightGBM at 6\,h with one seed.
+
+\textbf{Counties never seen in training are forecast almost as well as counties seen in training.} The Brier score on the held-out counties is 0.0630 for the own-history model and 0.0619 for the nearest model, against 0.0623 and 0.0610 on the usual test, an increase of 1.1\% and 1.6\%. Nearby rain still helps on the held-out counties (0.0619 against 0.0630). Georgia's counties share much of their weather, and the features describe a county in the same terms everywhere, so a model trained on other counties transfers well.
+
+\subsection{A few local labels do not help a new county}
+\label{sec:res-cold}
+
+When a new county supplies a few labelled hours, one can adapt the transferred model to them or give them to an in-context learner. We test whether either approach beats the zero-shot model, using the episodes and forecasters described in \cref{sec:cold-methods}.
+
+\begin{table}[t]
+\centering
+\caption{Cold start at 6\,h on the 12 test episodes of 2022: Brier score (lower is better) of each forecaster for $K$ labelled hours at the new county, and the registered contrasts with 95\% episode-bootstrap intervals and Holm-adjusted $p$-values over the nine tests of this family.}
+\label{tab:cold}
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}rccccccccc@{}}
+\toprule
+& \multicolumn{5}{c}{Brier score} & \multicolumn{2}{c}{G1 $-$ G0} & \multicolumn{2}{c}{T1 $-$ G1} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+$K$ (h) & G0 & G1$'$ & G1 & T1 & T0 & Difference [95\% CI] & $p_{\mathrm H}$ & Difference [95\% CI] & $p_{\mathrm H}$ \\
+\midrule
+24 & 0.0612 & 0.0611 & 0.0616 & 0.0666 & 0.160 & +0.0004 [$-$0.0000, 0.0008] & 0.36 & +0.0050 [0.0026, 0.0078] & 0.001 \\
+72 & 0.0612 & 0.0614 & 0.0619 & 0.0666 & 0.135 & +0.0007 [0.0002, 0.0013] & 0.051 & +0.0047 [0.0026, 0.0070] & $<$0.001 \\
+168 & 0.0612 & 0.0616 & 0.0621 & 0.0664 & 0.118 & +0.0009 [0.0004, 0.0015] & 0.008 & +0.0043 [0.0020, 0.0068] & 0.004 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.5\linewidth]{figures/coldstart.pdf}
+\caption{Cold-start Brier score at 6\,h against the number $K$ of labelled hours at the new county, on the 12 test episodes of 2022. T0, TabICL with the $K$ hours alone, scores between 0.118 and 0.160 and lies outside the plotted range.}
+\label{fig:cold}
+\end{figure}
+
+\textbf{No method that uses the local hours beats the zero-shot model, for any amount of local data (\cref{tab:cold}, \cref{fig:cold}).} The zero-shot model G0 scores 0.0612. Fine-tuning (G1) makes the forecast worse as $K$ grows, by 0.0004, 0.0007 and 0.0009, significantly at one week ($p_{\mathrm H} = 0.008$). The regularized shift (G1$'$) stays within 0.0004 of G0 and never differs significantly from it (all $p_{\mathrm H} \ge 0.35$). TabICL given the same information (T1) scores 0.0664 to 0.0666, about 9\% worse than G0 and significantly worse than G1 at every $K$. TabICL with the local hours alone (T0) scores between 0.118 and 0.160. The validation episodes of 2021 gave the same ordering at $K = 72$: G0 0.0647, G1$'$ 0.0649, G1 0.0652, T1 0.0693.
+
+The zero-shot model was trained on 1.3 to 1.6 million rows from counties with similar weather. One to seven days of local labels, most of them without a rain event, add noise rather than information; the regularized shift avoids the damage but has little to correct.
+
+% =====================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{The wind that moves rain.}
+The failure of the upwind neighbors points to the velocity in Equation~\eqref{eq:advection} rather than to the equation itself. A Lagrangian-persistence baseline built by another member of our team on the same data moves the latest rain field along the 10\,m wind multiplied by a factor $\alpha$; validation selected $\alpha = 4$, so rain moved about four times faster than the surface wind. Even with this correction the baseline reaches a Brier score of only 0.1105 at 6\,h, far behind the learned models. Our data set contains only near-surface variables. A motion estimate from the rain field itself, as in radar nowcasting, or winds from the lower and middle troposphere would be the natural inputs for choosing upwind neighbors.
+
+\paragraph{Comparison with a spatial transformer.}
+On the same test rows and with the same scoring code, LightGBM with the five nearest cells matches the team's spatial-attention transformer at 6\,h on the Brier score (0.0610 against 0.0611), AUROC (0.944 against 0.943) and AUPRC (0.746 against 0.745), while the transformer has the lower amount error (RMSE 1.66 against 1.73\,mm). The transformer's own-history version is weaker than LightGBM's (Brier score 0.0660 against 0.0623), so its relative gain from spatial information is larger even though the two spatial models end at the same Brier score.
+
+\paragraph{Limitations.}
+The study covers one state and one test year. ERA5 is a reanalysis rather than a rain-gauge record, so it smooths local extremes, and the conclusions about heavy rain inherit that smoothing. The data stop at the state border, so rain approaching from a neighboring state is seen only after it enters Georgia, and the upwind set falls back to the nearest cells exactly when the upstream point lies beyond the border. The LightGBM hyperparameters were selected at 6\,h and reused at the other lead times. Finally, the amount models minimize the squared error, which shrinks heavy rain; an exploratory quantile model (\cref{app:explore}) shows that its 80\% intervals are too narrow precisely in the hours with rain, so a loss designed for skewed amounts is needed for heavy-rain forecasts.
+
+% =====================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Rain observed at nearby counties improves tree-based hourly rain forecasts in Georgia, by 6.9\% of the Brier score one hour ahead and 2.2\% six hours ahead, and the gain fades to about 1\% at 12 and 24 hours. LightGBM, random forests, TabICL, XGBoost and CatBoost all gain by the same amount, so the value lies in the information rather than in the learner. Choosing neighbors upwind with the 10\,m wind adds nothing, because the surface wind is too slow and too often misaligned to locate the rain that will arrive. The fitted models give calibrated probabilities but shrink heavy-rain amounts. A county never seen in training is forecast nearly as well as a seen one, and a model trained on other counties is the best forecaster from the first hour, ahead of any adaptation to a few days of local labels.
+
+\section*{Reproducibility}
+All code is in the \texttt{Hamed\_Role-B/} folder of the project repository. The scripts \texttt{01} to \texttt{08c} reproduce validation, the frozen settings and the single test run; \texttt{09\_explore.py} produces the exploratory models; \texttt{report/scripts/metric\_grid.py} produces \cref{tab:metrics}, and \texttt{report/scripts/make\_figures.py} draws every figure from the stored result files. The data loader, splits and scorer are shared with the rest of the team in \texttt{src/}.
+
+\bibliography{references}
+\bibliographystyle{tmlr}
+
+% =====================================================================================
+\appendix
+\section{Hyperparameters and Settings}
+\label{app:settings}
+
+\paragraph{LightGBM.}
+The learning rate is 0.05, each tree is fitted on a random 80\% of the rows, and training stops after 50 rounds without improvement in the validation loss, up to 3{,}000 trees. The eight configurations were sampled once (seed 6740) from the grid below and used for every feature set. \Cref{tab:lgbm-selected} lists the selected configurations.
+\begin{itemize}
+  \item number of leaves: 31, 63, 127, 255;
+  \item minimum rows per leaf: 50, 200, 1{,}000;
+  \item fraction of features per tree: 0.6, 0.8, 1.0;
+  \item $L_2$ penalty $\lambda$: 0, 1, 10.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\caption{Selected LightGBM configurations at 6\,h (validation), with the number of trees chosen by early stopping in the selection run.}
+\label{tab:lgbm-selected}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Feature set & Target & Leaves & Min.\ rows per leaf & Feature fraction & $\lambda$ & Trees \\
+\midrule
+Own history & occurrence & 63 & 1{,}000 & 0.6 & 0 & 165 \\
+Own history & amount & 63 & 50 & 0.8 & 1 & 323 \\
+Nearest & occurrence & 31 & 200 & 1.0 & 10 & 188 \\
+Nearest & amount & 63 & 50 & 0.8 & 1 & 311 \\
+Upwind & occurrence & 255 & 50 & 0.6 & 10 & 114 \\
+Upwind & amount & 255 & 50 & 0.6 & 10 & 141 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Random forest.}
+200 trees, each on a bootstrap sample of 10\% of the training rows. The four configurations were the fraction of features per split (square root of the number of features, or 30\%) crossed with the minimum rows per leaf (20 or 100); 30\% and 20 were selected for every feature set and target.
+
+\paragraph{TabICL.}
+Context sizes of 1{,}000 and 4{,}000 rows and ensemble sizes of 1 and 4 were compared on 10{,}000 validation rows. The rule, fixed in advance, was to take the cheapest setting that could score the test rows in at most 20 minutes per run and whose Brier score was within 0.5\% of the best such setting; it selected 4{,}000 rows and an ensemble size of 1.
+
+\paragraph{Cold start.}
+G1 was tuned over 5 or 20 rounds and learning rates of 0.05 or 0.2 (selected: 5 rounds, 0.05); G1$'$ over $\lambda \in \{1, 5, 25\}$ (selected: 25); T1 over 300 or 1{,}000 context rows from the neighboring training counties (selected: 1{,}000). For T0, a context with a single class falls back to a shrunken rate, $(\text{events} + 10\,\pi)/(K + 10)$, where $\pi$ is the training base rate.
+
+\section{Exploratory Models}
+\label{app:explore}
+
+The models in this appendix were run after the main test run with the same protocol (tuned on validation, frozen, tested once) and one seed, but outside the registered tests.
+
+\paragraph{XGBoost and CatBoost.}
+Both libraries reproduce the LightGBM results (\cref{tab:families}): with the nearest cells they reach Brier scores of 0.0609 and 0.0607 at 6\,h, against 0.0611 for LightGBM with the same seed.
+
+\paragraph{Quantile LightGBM.}
+A LightGBM model of the 10th, 50th and 90th percentiles of the 6-hour total gives 80\% intervals that cover 75\% of test hours with the own-history features and 83\% with the nearest cells, but only 66\% to 68\% of the hours with more than 1\,mm of rain. The intervals are too narrow precisely when it rains.
+
+\paragraph{NGBoost.}
+NGBoost \citep{duan2020ngboost} with a normal distribution on $\log(1 + Y)$ gives sound occurrence probabilities (Brier score 0.0655 with own history and 0.0643 with the nearest cells) and 80\% intervals that over-cover (88\%). Its mean amount, however, is unusable: when the predicted spread is wide, the mean of the back-transformed distribution becomes very large, and the RMSE exceeds 15\,mm against about 1.7\,mm for the other learners. A zero-inflated or truncated distribution would be needed.
+
+\section{Compute}
+\label{app:compute}
+
+Training and testing ran on the ISyE HTCondor pool of Georgia Tech (Linux nodes, 1 to 16 CPU cores per job), with at least 69 recorded CPU-hours; the first three validation stages ran on a laptop and the analysis on a 24-core server. At 6\,h the LightGBM models have 114 to 323 trees of at most 31 to 255 leaves, the random forests 200 trees each, and TabICL 27.6 and 28.5 million pretrained parameters, used without training.
+
+\end{document}
