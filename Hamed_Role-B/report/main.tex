@@ -40,27 +40,52 @@ A rain forecast for a county a few hours ahead can draw on two sources of recent
 \section{Introduction}
 \label{sec:intro}
 
-Forecasts of rain a few hours ahead guide flood warnings, field work and the planning of outdoor operations. At the scale of a county, such a forecast can use two kinds of recent information: the weather observed in the county itself, and the rain currently falling in the counties around it. This report measures how much the second kind improves tree-based forecasts of hourly rain from 1 to 24 hours ahead.
+Forecasts of rain a few hours ahead guide flood warnings, field work and the planning of outdoor operations. At the scale of a county, such a forecast can use two kinds of recent information: the weather observed in the county itself, and the rain currently falling in the counties around it. Our team project measures how much the second kind improves forecasts of hourly rain from 1 to 24 hours ahead, and it asks this question of many different kinds of forecasting models.
 
-There is a physical reason to expect nearby rain to help. Rain falls from weather systems that move. If a rain field drifted with a constant velocity $\mathbf v$ and neither grew nor decayed, the rain at location $\mathbf c$ after $h$ hours would equal the rain now at the point upstream of it:
+There is a physical reason to expect other counties to help. Rain falls from weather systems that move. If a rain field drifted with a constant velocity $\mathbf v$ and neither grew nor decayed, the rain at location $\mathbf c$ after $h$ hours would equal the rain now at the point upstream of it:
 \begin{equation}
   r(\mathbf c,\, t+h) \;=\; r(\mathbf c - \mathbf v h,\; t).
   \label{eq:advection}
 \end{equation}
-Equation~\eqref{eq:advection} is the solution of the advection equation $\partial r/\partial t + \mathbf v\cdot\nabla r = 0$, and it underlies \emph{Lagrangian persistence}, the standard extrapolation baseline in radar-based precipitation nowcasting \citep{germann2002scale,pulkkinen2019pysteps}. It suggests that the rain observed now at nearby locations, and in particular at locations upwind, carries information about the rain a county will receive.
+Equation~\eqref{eq:advection} is the solution of the advection equation $\partial r/\partial t + \mathbf v\cdot\nabla r = 0$, and it underlies \emph{Lagrangian persistence}, the standard extrapolation baseline in radar-based precipitation nowcasting \citep{germann2002scale,pulkkinen2019pysteps}. It suggests that the rain observed now at other locations, and in particular at locations upwind, carries information about the rain a county will receive.
 
-Real rain fields do not follow Equation~\eqref{eq:advection} exactly. Rain cells form, grow and decay, and the velocity that carries them is not observed directly. How much nearby rain improves a statistical forecast, how far ahead it helps, and whether the wind direction identifies more useful neighbors are therefore empirical questions. Deep spatio-temporal models, such as convolutional recurrent networks \citep{shi2015convlstm} and graph neural networks \citep{li2018dcrnn}, build spatial structure into their architecture; comparing such a model with a non-spatial one changes the architecture and the input at the same time. Tree ensembles, which remain strong learners for tabular data \citep{grinsztajn2022tree}, allow a cleaner test: the same model can be trained with and without the spatial features, on the same rows and with the same tuning budget.
+Real rain fields do not follow Equation~\eqref{eq:advection} exactly. Rain cells form, grow and decay, and the velocity that carries them is not observed directly. How much information from other locations improves a forecast, how far ahead it helps, and which information helps are therefore empirical questions, and the answers may depend on the model that receives the information. Many spatio-temporal models build spatial structure into their architecture, through convolutions over a grid, attention across locations or message passing on a graph; comparing such a model with a different, non-spatial model changes the architecture and the input at the same time. We therefore ask the question of every model family separately: each model is trained with and without information from other counties, with everything else held fixed.
 
-We use this design to answer three questions about forecasts for the 159 counties of Georgia:
-\begin{enumerate}[label=(Q\arabic*)]
-  \item Does the rain at nearby counties improve the forecast, and at which lead times?
-  \item Does choosing neighbors by wind direction improve on choosing them by distance?
-  \item How well can a county that the model never saw in training be forecast, and do a few hours of labelled data from that county help?
+We study the 159 counties of Georgia, United States, and ask three research questions:
+\begin{enumerate}[label=\textbf{RQ\arabic*}]
+  \item \textbf{Does space help?} Does each model forecast better with information from other counties, and at which lead times?
+  \item \textbf{Which information?} Is the useful information the rain at nearby counties or a statewide summary, does the wind direction matter, and does the answer change with the season?
+  \item \textbf{A county never seen?} How well can a county be forecast when the model has no training data from it, or only a few labelled hours?
 \end{enumerate}
 
-We answer them with hourly ERA5 reanalysis data for 2020--2022 \citep{hersbach2020era5}. Three feature sets differ only in a spatial block: the county's own history, the same history plus the rain at the five nearest grid cells, and the same history plus the rain at five cells upwind. Three model families are fitted to each set: LightGBM gradient boosting \citep{ke2017lightgbm}, random forests \citep{breiman2001random} and the tabular foundation model TabICL \citep{qu2025tabicl}. All choices are made on validation data, the settings and code are frozen, and the 2022 test year is scored once, with a block bootstrap for uncertainty and a Holm correction for multiple comparisons.
+All models use hourly ERA5 reanalysis data for 2020--2022 \citep{hersbach2020era5}, one shared data loader, the same training, validation and test splits, and one scoring program with a weekly block bootstrap. Every choice is made on validation data, and the 2022 test year is scored once after the settings are frozen. \Cref{tab:families-overview} lists the five model families and the spatial information each one receives. Each family carries its own no-space control, the same model without information from other counties.
 
-Our main findings are:
+\begin{table}[t]
+\centering
+\caption{The model families of the team study. Each family is trained with the spatial information in the second column and, as a control, without it.}
+\label{tab:families-overview}
+\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.42\linewidth}p{0.25\linewidth}@{}}
+\toprule
+Model family & Information from other counties & No-space control \\
+\midrule
+Linear models and gradient-boosted trees & rain at the five nearest grid cells; a statewide summary of weather-regime probabilities and the leading components of the statewide weather and rain fields & the county's own variables \\
+Tree ensembles: LightGBM, random forest, TabICL (this report) & rain at the five nearest grid cells, or at five cells upwind & the county's own history \\
+Transformer over each county's 72-hour history & attention across counties, based on content or conditioned on the wind & attention to the county itself only \\
+Graph neural networks on a recurrent encoder & a graph over counties within 100\,km, weighted by distance, by the wind, or by learned attention & a graph with no edges between counties \\
+Grid models (ConvLSTM, U-Net) and a Bayesian hierarchical model & $3\times3$ convolutions over the grid; spatially structured county effects & $1\times1$ convolutions and per-county LSTM and TCN; independent county effects \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across the families, three answers emerge. All numbers below are for a lead time of 6\,h on the same 2022 test rows, scored by the shared program.
+\begin{itemize}
+  \item \textbf{Space helps most models.} Information from other counties lowers the Brier score by 8.1\% for the graph attention network, 7.4\% for the transformer, 4.9\% for gradient-boosted trees with nearby and statewide rain, 4.4\% for the distance-weighted graph network and 2.2\% for LightGBM, and it lowers the U-Net's amount error by 4.6\%. The ConvLSTM's $3\times3$ convolution brings no significant change, and the Bayesian model's spatial prior changes its validation error by less than 0.1\%. Space does not replace a good temporal model: a per-county LSTM without any spatial input (RMSE 1.77\,mm) is more accurate than the U-Net with it (1.83\,mm).
+  \item \textbf{Nearby rain first, the statewide picture later, and wind direction not at all.} Nearby rain helps most one to three hours ahead and fades by 12 hours, whereas a statewide rain summary keeps helping up to 24 hours. Every use of the wind direction (upwind neighbors, wind-conditioned attention and a wind-weighted graph) performs no better than its direction-free counterpart, and weather-regime probabilities add nothing to a county's own variables. Both nearby and statewide information help more in winter than in summer.
+  \item \textbf{Unseen counties are forecast almost as well.} Tree models and the ConvLSTM lose 0 to 3\% of accuracy on counties held out of training; the graph networks, including their no-space control, lose 7 to 10\%.
+\end{itemize}
+
+This report presents the tree-ensemble family in full. Three feature sets differ only in a spatial block: the county's own history, the same history plus the rain at the five nearest grid cells, and the same history plus the rain at five cells upwind. LightGBM gradient boosting \citep{ke2017lightgbm}, random forests \citep{breiman2001random} and the tabular foundation model TabICL \citep{qu2025tabicl} are fitted to each set, so the same model sees identical rows with and without the spatial block. For this family the main findings are:
 \begin{itemize}
   \item Rain at the five nearest cells lowers the Brier score of LightGBM by 6.9\% one hour ahead, 3.9\% at three hours and 2.2\% at six hours; beyond six hours the gain is about 1\% and not significant (\cref{sec:res-space}). A random forest, TabICL, XGBoost and CatBoost show the same gain at six hours (\cref{sec:res-families}).
   \item Upwind neighbors never forecast better than the nearest neighbors (\cref{sec:res-direction}). The 10\,m wind typically moves air only about two grid cells in six hours, a distance the nearest neighbors already cover.
@@ -68,20 +93,27 @@ Our main findings are:
   \item A county held out of training is forecast almost as well as a county seen in training, and adapting the model with up to one week of local labels does not improve it (\cref{sec:res-unseen,sec:res-cold}).
 \end{itemize}
 
-This report covers the tree-based models of a team project in which other members study the same questions with linear models, transformers, graph neural networks, convolutional networks and Bayesian hierarchical models, using the same data loader, data splits and scoring code.
-
 % =====================================================================================
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Precipitation nowcasting.}
-Operational nowcasting systems estimate the motion of the rain field from consecutive radar images and extrapolate the latest image along that motion, which is Equation~\eqref{eq:advection} with a velocity field estimated from the rain itself \citep{germann2002scale,pulkkinen2019pysteps}. Deep learning methods learn how the field evolves instead of assuming that it only moves: ConvLSTM combines convolutions with recurrent units for radar nowcasting \citep{shi2015convlstm}, and DGMR generates probabilistic radar forecasts with a conditional generative model \citep{ravuri2021dgmr}. At longer ranges, learned global models such as GraphCast forecast the full atmospheric state \citep{lam2023graphcast}. These methods work with gridded radar or full model states. We study county time series and a tabular learner, and we isolate the value of the spatial input by adding or removing it while keeping the model fixed.
+\paragraph{Precipitation nowcasting and data-driven weather forecasting.}
+Operational nowcasting systems estimate the motion of the rain field from consecutive radar images and extrapolate the latest image along that motion, which is Equation~\eqref{eq:advection} with a velocity field estimated from the rain itself \citep{germann2002scale,pulkkinen2019pysteps}. Deep learning methods learn how the field evolves instead of assuming that it only moves: ConvLSTM replaces the matrix products of an LSTM with convolutions to forecast radar images \citep{shi2015convlstm}, and DGMR generates probabilistic radar forecasts with a conditional generative model \citep{ravuri2021dgmr}. At longer ranges, learned global models such as GraphCast forecast the full atmospheric state on a mesh \citep{lam2023graphcast}. These systems work with gridded radar images or complete atmospheric states. Our team works with county time series from a reanalysis, where the spatial input can be added to or removed from each model.
 
-\paragraph{Spatial structure in spatio-temporal learning.}
-Graph neural networks pass information along edges between locations. DCRNN models traffic as a diffusion process on a road graph \citep{li2018dcrnn}, and PM2.5-GNN makes the edges between monitoring stations depend on the wind, so that pollution flows from upwind to downwind stations \citep{wang2020pm25gnn}. Our upwind feature set applies the same wind-direction idea to tabular features.
+\paragraph{Statewide patterns.}
+Two classical tools summarize the weather over a whole region. Empirical orthogonal functions, the principal components of a gridded field, compress it into a few spatial modes \citep{hannachi2007eof}, and weather regimes group the large-scale state into a small number of recurring patterns \citep{michelangeli1995regimes}. Both turn the weather of the whole state into a few numbers that any model can use as features, which is how statewide information enters our linear and boosted models.
 
-\paragraph{Trees and tabular foundation models.}
-Gradient boosting fits an additive model of small trees by functional gradient descent \citep{friedman2001greedy}; XGBoost adds second-order updates and regularized leaf values \citep{chen2016xgboost}, and LightGBM adds histogram-based split finding and leaf-wise growth \citep{ke2017lightgbm}. Random forests average many decorrelated deep trees \citep{breiman2001random}. On medium-sized tabular benchmarks these ensembles still match or beat deep networks \citep{grinsztajn2022tree}. Tabular foundation models are transformers pretrained on synthetic tables that predict a new row from labelled context rows without any training on the target data \citep{hollmann2025tabpfn}; TabICL extends this approach to large contexts \citep{qu2025tabicl}. Such in-context learners are natural candidates when a new location offers only a few labelled examples, a setting we test in \cref{sec:res-cold}.
+\paragraph{Models of sequences, grids and graphs.}
+Recurrent networks such as the LSTM \citep{hochreiter1997lstm} and temporal convolutional networks \citep{bai2018tcn} model the history of a single location, and the transformer replaces recurrence with attention \citep{vaswani2017attention}. Applied across locations, attention lets a model learn which other locations matter for each forecast. On a regular grid, convolutions mix neighboring cells: ConvLSTM does so inside a recurrent network, and the U-Net, an encoder--decoder with skip connections \citep{ronneberger2015unet}, does so at several spatial scales. Graph neural networks pass information along the edges of a graph of locations, with fixed weights in a graph convolutional network \citep{kipf2017gcn} or learned weights in a graph attention network \citep{velickovic2018gat,brody2022gatv2}. In spatio-temporal forecasting, DCRNN models traffic as a diffusion process on a road graph \citep{li2018dcrnn}, and PM2.5-GNN makes the edges between air-quality stations depend on the wind \citep{wang2020pm25gnn}, the same wind-direction idea behind our upwind neighbors, wind-conditioned attention and wind-weighted graph.
+
+\paragraph{Statistical models of rain.}
+Rain is zero most of the time, so statistical models often separate whether it rains from how much rain falls \citep{stern1984rainfall}; most of our models follow this two-part structure, with one output for the probability of rain and one for the amount. Bayesian hierarchical models share strength across areas through random effects \citep{cressie2011spatiotemporal}; the model of \citet{besag1991bym} combines a spatially structured effect, which makes neighboring areas similar, with an unstructured one.
+
+\paragraph{Tree ensembles and tabular foundation models.}
+Gradient boosting fits an additive model of small trees by functional gradient descent \citep{friedman2001greedy}; XGBoost adds second-order updates and regularized leaf values \citep{chen2016xgboost}, and LightGBM adds histogram-based split finding and leaf-wise growth \citep{ke2017lightgbm}. Random forests average many decorrelated deep trees \citep{breiman2001random}. On medium-sized tabular benchmarks these ensembles still match or beat deep networks \citep{grinsztajn2022tree}. Tabular foundation models are transformers pretrained on synthetic tables that predict a new row from labelled context rows without any training on the target data \citep{hollmann2025tabpfn}; TabICL extends this approach to large contexts \citep{qu2025tabicl}. Such in-context learners are natural candidates when a new location offers only a few labelled examples.
+
+\paragraph{Position of this study.}
+In most of the work above, spatial information enters through the architecture, and a spatial model is compared with other models rather than with itself without the spatial input. The team study applies one protocol to five model families and measures, for each, what the information from other counties adds. Within it, the tree ensembles allow the most direct test, because the spatial information is a block of columns that can be added or removed without changing anything else.
 
 % =====================================================================================
 \section{Data and Forecasting Task}
@@ -213,6 +245,8 @@ Every choice of features, hyperparameters, context size and cold-start setting w
 % =====================================================================================
 \section{Results}
 \label{sec:results}
+
+The results follow the research questions: the value of nearby rain (RQ1) in \cref{sec:res-space,sec:res-families}, the value of wind direction, of each metric and of the season (RQ2) in \cref{sec:res-direction,sec:res-metrics}, and counties never seen (RQ3) in \cref{sec:res-unseen,sec:res-cold}. \Cref{sec:res-fit} examines how the fitted trees use the data.
 
 \subsection{Nearby rain helps most in the first six hours}
 \label{sec:res-space}
@@ -403,8 +437,8 @@ The zero-shot model was trained on 1.3 to 1.6 million rows from counties with si
 \paragraph{The wind that moves rain.}
 The failure of the upwind neighbors points to the velocity in Equation~\eqref{eq:advection} rather than to the equation itself. A Lagrangian-persistence baseline built by another member of our team on the same data moves the latest rain field along the 10\,m wind multiplied by a factor $\alpha$; validation selected $\alpha = 4$, so rain moved about four times faster than the surface wind. Even with this correction the baseline reaches a Brier score of only 0.1105 at 6\,h, far behind the learned models. Our data set contains only near-surface variables. A motion estimate from the rain field itself, as in radar nowcasting, or winds from the lower and middle troposphere would be the natural inputs for choosing upwind neighbors.
 
-\paragraph{Comparison with a spatial transformer.}
-On the same test rows and with the same scoring code, LightGBM with the five nearest cells matches the team's spatial-attention transformer at 6\,h on the Brier score (0.0610 against 0.0611), AUROC (0.944 against 0.943) and AUPRC (0.746 against 0.745), while the transformer has the lower amount error (RMSE 1.66 against 1.73\,mm). The transformer's own-history version is weaker than LightGBM's (Brier score 0.0660 against 0.0623), so its relative gain from spatial information is larger even though the two spatial models end at the same Brier score.
+\paragraph{Comparison with the other families.}
+On the same test rows and with the same scoring code, LightGBM with the five nearest cells matches the team's spatial-attention transformer at 6\,h on the Brier score (0.0610 against 0.0611), AUROC (0.944 against 0.943) and AUPRC (0.746 against 0.745), while the transformer has the lower amount error (RMSE 1.66 against 1.73\,mm). The transformer's own-history version is weaker than LightGBM's (Brier score 0.0660 against 0.0623), so its relative gain from spatial information is larger even though the two spatial models end at the same Brier score. The team's graph attention network reaches the lowest 6\,h Brier score, 0.0594, ahead of LightGBM with the nearest cells (0.0610, unadjusted $p = 0.04$) and level with gradient-boosted trees given a statewide summary (0.0597). The tree ensembles therefore stay competitive with the deep spatial models on rain probabilities, while learned spatial attention gives the best amounts.
 
 \paragraph{Limitations.}
 The study covers one state and one test year. ERA5 is a reanalysis rather than a rain-gauge record, so it smooths local extremes, and the conclusions about heavy rain inherit that smoothing. The data stop at the state border, so rain approaching from a neighboring state is seen only after it enters Georgia, and the upwind set falls back to the nearest cells exactly when the upstream point lies beyond the border. The LightGBM hyperparameters were selected at 6\,h and reused at the other lead times. Finally, the amount models minimize the squared error, which shrinks heavy rain; an exploratory quantile model (\cref{app:explore}) shows that its 80\% intervals are too narrow precisely in the hours with rain, so a loss designed for skewed amounts is needed for heavy-rain forecasts.
