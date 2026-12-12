@@ -3,6 +3,7 @@
 
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{multirow}
 \usepackage{xcolor}
@@ -14,17 +15,23 @@
 \captionsetup[table]{skip=6pt}
 
 \definecolor{linkblue}{HTML}{0B4F8C}
+\definecolor{notecolor}{HTML}{B5452B}
 \hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue}
 \setlist{itemsep=2pt,topsep=4pt}
 
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\Hl}{H}                       % lead time
 \newcommand{\vbar}{\bar{\mathbf v}}
 \newcommand{\1}{\mathbf{1}}
 \renewcommand{\arraystretch}{1.12}
 
-\title{Spatial Information in Tree-Based Hourly Rain Forecasting:\\ Nearby Counties, Wind Direction, and Unseen Locations}
+% Team notes mark where each role adds its part. To hide them all in the final version,
+% replace the next line by \newcommand{\teamnote}[1]{}.
+\newcommand{\teamnote}[1]{\par\smallskip\noindent{\color{notecolor}\small\itshape [#1]}\par\smallskip}
 
-\author{\name Hamed Khosravi \\
+\title{Spatiotemporal Rain Forecasting Across Georgia}
+
+\author{\name Riley Byrd, Hamed Khosravi, Valentine Vlasov, Catherine Wang and Yang Yang \\
 \addr H.~Milton Stewart School of Industrial and Systems Engineering\\
 Georgia Institute of Technology, Atlanta, GA, USA}
 
@@ -33,14 +40,15 @@ Georgia Institute of Technology, Atlanta, GA, USA}
 \maketitle
 
 \begin{abstract}
-A rain forecast for a county a few hours ahead can draw on two sources of recent information: the weather observed in the county itself and the rain currently falling elsewhere. We measure how much the second source improves tree-based forecasts of hourly rain 1 to 24 hours ahead for the 159 counties of Georgia, United States, using ERA5 reanalysis data for 2020--2022. Each model is trained three times on identical rows with an identical tuning budget: with the county's own history only, with the rain at the five nearest grid cells added, and with the rain at five cells upwind added, where upwind is found by tracing the near-surface wind back six hours. On the held-out 2022 test year, adding the five nearest cells lowers the Brier score of a gradient-boosted tree model (LightGBM) by 6.9\% one hour ahead, 3.9\% at three hours and 2.2\% at six hours, all significant after a Holm correction; at 12 and 24 hours the gain is about 1\% and not significant. A random forest and the tabular foundation model TabICL gain the same 2.0--2.4\% at six hours. Choosing neighbors by wind direction never improves on choosing them by distance. The fitted models give calibrated rain probabilities but shrink heavy-rain amounts toward the mean. Finally, a county held out of training is forecast nearly as well as a county seen in training, and adapting the model with up to one week of local labels does not improve it.
+A rain forecast for a county a few hours ahead can draw on two kinds of recent information: the weather observed in the county itself and the weather in the counties around it. Rain moves with weather systems, so the second kind should help, but how much it helps, at which lead times and in which form are empirical questions, and the answers may depend on the forecasting model. We study forecasts of hourly rain 1 to 24 hours ahead for the 159 counties of Georgia, United States, from ERA5 reanalysis data for 2020--2022, and ask three questions: whether information from other counties improves the forecast, which information helps (the rain at nearby counties, a statewide summary or the wind direction), and how well a county can be forecast that was never seen in training. The study follows the CRISP-DM process, with one shared data loader, one set of training, validation and test splits, and one scoring program. Five model families (linear models and gradient-boosted trees, tree ensembles with a tabular foundation model, transformers, graph neural networks, and grid, sequence and Bayesian models) are each trained with and without information from other counties, tuned on validation weeks of 2021, and scored once on the held-out year 2022 with a weekly block bootstrap and a Holm correction.
+\teamnote{Add one or two sentences with the main findings across all families once every section is in.}
 \end{abstract}
 
 % =====================================================================================
 \section{Introduction}
 \label{sec:intro}
 
-Forecasts of rain a few hours ahead guide flood warnings, field work and the planning of outdoor operations. At the scale of a county, such a forecast can use two kinds of recent information: the weather observed in the county itself, and the rain currently falling in the counties around it. Our team project measures how much the second kind improves forecasts of hourly rain from 1 to 24 hours ahead, and it asks this question of many different kinds of forecasting models.
+Forecasts of rain a few hours ahead guide flood warnings, field work and the planning of outdoor operations. At the scale of a county, such a forecast can use two kinds of recent information: the weather observed in the county itself, and the weather, above all the rain, in the counties around it. This project measures how much the second kind improves forecasts of hourly rain from 1 to 24 hours ahead, and it asks this question of many different kinds of forecasting models.
 
 There is a physical reason to expect other counties to help. Rain falls from weather systems that move. If a rain field drifted with a constant velocity $\mathbf v$ and neither grew nor decayed, the rain at location $\mathbf c$ after $h$ hours would equal the rain now at the point upstream of it:
 \begin{equation}
@@ -49,7 +57,7 @@ There is a physical reason to expect other counties to help. Rain falls from wea
 \end{equation}
 Equation~\eqref{eq:advection} is the solution of the advection equation $\partial r/\partial t + \mathbf v\cdot\nabla r = 0$, and it underlies \emph{Lagrangian persistence}, the standard extrapolation baseline in radar-based precipitation nowcasting \citep{germann2002scale,pulkkinen2019pysteps}. It suggests that the rain observed now at other locations, and in particular at locations upwind, carries information about the rain a county will receive.
 
-Real rain fields do not follow Equation~\eqref{eq:advection} exactly. Rain cells form, grow and decay, and the velocity that carries them is not observed directly. How much information from other locations improves a forecast, how far ahead it helps, and which information helps are therefore empirical questions, and the answers may depend on the model that receives the information. Many spatio-temporal models build spatial structure into their architecture, through convolutions over a grid, attention across locations or message passing on a graph; comparing such a model with a different, non-spatial model changes the architecture and the input at the same time. We therefore ask the question of every model family separately: each model is trained with and without information from other counties, with everything else held fixed.
+Real rain fields do not follow Equation~\eqref{eq:advection} exactly. Rain cells form, grow and decay, and the velocity that carries them is not observed directly. How much information from other locations improves a forecast, how far ahead it helps, and which information helps are therefore empirical questions, and the answers may depend on the model that receives the information. Many spatio-temporal models build spatial structure into their architecture, through convolutions over a grid, attention across locations or message passing on a graph; comparing such a model with a different, non-spatial model changes the architecture and the input at the same time. Few studies test the same model with and without information from other locations, or measure how well a model forecasts a location it was never trained on. We therefore ask the question of every model family separately: each model is trained with and without information from other counties, with everything else held fixed.
 
 We study the 159 counties of Georgia, United States, and ask three research questions:
 \begin{enumerate}[label=\textbf{RQ\arabic*}]
@@ -58,47 +66,16 @@ We study the 159 counties of Georgia, United States, and ask three research ques
   \item \textbf{A county never seen?} How well can a county be forecast when the model has no training data from it, or only a few labelled hours?
 \end{enumerate}
 
-All models use hourly ERA5 reanalysis data for 2020--2022 \citep{hersbach2020era5}, one shared data loader, the same training, validation and test splits, and one scoring program with a weekly block bootstrap. Every choice is made on validation data, and the 2022 test year is scored once after the settings are frozen. \Cref{tab:families-overview} lists the five model families and the spatial information each one receives. Each family carries its own no-space control, the same model without information from other counties.
+We organize the study with the Cross-Industry Standard Process for Data Mining (CRISP-DM), a six-phase process that leads from understanding the problem and the data, through data preparation and modeling, to evaluation and deployment \citep{wirth2000crisp,chapman2000crisp}. All models use hourly ERA5 reanalysis data for 2020--2022 \citep{hersbach2020era5}, one shared data loader, the same training, validation and test splits, and one scoring program. Five model families take part: linear models and gradient-boosted trees with local and statewide features; tree ensembles, including a tabular foundation model, with nearby or upwind neighbors; transformers with attention across counties; graph neural networks; and grid, sequence and Bayesian models. Each family carries its own no-space control, the same model without information from other counties, so the difference between the two measures what the other counties add.
 
-\begin{table}[t]
-\centering
-\caption{The model families of the team study. Each family is trained with the spatial information in the second column and, as a control, without it.}
-\label{tab:families-overview}
-\small
-\begin{tabular}{@{}p{0.27\linewidth}p{0.42\linewidth}p{0.25\linewidth}@{}}
-\toprule
-Model family & Information from other counties & No-space control \\
-\midrule
-Linear models and gradient-boosted trees & rain at the five nearest grid cells; a statewide summary of weather-regime probabilities and the leading components of the statewide weather and rain fields & the county's own variables \\
-Tree ensembles: LightGBM, random forest, TabICL (this report) & rain at the five nearest grid cells, or at five cells upwind & the county's own history \\
-Transformer over each county's 72-hour history & attention across counties, based on content or conditioned on the wind & attention to the county itself only \\
-Graph neural networks on a recurrent encoder & a graph over counties within 100\,km, weighted by distance, by the wind, or by learned attention & a graph with no edges between counties \\
-Grid models (ConvLSTM, U-Net) and a Bayesian hierarchical model & $3\times3$ convolutions over the grid; spatially structured county effects & $1\times1$ convolutions and per-county LSTM and TCN; independent county effects \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Across the families, three answers emerge. All numbers below are for a lead time of 6\,h on the same 2022 test rows, scored by the shared program.
-\begin{itemize}
-  \item \textbf{Space helps most models.} Information from other counties lowers the Brier score by 8.1\% for the graph attention network, 7.4\% for the transformer, 4.9\% for gradient-boosted trees with nearby and statewide rain, 4.4\% for the distance-weighted graph network and 2.2\% for LightGBM, and it lowers the U-Net's amount error by 4.6\%. The ConvLSTM's $3\times3$ convolution brings no significant change, and the Bayesian model's spatial prior changes its validation error by less than 0.1\%. Space does not replace a good temporal model: a per-county LSTM without any spatial input (RMSE 1.77\,mm) is more accurate than the U-Net with it (1.83\,mm).
-  \item \textbf{Nearby rain first, the statewide picture later, and wind direction not at all.} Nearby rain helps most one to three hours ahead and fades by 12 hours, whereas a statewide rain summary keeps helping up to 24 hours. Every use of the wind direction (upwind neighbors, wind-conditioned attention and a wind-weighted graph) performs no better than its direction-free counterpart, and weather-regime probabilities add nothing to a county's own variables. Both nearby and statewide information help more in winter than in summer.
-  \item \textbf{Unseen counties are forecast almost as well.} Tree models and the ConvLSTM lose 0 to 3\% of accuracy on counties held out of training; the graph networks, including their no-space control, lose 7 to 10\%.
-\end{itemize}
-
-This report presents the tree-ensemble family in full. Three feature sets differ only in a spatial block: the county's own history, the same history plus the rain at the five nearest grid cells, and the same history plus the rain at five cells upwind. LightGBM gradient boosting \citep{ke2017lightgbm}, random forests \citep{breiman2001random} and the tabular foundation model TabICL \citep{qu2025tabicl} are fitted to each set, so the same model sees identical rows with and without the spatial block. For this family the main findings are:
-\begin{itemize}
-  \item Rain at the five nearest cells lowers the Brier score of LightGBM by 6.9\% one hour ahead, 3.9\% at three hours and 2.2\% at six hours; beyond six hours the gain is about 1\% and not significant (\cref{sec:res-space}). A random forest, TabICL, XGBoost and CatBoost show the same gain at six hours (\cref{sec:res-families}).
-  \item Upwind neighbors never forecast better than the nearest neighbors (\cref{sec:res-direction}). The 10\,m wind typically moves air only about two grid cells in six hours, a distance the nearest neighbors already cover.
-  \item All six metrics improve or stay level; nearby rain sharpens the probabilities while their calibration stays unchanged (\cref{sec:res-metrics}). The fitted trees give calibrated probabilities but shrink heavy-rain amounts toward the mean (\cref{sec:res-fit}).
-  \item A county held out of training is forecast almost as well as a county seen in training, and adapting the model with up to one week of local labels does not improve it (\cref{sec:res-unseen,sec:res-cold}).
-\end{itemize}
+\Cref{sec:related} reviews related work, and \cref{sec:crispdm} sets out the study design phase by phase. The following sections take the CRISP-DM phases in order: data understanding (\cref{sec:data-understanding}), data preparation (\cref{sec:data-prep}), modeling (\cref{sec:modeling}), evaluation (\cref{sec:evaluation}) and deployment (\cref{sec:deployment}). \Cref{sec:discussion} discusses the results and \cref{sec:conclusion} concludes.
 
 % =====================================================================================
 \section{Related Work}
 \label{sec:related}
 
 \paragraph{Precipitation nowcasting and data-driven weather forecasting.}
-Operational nowcasting systems estimate the motion of the rain field from consecutive radar images and extrapolate the latest image along that motion, which is Equation~\eqref{eq:advection} with a velocity field estimated from the rain itself \citep{germann2002scale,pulkkinen2019pysteps}. Deep learning methods learn how the field evolves instead of assuming that it only moves: ConvLSTM replaces the matrix products of an LSTM with convolutions to forecast radar images \citep{shi2015convlstm}, and DGMR generates probabilistic radar forecasts with a conditional generative model \citep{ravuri2021dgmr}. At longer ranges, learned global models such as GraphCast forecast the full atmospheric state on a mesh \citep{lam2023graphcast}. These systems work with gridded radar images or complete atmospheric states. Our team works with county time series from a reanalysis, where the spatial input can be added to or removed from each model.
+Operational nowcasting systems estimate the motion of the rain field from consecutive radar images and extrapolate the latest image along that motion, which is Equation~\eqref{eq:advection} with a velocity field estimated from the rain itself \citep{germann2002scale,pulkkinen2019pysteps}. Deep learning methods learn how the field evolves instead of assuming that it only moves: ConvLSTM replaces the matrix products of an LSTM with convolutions to forecast radar images \citep{shi2015convlstm}, and DGMR generates probabilistic radar forecasts with a conditional generative model \citep{ravuri2021dgmr}. At longer ranges, learned global models such as GraphCast forecast the full atmospheric state on a mesh \citep{lam2023graphcast}. These systems work with gridded radar images or complete atmospheric states. Our study works with county time series from a reanalysis, where the spatial input can be added to or removed from each model.
 
 \paragraph{Statewide patterns.}
 Two classical tools summarize the weather over a whole region. Empirical orthogonal functions, the principal components of a gridded field, compress it into a few spatial modes \citep{hannachi2007eof}, and weather regimes group the large-scale state into a small number of recurring patterns \citep{michelangeli1995regimes}. Both turn the weather of the whole state into a few numbers that any model can use as features, which is how statewide information enters our linear and boosted models.
@@ -113,41 +90,135 @@ Rain is zero most of the time, so statistical models often separate whether it r
 Gradient boosting fits an additive model of small trees by functional gradient descent \citep{friedman2001greedy}; XGBoost adds second-order updates and regularized leaf values \citep{chen2016xgboost}, and LightGBM adds histogram-based split finding and leaf-wise growth \citep{ke2017lightgbm}. Random forests average many decorrelated deep trees \citep{breiman2001random}. On medium-sized tabular benchmarks these ensembles still match or beat deep networks \citep{grinsztajn2022tree}. Tabular foundation models are transformers pretrained on synthetic tables that predict a new row from labelled context rows without any training on the target data \citep{hollmann2025tabpfn}; TabICL extends this approach to large contexts \citep{qu2025tabicl}. Such in-context learners are natural candidates when a new location offers only a few labelled examples.
 
 \paragraph{Position of this study.}
-In most of the work above, spatial information enters through the architecture, and a spatial model is compared with other models rather than with itself without the spatial input. The team study applies one protocol to five model families and measures, for each, what the information from other counties adds. Within it, the tree ensembles allow the most direct test, because the spatial information is a block of columns that can be added or removed without changing anything else.
+In most of the work above, spatial information enters through the architecture, and a spatial model is compared with other models rather than with itself without the spatial input. Our study applies one protocol to five model families and measures, for each family, what the information from other counties adds, both for counties seen in training and for counties never seen.
 
 % =====================================================================================
-\section{Data and Forecasting Task}
-\label{sec:data}
+\section{Study Design: the CRISP-DM Process}
+\label{sec:crispdm}
+
+CRISP-DM divides a data-mining project into six phases: business understanding, data understanding, data preparation, modeling, evaluation and deployment \citep{chapman2000crisp}. The phases are not a strict sequence; what a later phase reveals can send the work back to an earlier one. \Cref{tab:crispdm} lists what each phase meant in this project.
+
+\begin{table}[t]
+\centering
+\caption{The six CRISP-DM phases and what each meant in this project.}
+\label{tab:crispdm}
+\small
+\begin{tabular}{@{}L{0.2\linewidth}L{0.66\linewidth}c@{}}
+\toprule
+Phase & What the team did & Section \\
+\midrule
+1. Business understanding & Defined the forecast (rain occurrence and amount, 1 to 24 hours ahead, for every county) and three research questions. A model succeeds if it forecasts better than its own no-space control on a held-out year. & \ref{sec:intro} \\
+2. Data understanding & Checked the ERA5 county data against Georgia's climate and explored how each variable varies across counties. & \ref{sec:data-understanding} \\
+3. Data preparation & Built one data loader for every model: targets, input windows, splits, neighbor sets, graphs and the grid, guarded by 35 automated checks. & \ref{sec:data-prep} \\
+4. Modeling & Trained five model families, each with and without information from other counties, tuned on validation data only. & \ref{sec:modeling} \\
+5. Evaluation & Scored every model with one program on the same rows: per-county metrics, a weekly block bootstrap and a Holm correction, with the 2022 test year scored once. & \ref{sec:evaluation} \\
+6. Deployment & Stored every model's forecasts in one file format and combined them into a single comparison table. & \ref{sec:deployment} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{One iteration chose the target.}
+The project began with several candidate targets, including temperature and rain. Data understanding showed that hourly temperature is nearly the same across the state, so other counties could add little to a temperature forecast, whereas rain varies over a few tens of kilometers (\cref{sec:data-understanding}). The team returned to business understanding with this evidence and chose rain as the target.
+
+\paragraph{Rules shared by every model.}
+Three rules keep the model families comparable. First, every model reads its data through the same loader, uses the same splits and is scored by the same program on identical rows. Second, every model is trained with and without information from other counties under the same tuning budget. Third, every choice is made on validation data, the headline model of each family and its control are trained with three random seeds, and the 2022 test year is scored once, after the model is final.
+
+% =====================================================================================
+\section{Data Understanding}
+\label{sec:data-understanding}
 
 \paragraph{ERA5 county series.}
-ERA5 is a global reanalysis: it combines a weather model with observations to estimate the state of the atmosphere every hour on a $0.25^\circ$ latitude--longitude grid \citep{hersbach2020era5}. In Georgia a grid cell spans about 28\,km north--south and 23\,km east--west. For each county we take a representative point inside its boundary and extract the series of the nearest grid point for every hour from 1 January 2020 to 31 December 2022, a total of 26{,}304 hours. The 159 counties fall in 152 distinct grid cells, because seven pairs of small counties share a cell and therefore share identical series. We use eight variables: total precipitation, 2\,m temperature, 2\,m dew point, the eastward and northward components of the 10\,m wind, mean sea-level pressure, total cloud cover, and total column water vapor. The data pass two basic checks: the mean annual precipitation over counties is 1{,}271\,mm, close to the long-term state average of about 1{,}270\,mm reported by NOAA, and 54\% of county-hours have no rain.
+ERA5 is a global reanalysis: it combines a weather model with observations to estimate the state of the atmosphere every hour on a $0.25^\circ$ latitude--longitude grid \citep{hersbach2020era5}. In Georgia a grid cell spans about 28\,km north--south and 23\,km east--west. For each county we take a representative point inside its boundary and extract the series of the nearest grid point for every hour from 1 January 2020 to 31 December 2022, a total of 26{,}304 hours. The 159 counties fall in 152 distinct grid cells, because seven pairs of small counties share a cell and therefore share identical series. We use eight variables: total precipitation, 2\,m temperature, 2\,m dew point, the eastward and northward components of the 10\,m wind, mean sea-level pressure, total cloud cover, and total column water vapor.
+
+\paragraph{Data quality.}
+The series are complete and physically consistent: no hour is missing or duplicated, no value is missing, and the dew point never exceeds the temperature. They also reproduce Georgia's climate. The mean annual precipitation over counties is 1{,}271\,mm, close to the long-term state average of about 1{,}270\,mm reported by NOAA. The wettest counties lie in the north Georgia mountains (Rabun County, 1{,}728\,mm a year) and the driest on the southeastern coastal plain (Pierce County, 1{,}068\,mm), and the coldest day, 24 December 2022, falls during Winter Storm Elliott.
 
 \paragraph{Rain is local.}
-Rain varies over much shorter distances than the other variables, so the rain in other counties carries information that a county's own series does not. The correlation between the hourly rain of two counties falls from 0.91 for counties less than 25\,km apart to 0.59 at 50--100\,km and 0.12 at 300--500\,km. The correlation of hourly temperature stays at or above 0.93 at every distance within the state.
+\textbf{Rain varies over much shorter distances than the other variables (\cref{fig:eda}a).} The correlation between the hourly rain of two counties falls from 0.91 for counties less than 25\,km apart to 0.59 at 50--100\,km and 0.12 at 300--500\,km. The correlation of hourly temperature stays at or above 0.93 at every distance within the state, and cloud cover lies in between. A county's own temperature series therefore already holds most of what its neighbors know, whereas the rain at other counties carries information that the county's own series does not. This contrast made rain the target of the study.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/eda.pdf}
+\caption{Data understanding. (a) Mean correlation between the hourly series of two counties, by the distance between them, for all pairs of the 159 counties over 2020--2022. (b) Share of forecast windows with a rain event, more than $\Hl/6$\,mm of rain in the next $\Hl$ hours, by lead time $\Hl$, for the training years and the test year.}
+\label{fig:eda}
+\end{figure}
+
+\paragraph{Rain is rare and skewed.}
+Rain is zero in 54\% of county-hours. We call a forecast window of $\Hl$ hours a rain event when it receives more than $\Hl/6$\,mm, which is 1\,mm per six hours. Events are a minority at every lead time, and their share grows with the window, from 12\% at 1\,h to 23\% at 24\,h in 2020--2021 (\cref{fig:eda}b). The test year 2022 was drier, with 10.0\% at 1\,h, 13.8\% at 6\,h and 20.5\% at 24\,h.
+
+% =====================================================================================
+\section{Data Preparation}
+\label{sec:data-prep}
+
+All models read the data through one shared loader, so that every model forecasts the same targets from the same information and is scored on the same rows.
 
 \paragraph{Targets.}
 A forecast is issued at an origin hour $t$ for a county $c$ and a lead time $\Hl \in \{1, 3, 6, 12, 24\}$ hours. Let $r_c(s)$ denote the rain in millimeters in the hour ending at $s$, which is known at time $s$. The amount target and the occurrence target are
 \begin{equation}
-  Y_{c,t} = \sum_{j=1}^{\Hl} r_c(t+j), \qquad Z_{c,t} = \1\{Y_{c,t} > \Hl/6\ \text{mm}\},
+  Y_{c,t} = \sum_{j=1}^{\Hl} r_c(t+j), \qquad Z_{c,t} = \1\{Y_{c,t} > \Hl/6\ \text{mm}\}.
   \label{eq:targets}
 \end{equation}
-so a rain event means more than 1\,mm per six hours. In 2022 the event occurs in 10.0\% of cases at a lead time of 1\,h, 13.8\% at 6\,h and 20.5\% at 24\,h. Each model outputs a probability $p \approx P(Z=1)$ and an amount $\mu \approx \mathbb E[Y]$.
+Each model outputs a probability $p \approx P(Z=1)$ and an amount $\mu \approx \mathbb E[Y]$.
+
+\paragraph{Inputs.}
+At an origin $t$, the loader gives every model the previous 72 hours of the eight variables for all 159 counties, so no input comes from after the origin. Static fields from ERA5 on the same grid describe each county: elevation, sub-grid terrain variability, the land--sea mask and lake cover, together with latitude and longitude. Scaling statistics are computed on the training years only.
+
+\paragraph{Spatial structures.}
+The loader also prepares the spatial structures that the model families use: the five nearest distinct grid cells of each county; upwind cells, recomputed every hour from the wind; a graph that links counties within 100\,km, with weight $\exp\!\big(-(d/50\,\text{km})^2\big)$ at distance $d$, and a wind-weighted version recomputed every hour; the $18 \times 19$ grid that holds the 152 occupied cells; county contiguity from the Census Bureau; and the NOAA climate division of each county.
 
 \paragraph{Data splits.}
 The models are trained on 2020--2021, validated on 13 one-week blocks spread through 2021 (every fourth week), and tested on 2022. Every sample uses 72 hours of input and at most 24 hours of target, so a 96-hour gap separates training samples from validation samples and no hour appears in both. The training set holds 12{,}724 forecast origins, or about 2.0 million county rows. Every model is scored on the same test rows: four forecast origins per day, rotated through the hours of the day so that every hour is equally represented, for 1{,}456 origins and 231{,}504 county rows per lead time.
 
-% =====================================================================================
-\section{Methods}
-\label{sec:methods}
+\paragraph{Counties never seen.}
+For RQ3 the loader holds out whole regions. The counties are divided into five contiguous latitude bands of 29 to 36 counties. For each band, a model is trained on the other four bands, excluding counties within 50\,km of the held-out band so that near-identical neighboring series do not enter training; a held-out county therefore has no training data at all. In the cold-start setting, the new county also provides $K \in \{24, 72, 168\}$ labelled hours just before the evaluation window. The test has 12 cold-start episodes, one per month of 2022, each a 14-day window starting on the 8th of the month, and validation has 13 episodes in 2021.
 
-\subsection{Feature sets}
+\paragraph{Automated checks.}
+A suite of 35 automated tests guards the loader and the scorer. Among other things, it confirms that each target sums the right hours, that every input window ends at its origin, that the splits are disjoint and separated by the 96-hour gap, that scaling uses training data only, that a held-out county does not shape its own features, that upwind neighbors use only past winds, and that the scorer rejects a forecast file whose observed values are shifted by an hour.
+
+% =====================================================================================
+\section{Modeling}
+\label{sec:modeling}
+
+Each model family is trained twice under the same tuning budget: with the information from other counties in the second column of \cref{tab:families-overview}, and without it. Tuning uses the training and validation data only.
+
+\begin{table}[t]
+\centering
+\caption{The five model families. Each family is trained with the spatial information in the second column and, as a control, without it.}
+\label{tab:families-overview}
+\small
+\begin{tabular}{@{}L{0.27\linewidth}L{0.42\linewidth}L{0.25\linewidth}@{}}
+\toprule
+Model family & Information from other counties & No-space control \\
+\midrule
+Linear models and gradient-boosted trees & rain at the five nearest grid cells; a statewide summary: the leading principal components of the Georgia rain and weather fields and the probabilities of 12 weather regimes & the county's own variables \\
+Tree ensembles: LightGBM, random forest, TabICL & rain at the five nearest grid cells, or at five cells upwind & the county's own history \\
+Transformer over each county's 72-hour history & attention across counties, based on content alone or with a learned wind-dependent bias & attention to the county itself only \\
+LSTM encoder followed by a graph neural network & a graph over counties within 100\,km, weighted by distance, by the wind or by learned attention & a graph with no edges between counties \\
+Grid models (ConvLSTM, U-Net), sequence models (LSTM, TCN) and Bayesian hierarchical models & $3\times3$ convolutions over the grid; spatially structured county effects & $1\times1$ convolutions and per-county sequence models; independent county effects \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -------------------------------------------------------------------------------------
+\subsection{Linear models and gradient-boosted trees with local and statewide information}
+\label{sec:model-linear}
+
+\teamnote{Role A adds this subsection: inputs (own variables, local rain, statewide summary), the weather regimes and principal components, the models, and how they were tuned.}
+
+% -------------------------------------------------------------------------------------
+\subsection{Tree ensembles with nearest and upwind neighbors}
+\label{sec:model-trees}
+
+This family tests space in its most direct form. The spatial information is a block of columns in a table, so it can be added or removed while every other column, every row and the tuning budget stay the same. Three feature sets differ only in this block, and three learners are fitted to each set.
+
+\subsubsection{Feature sets}
 \label{sec:features}
 
 Each row describes one county at one forecast origin. The three feature sets share a common block and differ only in their spatial block (\cref{tab:features}).
 
 \begin{table}[t]
 \centering
-\caption{Feature sets. Each row of the data is one county at one forecast origin; lags are in hours before the origin, and rain enters as $\log(1 + \text{mm})$. The three sets share the 47 own-history features.}
+\caption{Feature sets of the tree ensembles. Each row of the data is one county at one forecast origin; lags are in hours before the origin, and rain enters as $\log(1 + \text{mm})$. The three sets share the 47 own-history features.}
 \label{tab:features}
 \small
 \begin{tabular}{@{}lp{0.68\linewidth}r@{}}
@@ -187,7 +258,7 @@ the place where the air now over the county was six hours ago; the displacement 
 
 Because the three sets share every other feature, the change in error from own history to nearest measures the value of nearby rain, and the change from nearest to upwind measures the value of wind direction.
 
-\subsection{Models}
+\subsubsection{Learners}
 \label{sec:models}
 
 \paragraph{Gradient boosting (LightGBM).}
@@ -211,12 +282,10 @@ A random forest averages $B = 200$ deep trees, each grown on a bootstrap sample 
 \paragraph{TabICL.}
 TabICL is a transformer pretrained on synthetic tables that predicts by in-context learning: given a set $D$ of labelled context rows and a query row $\mathbf x$, it outputs $p(y \mid \mathbf x, D)$ in a single forward pass, with no training on the target data \citep{qu2025tabicl}. We use the released classifier (27.6 million parameters) and regressor (28.5 million parameters) unchanged, with a context of 4{,}000 training rows drawn at random. This context size was chosen on validation by a cost rule fixed in advance. Both feature sets use the same context rows, drawn with three seeds. Because every query needs a pass over the context, TabICL was run at 6\,h only, for the own-history and nearest sets.
 
-\subsection{Forecasting a county never seen}
+\subsubsection{Forecasting a new county from a few local labels}
 \label{sec:cold-methods}
 
-To evaluate a new county we hold out whole regions. The counties are divided into five contiguous latitude bands of 29 to 36 counties. For each band, models are trained on the other four bands, excluding counties within 50\,km of the held-out band so that near-identical neighboring series do not enter training. A held-out county therefore has no training data at all.
-
-In the cold-start setting, the new county also provides $K \in \{24, 72, 168\}$ labelled hours just before the evaluation window. We compare five forecasters of occurrence at 6\,h, all built on the nearest feature set:
+For the spatial hold-out, LightGBM is refitted on the training counties of each latitude band. In the cold-start setting, where the new county supplies $K$ labelled hours, we compare five forecasters of occurrence at 6\,h, all built on the nearest feature set:
 \begin{itemize}
   \item \textbf{G0} (zero-shot): the band's LightGBM model, which ignores the $K$ hours.
   \item \textbf{G1} (fine-tuned): G0 followed by five more boosting rounds fitted to the $K$ hours, starting from G0's scores, with a learning rate of 0.05, at most four leaves per tree and at least three rows per leaf.
@@ -224,31 +293,57 @@ In the cold-start setting, the new county also provides $K \in \{24, 72, 168\}$ 
   \item \textbf{T1} (TabICL in context): TabICL with the $K$ hours plus 1{,}000 rows from the five nearest training counties as context, excluding training hours within 30 days of the episode.
   \item \textbf{T0}: TabICL with the $K$ hours alone as context, reported for reference.
 \end{itemize}
-G1, G1$'$ and T1 use exactly the same information. The test has 12 episodes, one per month of 2022, each a 14-day window starting on the 8th of the month. All settings were tuned at $K = 72$ on 13 validation episodes in 2021 and then frozen.
+G1, G1$'$ and T1 use exactly the same information. All settings were tuned at $K = 72$ on the 13 validation episodes of 2021 and then frozen.
+
+% -------------------------------------------------------------------------------------
+\subsection{Transformers with attention across counties}
+\label{sec:model-transformer}
+
+\teamnote{Role C adds this subsection: the temporal encoder, ordinary and wind-conditioned spatial attention, the own-history control, the output head, and training.}
+
+% -------------------------------------------------------------------------------------
+\subsection{Graph neural networks}
+\label{sec:model-gnn}
+
+\teamnote{Role D adds this subsection: the per-county LSTM encoder, the distance, wind and attention graphs, the no-graph control, the output head, and training.}
+
+% -------------------------------------------------------------------------------------
+\subsection{Grid, sequence and Bayesian models}
+\label{sec:model-grid}
+
+\teamnote{Role E adds this subsection: LSTM and TCN, ConvLSTM and U-Net with $3\times3$ and $1\times1$ kernels on the $18\times19$ grid, the Bayesian hierarchical models with independent and spatial priors, and training.}
 
 % =====================================================================================
-\section{Evaluation Protocol}
-\label{sec:eval}
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Shared protocol}
+\label{sec:eval-protocol}
 
 \paragraph{Metrics.}
 The primary metric for occurrence is the Brier score, the mean of $(p - Z)^2$ \citep{brier1950verification}; lower is better. It is a proper scoring rule, so it rewards forecasts that are both calibrated and sharp \citep{gneiting2007scoring}. The primary metric for amount is the root mean squared error (RMSE) of $\mu$. We also report the area under the ROC curve (AUROC) and the area under the precision--recall curve (AUPRC), which measure how well rainy cases are ranked above dry ones, with AUPRC focusing on the rarer rainy cases; the expected calibration error (ECE), the average gap between forecast probability and observed frequency over ten probability bins \citep{naeini2015ece}; and the mean absolute error (MAE) of the amount. All metrics except ECE are computed for each county and averaged over counties; ECE is pooled over all rows.
 
 \paragraph{Uncertainty.}
-Forecast errors are correlated in time and between neighboring counties. We therefore resample whole weeks: each of 1{,}000 bootstrap replicates draws 7-day blocks with replacement, jointly for all counties \citep{kunsch1989jackknife}. Comparisons are paired, because both models are scored on the same replicates, and for multi-seed models the seeds are averaged within each replicate. We report the difference between two models, its 95\% percentile interval, and a two-sided $p$-value from the normal approximation with the bootstrap standard error. The cold-start comparisons resample the 12 episodes instead of weeks.
+Forecast errors are correlated in time and between neighboring counties. The scorer therefore resamples whole weeks: each of 1{,}000 bootstrap replicates draws 7-day blocks with replacement, jointly for all counties \citep{kunsch1989jackknife}. Every model is scored on the same replicates, so comparisons are paired; for models with several seeds, the seeds are averaged within each replicate. A comparison reports the difference between two models, its 95\% percentile interval, and a two-sided $p$-value from the normal approximation with the bootstrap standard error.
 
 \paragraph{Multiple testing.}
-The contrasts were fixed before the test run in two families, each corrected with Holm's method \citep{holm1979simple}. The first family, space and direction, has 19 contrasts (own versus nearest, own versus upwind and nearest versus upwind for LightGBM at five lead times and for the random forest at 6\,h, and own versus nearest for TabICL at 6\,h), each on the Brier score and RMSE, for 38 tests. The second family, cold start, has three contrasts at each $K$ (G1 $-$ G0, G1$'$ $-$ G0 and T1 $-$ G1), for nine tests on the Brier score. We call a difference significant when its Holm-adjusted $p$-value, written $p_{\mathrm H}$, is below 0.05.
+Each family fixes its contrasts before its test run and corrects them with Holm's method \citep{holm1979simple}. We call a difference significant when its Holm-adjusted $p$-value, written $p_{\mathrm H}$, is below 0.05.
 
-\paragraph{A single test run.}
-Every choice of features, hyperparameters, context size and cold-start setting was made on validation data. Before the test run the selected settings and a hash of the prediction code were stored, and the test scripts refused to run if either had changed. The 2022 test year was then scored once.
+% -------------------------------------------------------------------------------------
+\subsection{Linear models and gradient-boosted trees}
+\label{sec:res-linear}
 
-% =====================================================================================
-\section{Results}
-\label{sec:results}
+\teamnote{Role A adds its results here.}
+
+% -------------------------------------------------------------------------------------
+\subsection{Tree ensembles}
+\label{sec:res-trees}
+
+Before the test run, the tree ensembles registered their contrasts in two families. The first family, space and direction, has 19 contrasts (own versus nearest, own versus upwind and nearest versus upwind for LightGBM at five lead times and for the random forest at 6\,h, and own versus nearest for TabICL at 6\,h), each on the Brier score and RMSE, for 38 tests. The second family, cold start, has three contrasts at each $K$ (G1 $-$ G0, G1$'$ $-$ G0 and T1 $-$ G1), for nine tests on the Brier score; these comparisons resample the 12 episodes instead of weeks. The selected settings and a hash of the prediction code were stored before the test run, and the test scripts refused to run if either had changed.
 
 The results follow the research questions: the value of nearby rain (RQ1) in \cref{sec:res-space,sec:res-families}, the value of wind direction, of each metric and of the season (RQ2) in \cref{sec:res-direction,sec:res-metrics}, and counties never seen (RQ3) in \cref{sec:res-unseen,sec:res-cold}. \Cref{sec:res-fit} examines how the fitted trees use the data.
 
-\subsection{Nearby rain helps most in the first six hours}
+\subsubsection{Nearby rain helps most in the first six hours}
 \label{sec:res-space}
 
 We first test whether adding the rain at the five nearest cells improves LightGBM, and how the improvement changes with lead time.
@@ -293,7 +388,7 @@ Lead & \multicolumn{3}{c}{Score} & \multicolumn{2}{c}{Nearest $-$ own} & \multic
 
 This pattern matches the picture behind Equation~\eqref{eq:advection}. Rain at a cell 25 to 50\,km away can reach the county within a few hours, whereas the rain that will fall 12 or 24 hours later is still beyond the five nearest cells.
 
-\subsection{The gain does not depend on the learner}
+\subsubsection{The gain does not depend on the learner}
 \label{sec:res-families}
 
 A gain from nearby rain could reflect how one particular learner uses its features. We therefore repeat the comparison at 6\,h with the random forest and TabICL, which are part of the registered tests, and, as an exploratory check outside those tests, with XGBoost \citep{chen2016xgboost} and CatBoost \citep{prokhorenkova2018catboost}, each with one seed and tuned on validation in the same way.
@@ -322,7 +417,7 @@ CatBoost & 1 & 0.0621 & 0.0607 & $-$0.0014 [$-$0.0020, $-$0.0008] & $-$2.3\% & $
 
 \textbf{All five learners gain about the same from nearby rain: between 2.0\% and 2.4\% of the Brier score at 6\,h (\cref{tab:families}).} Every difference is significant, and AUROC rises by 0.002 to 0.003 in every case. The three gradient-boosting libraries also reach nearly the same Brier score with the nearest cells (0.0607 to 0.0611 for the single-seed runs, 0.0610 for LightGBM with three seeds), lower than the random forest (0.0627) and TabICL (0.0629). The value of nearby rain is therefore a property of the data rather than of one learner.
 
-\subsection{Wind direction does not choose better neighbors}
+\subsubsection{Wind direction does not choose better neighbors}
 \label{sec:res-direction}
 
 Equation~\eqref{eq:advection} suggests that neighbors upwind should be more informative than equally distant neighbors in other directions. We test this by comparing the upwind and nearest feature sets with the same model and rows.
@@ -331,7 +426,7 @@ Equation~\eqref{eq:advection} suggests that neighbors upwind should be more info
 
 Two properties of the 10\,m wind explain why direction adds nothing. First, rain systems are carried by the winds of the lower few kilometers of the atmosphere, which are usually faster than the wind 10\,m above the ground and often blow in a different direction. Second, the median 10\,m wind speed in 2022 was 2.5\,m/s, which moves air about 54\,km in six hours: about two grid cells, a distance the nearest five cells already cover. The upwind cells therefore either repeat the nearest ones or point in a direction that does not match the motion of the rain.
 
-\subsection{Nearby rain sharpens the forecast without changing calibration}
+\subsubsection{Nearby rain sharpens the forecast without changing calibration}
 \label{sec:res-metrics}
 
 The Brier score and RMSE each combine several properties of a forecast. To see which properties nearby rain changes, we compare all six metrics for LightGBM with and without the nearest cells, correcting over the 30 resulting tests.
@@ -360,7 +455,7 @@ MAE & amount error & \textbf{7.3} & \textbf{3.8} & \textbf{2.0} & 0.5 & \textbf{
 \paragraph{Seasons.}
 The gain is largest in winter. At 6\,h the nearest cells lower the Brier score by 4.8\% in December--February (a reduction of 0.0021, 95\% interval 0.0009 to 0.0035), against 2.4\% in spring, 1.1\% in summer and 2.2\% in autumn. The intervals overlap, so this comparison is descriptive. It is consistent with winter rain arriving with fronts that cross many counties, whereas summer storms often form in place.
 
-\subsection{How the fitted trees use the data}
+\subsubsection{How the fitted trees use the data}
 \label{sec:res-fit}
 
 Beyond accuracy, we examine how the trees fit the data: how many boosting rounds they need, how much data the neighbor features require, which inputs the models rely on, and how well probabilities and amounts match the observations. All diagnostics in this subsection use the validation weeks of 2021.
@@ -388,17 +483,17 @@ Beyond accuracy, we examine how the trees fit the data: how many boosting rounds
 \paragraph{Probabilities and amounts.}
 \textbf{The probabilities are calibrated, but heavy-rain amounts are shrunk toward the mean (\cref{fig:calibration}).} When LightGBM with the nearest cells forecasts a 45\% chance of a rain event, the event occurs 44\% of the time; at 85\% it occurs 84\% of the time. The random forest pulls its probabilities toward the middle (a forecast of 0.75 is followed by an event 79\% of the time), and TabICL is too confident above 0.6 (0.85 is followed by an event 78\% of the time). The amount forecasts are biased in opposite directions at the two ends: the lighter deciles of rainy hours are over-forecast by 0.6 to 0.8\,mm, while the wettest decile, with a mean of 9.1\,mm in six hours, is forecast at 4.7\,mm. A squared-error model forecasts the conditional mean, so it hedges toward the average when heavy rain is hard to predict; those few heavy-rain rows dominate the RMSE.
 
-\subsection{Counties never seen in training}
+\subsubsection{Counties never seen in training}
 \label{sec:res-unseen}
 
 A forecaster for a new location has no local training data. We measure how much accuracy is lost when a county's whole latitude band is held out of training, using LightGBM at 6\,h with one seed.
 
 \textbf{Counties never seen in training are forecast almost as well as counties seen in training.} The Brier score on the held-out counties is 0.0630 for the own-history model and 0.0619 for the nearest model, against 0.0623 and 0.0610 on the usual test, an increase of 1.1\% and 1.6\%. Nearby rain still helps on the held-out counties (0.0619 against 0.0630). Georgia's counties share much of their weather, and the features describe a county in the same terms everywhere, so a model trained on other counties transfers well.
 
-\subsection{A few local labels do not help a new county}
+\subsubsection{A few local labels do not help a new county}
 \label{sec:res-cold}
 
-When a new county supplies a few labelled hours, one can adapt the transferred model to them or give them to an in-context learner. We test whether either approach beats the zero-shot model, using the episodes and forecasters described in \cref{sec:cold-methods}.
+When a new county supplies a few labelled hours, one can adapt the transferred model to them or give them to an in-context learner. We test whether either approach beats the zero-shot model G0, using the 12 test episodes of 2022.
 
 \begin{table}[t]
 \centering
@@ -430,34 +525,82 @@ $K$ (h) & G0 & G1$'$ & G1 & T1 & T0 & Difference [95\% CI] & $p_{\mathrm H}$ & D
 
 The zero-shot model was trained on 1.3 to 1.6 million rows from counties with similar weather. One to seven days of local labels, most of them without a rain event, add noise rather than information; the regularized shift avoids the damage but has little to correct.
 
+\subsubsection{Summary for the tree ensembles}
+\label{sec:res-trees-summary}
+
+Rain observed at nearby counties improves tree-based forecasts by 6.9\% of the Brier score one hour ahead and 2.2\% six hours ahead, and the gain fades to about 1\% at 12 and 24 hours. LightGBM, random forests, TabICL, XGBoost and CatBoost all gain by the same amount, so the value lies in the information rather than in the learner. Choosing neighbors upwind with the 10\,m wind adds nothing. The fitted models give calibrated probabilities but shrink heavy-rain amounts. A county never seen in training is forecast nearly as well as a seen one, and a model trained on other counties is the best forecaster from the first hour, ahead of any adaptation to a few days of local labels.
+
+% -------------------------------------------------------------------------------------
+\subsection{Transformers}
+\label{sec:res-transformer}
+
+\teamnote{Role C adds its results here.}
+
+% -------------------------------------------------------------------------------------
+\subsection{Graph neural networks}
+\label{sec:res-gnn}
+
+\teamnote{Role D adds its results here.}
+
+% -------------------------------------------------------------------------------------
+\subsection{Grid, sequence and Bayesian models}
+\label{sec:res-grid}
+
+\teamnote{Role E adds its results here.}
+
+% -------------------------------------------------------------------------------------
+\subsection{Answers to the research questions}
+\label{sec:rq-answers}
+
+\teamnote{Combine all families here, from one run of the shared scorer over every stored forecast file on the same 2022 test rows. RQ1: the change from each family's no-space control, by lead time. RQ2: nearby rain against the statewide summary, every use of the wind direction, and the seasons. RQ3: the spatial hold-out for every family and the cold-start results.}
+
+% =====================================================================================
+\section{Deployment}
+\label{sec:deployment}
+
+In CRISP-DM, deployment puts the results to use. In this project the results are deployed as shared forecast files and one comparison table, so that any model can be compared with any other and the forecasts can be reused without rerunning the models.
+
+\paragraph{Shared forecast files.}
+Every model writes its forecasts for a split in one file format: one row per county and forecast origin, with the forecast probability of a rain event, the forecast amount, and the observed amount and event. A file is accepted only if it contains every row of the split and its observed values match those of the loader, so a forecast shifted by one hour is rejected. The files are stored in the project repository.
+
+\paragraph{One comparison table.}
+One program scores every stored file with the shared metrics and bootstrap and writes a single table with one row per model, lead time and split, with the seeds averaged. Because all files cover the same rows, any two models in the table can be compared with a paired test.
+
+\paragraph{Using the forecasts.}
+\teamnote{Add the practical recommendation from the combined results: which information to use at which lead time, and how to start forecasting a new county.}
+
+\paragraph{Reproducibility.}
+The shared loader, splits, spatial structures and scorer are in the \texttt{src/} folder of the project repository, with the automated checks in \texttt{tests/}. For the tree ensembles, the scripts in \texttt{Hamed\_Role-B/} reproduce validation, the frozen settings and the single test run; \texttt{report/scripts/metric\_grid.py} produces \cref{tab:metrics}, and \texttt{report/scripts/make\_figures.py} draws every figure in this report from the stored result files.
+\teamnote{Each role adds where its code and forecast files are.}
+
 % =====================================================================================
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{The wind that moves rain.}
-The failure of the upwind neighbors points to the velocity in Equation~\eqref{eq:advection} rather than to the equation itself. A Lagrangian-persistence baseline built by another member of our team on the same data moves the latest rain field along the 10\,m wind multiplied by a factor $\alpha$; validation selected $\alpha = 4$, so rain moved about four times faster than the surface wind. Even with this correction the baseline reaches a Brier score of only 0.1105 at 6\,h, far behind the learned models. Our data set contains only near-surface variables. A motion estimate from the rain field itself, as in radar nowcasting, or winds from the lower and middle troposphere would be the natural inputs for choosing upwind neighbors.
+\teamnote{Add the comparison across families: which families gain most from other counties, and where the best models stand against each other on the same rows.}
 
-\paragraph{Comparison with the other families.}
-On the same test rows and with the same scoring code, LightGBM with the five nearest cells matches the team's spatial-attention transformer at 6\,h on the Brier score (0.0610 against 0.0611), AUROC (0.944 against 0.943) and AUPRC (0.746 against 0.745), while the transformer has the lower amount error (RMSE 1.66 against 1.73\,mm). The transformer's own-history version is weaker than LightGBM's (Brier score 0.0660 against 0.0623), so its relative gain from spatial information is larger even though the two spatial models end at the same Brier score. The team's graph attention network reaches the lowest 6\,h Brier score, 0.0594, ahead of LightGBM with the nearest cells (0.0610, unadjusted $p = 0.04$) and level with gradient-boosted trees given a statewide summary (0.0597). The tree ensembles therefore stay competitive with the deep spatial models on rain probabilities, while learned spatial attention gives the best amounts.
+\paragraph{The wind that moves rain.}
+The failure of the upwind neighbors of the tree ensembles points to the velocity in Equation~\eqref{eq:advection} rather than to the equation itself. Our data contain only near-surface variables, and the 10\,m wind is a poor stand-in for the motion of rain. A motion estimate from the rain field itself, as in radar nowcasting, or winds from the lower and middle troposphere would be the natural inputs for choosing upwind neighbors.
 
 \paragraph{Limitations.}
-The study covers one state and one test year. ERA5 is a reanalysis rather than a rain-gauge record, so it smooths local extremes, and the conclusions about heavy rain inherit that smoothing. The data stop at the state border, so rain approaching from a neighboring state is seen only after it enters Georgia, and the upwind set falls back to the nearest cells exactly when the upstream point lies beyond the border. The LightGBM hyperparameters were selected at 6\,h and reused at the other lead times. Finally, the amount models minimize the squared error, which shrinks heavy rain; an exploratory quantile model (\cref{app:explore}) shows that its 80\% intervals are too narrow precisely in the hours with rain, so a loss designed for skewed amounts is needed for heavy-rain forecasts.
+The study covers one state and one test year. ERA5 is a reanalysis rather than a rain-gauge record, so it smooths local extremes, and conclusions about heavy rain inherit that smoothing. The data stop at the state border, so rain approaching from a neighboring state is seen only after it enters Georgia; for the tree ensembles, the upwind set falls back to the nearest cells exactly when the upstream point lies beyond the border. The LightGBM hyperparameters were selected at 6\,h and reused at the other lead times. Finally, the tree ensembles' amount models minimize the squared error, which shrinks heavy rain; an exploratory quantile model (\cref{app:explore}) shows that its 80\% intervals are too narrow precisely in the hours with rain, so a loss designed for skewed amounts is needed for heavy-rain forecasts.
+\teamnote{Each role adds the limitations of its family.}
 
 % =====================================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-Rain observed at nearby counties improves tree-based hourly rain forecasts in Georgia, by 6.9\% of the Brier score one hour ahead and 2.2\% six hours ahead, and the gain fades to about 1\% at 12 and 24 hours. LightGBM, random forests, TabICL, XGBoost and CatBoost all gain by the same amount, so the value lies in the information rather than in the learner. Choosing neighbors upwind with the 10\,m wind adds nothing, because the surface wind is too slow and too often misaligned to locate the rain that will arrive. The fitted models give calibrated probabilities but shrink heavy-rain amounts. A county never seen in training is forecast nearly as well as a seen one, and a model trained on other counties is the best forecaster from the first hour, ahead of any adaptation to a few days of local labels.
-
-\section*{Reproducibility}
-All code is in the \texttt{Hamed\_Role-B/} folder of the project repository. The scripts \texttt{01} to \texttt{08c} reproduce validation, the frozen settings and the single test run; \texttt{09\_explore.py} produces the exploratory models; \texttt{report/scripts/metric\_grid.py} produces \cref{tab:metrics}, and \texttt{report/scripts/make\_figures.py} draws every figure from the stored result files. The data loader, splits and scorer are shared with the rest of the team in \texttt{src/}.
+\teamnote{Write the team conclusion once every family's results are in: the answers to RQ1--RQ3 in a few sentences, and the practical message.}
 
 \bibliography{references}
 \bibliographystyle{tmlr}
 
 % =====================================================================================
 \appendix
-\section{Hyperparameters and Settings}
+
+\teamnote{Each role adds its appendices after those of the tree ensembles.}
+
+\section{Tree Ensembles: Hyperparameters and Settings}
 \label{app:settings}
 
 \paragraph{LightGBM.}
@@ -497,7 +640,7 @@ Context sizes of 1{,}000 and 4{,}000 rows and ensemble sizes of 1 and 4 were com
 \paragraph{Cold start.}
 G1 was tuned over 5 or 20 rounds and learning rates of 0.05 or 0.2 (selected: 5 rounds, 0.05); G1$'$ over $\lambda \in \{1, 5, 25\}$ (selected: 25); T1 over 300 or 1{,}000 context rows from the neighboring training counties (selected: 1{,}000). For T0, a context with a single class falls back to a shrunken rate, $(\text{events} + 10\,\pi)/(K + 10)$, where $\pi$ is the training base rate.
 
-\section{Exploratory Models}
+\section{Tree Ensembles: Exploratory Models}
 \label{app:explore}
 
 The models in this appendix were run after the main test run with the same protocol (tuned on validation, frozen, tested once) and one seed, but outside the registered tests.
@@ -511,7 +654,7 @@ A LightGBM model of the 10th, 50th and 90th percentiles of the 6-hour total give
 \paragraph{NGBoost.}
 NGBoost \citep{duan2020ngboost} with a normal distribution on $\log(1 + Y)$ gives sound occurrence probabilities (Brier score 0.0655 with own history and 0.0643 with the nearest cells) and 80\% intervals that over-cover (88\%). Its mean amount, however, is unusable: when the predicted spread is wide, the mean of the back-transformed distribution becomes very large, and the RMSE exceeds 15\,mm against about 1.7\,mm for the other learners. A zero-inflated or truncated distribution would be needed.
 
-\section{Compute}
+\section{Tree Ensembles: Compute}
 \label{app:compute}
 
 Training and testing ran on the ISyE HTCondor pool of Georgia Tech (Linux nodes, 1 to 16 CPU cores per job), with at least 69 recorded CPU-hours; the first three validation stages ran on a laptop and the analysis on a 24-core server. At 6\,h the LightGBM models have 114 to 323 trees of at most 31 to 255 leaves, the random forests 200 trees each, and TabICL 27.6 and 28.5 million pretrained parameters, used without training.

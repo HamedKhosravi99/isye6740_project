@@ -199,7 +199,59 @@ def fig_coldstart():
     save(fig, "coldstart")
 
 
+# ---------------------------------------------------------------- 0. data understanding
+def fig_eda():
+    """(a) Correlation of hourly values between two counties against their separation;
+    (b) share of forecasts with a rain event (Y > H/6 mm) by lead time."""
+    with h5py.File(ROOT / "ER5_data" / "georgia_county_2020_2022.nc", "r") as f:
+        lat, lon = f["latitude"][:], f["longitude"][:] - 360.0
+        t = pd.Timestamp("1959-01-01") + pd.to_timedelta(f["time"][:], unit="h")
+        series = {name: np.array(f[var][:]) for name, var in
+                  [("rain", "total_precipitation"), ("cloud cover", "total_cloud_cover"),
+                   ("temperature", "2m_temperature")]}
+    D = haversine(lat[:, None], lon[:, None], lat[None, :], lon[None, :])
+    iu = np.triu_indices(len(lat), 1)
+    bins = np.array([0, 25, 50, 100, 150, 200, 300, 500])
+    mid = (bins[:-1] + bins[1:]) / 2
+    corr = {}
+    for name, x in series.items():
+        c, d = np.corrcoef(x.T)[iu], D[iu]
+        corr[name] = [c[(d >= a) & (d < b)].mean() for a, b in zip(bins[:-1], bins[1:])]
+
+    tp = np.clip(series["rain"], 0, None) * 1000.0
+    cs = np.vstack([np.zeros((1, tp.shape[1])), np.cumsum(tp, 0)])
+    n, year = len(tp), t.year.to_numpy()
+    rate = {"2020–2021": [], "2022": []}
+    for h in HORIZONS:
+        z = (cs[1 + h:n + 1] - cs[1:n + 1 - h]) > h / 6     # total over the next h hours
+        yr = year[:n - h]
+        rate["2020–2021"].append(z[yr <= 2021].mean() * 100)
+        rate["2022"].append(z[yr == 2022].mean() * 100)
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.0, 2.5), gridspec_kw={"wspace": 0.35})
+    for name, color, marker in [("temperature", GREY, "s"), ("cloud cover", SKY, "^"),
+                                ("rain", BLUE, "o")]:
+        a.plot(mid, corr[name], marker=marker, color=color, ms=4, lw=1.4, label=name)
+    a.set_xlabel("distance between the two counties (km)")
+    a.set_ylabel("correlation of hourly values")
+    a.set_ylim(0, 1.05)
+    a.set_title("(a) Rain is local", loc="left")
+    a.legend(frameon=False, loc="lower left")
+    x = np.arange(len(HORIZONS))
+    for k, (lab, color) in enumerate([("2020–2021", GREY), ("2022", BLUE)]):
+        b.bar(x + (k - 0.5) * 0.38, rate[lab], width=0.38, color=color, label=lab)
+    b.set_xticks(x, [f"{h} h" for h in HORIZONS])
+    b.set_xlabel("lead time $H$")
+    b.set_ylabel("rain events (%)")
+    b.set_title("(b) Rain events by lead time", loc="left")
+    b.legend(frameon=False, loc="upper left")
+    save(fig, "eda")
+    return {k: np.round(v, 3).tolist() for k, v in corr.items()}, \
+        {k: np.round(v, 1).tolist() for k, v in rate.items()}
+
+
 if __name__ == "__main__":
+    print(fig_eda())
     print(fig_neighbours())
     fig_space_direction()
     fig_boosting()
