@@ -161,7 +161,41 @@ A forecast is issued at an origin hour $t$ for a county $c$ and a lead time $\Hl
 Each model outputs a probability $p \approx P(Z=1)$ and an amount $\mu \approx \mathbb E[Y]$.
 
 \paragraph{Inputs.}
-At an origin $t$, the loader gives every model the previous 72 hours of the eight variables for all 159 counties, so no input comes from after the origin. Static fields from ERA5 on the same grid describe each county: elevation, sub-grid terrain variability, the land--sea mask and lake cover, together with latitude and longitude. Scaling statistics are computed on the training years only.
+The loader offers every model the same input features (\cref{tab:inputs}). At an origin $t$, a model can use the previous 72 hours of the eight hourly weather variables for all 159 counties, the hour of day and the day of year at the origin, and six static fields that describe each county's grid cell; no input comes from after the origin. Rain enters as $\log(1+\text{mm})$ to reduce its skew, and the hour of day and the day of year enter as a sine and a cosine, so that 23:00 lies next to 00:00 and 31 December next to 1 January. For the neural models, the loader standardizes each weather variable with its mean and standard deviation over the training data only, and each static feature across the 159 counties. Each model family builds its own features from these inputs.
+
+\begin{table}[t]
+\centering
+\caption{Input features available to every model. The eight weather variables are hourly series for each county; the calendar features describe the origin hour; the static features take one value per county. Elevation is the surface geopotential divided by the gravitational acceleration. Means and standard deviations are over all county-hours of 2020--2021 for the weather variables and over the 159 counties for the static features.}
+\label{tab:inputs}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Feature & ERA5 field & Unit & Mean (SD) \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Hourly weather}, previous 72 hours, all counties}\\
+\quad Rain (total precipitation) & \texttt{total\_precipitation} & mm\,h$^{-1}$ & 0.16 (0.64) \\
+\quad 2\,m temperature & \texttt{2m\_temperature} & $^\circ$C & 18.7 (8.2) \\
+\quad 2\,m dew point & \texttt{2m\_dewpoint\_temperature} & $^\circ$C & 12.6 (8.6) \\
+\quad 10\,m eastward wind $u$ & \texttt{10m\_u\_component\_of\_wind} & m\,s$^{-1}$ & 0.2 (2.2) \\
+\quad 10\,m northward wind $v$ & \texttt{10m\_v\_component\_of\_wind} & m\,s$^{-1}$ & 0.1 (2.0) \\
+\quad Mean sea-level pressure & \texttt{mean\_sea\_level\_pressure} & hPa & 1018.4 (5.2) \\
+\quad Total cloud cover & \texttt{total\_cloud\_cover} & fraction & 0.58 (0.41) \\
+\quad Total column water vapor & \texttt{total\_column\_water\_vapour} & kg\,m$^{-2}$ & 27.3 (14.8) \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Calendar}, at the origin}\\
+\quad Hour of day (UTC) & -- & sine, cosine & -- \\
+\quad Day of year & -- & sine, cosine & -- \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Static}, one value per county}\\
+\quad Latitude of the grid cell & -- & $^\circ$N & 32.8 (1.2) \\
+\quad Longitude of the grid cell & -- & $^\circ$E & $-$83.6 (1.0) \\
+\quad Elevation & \texttt{geopotential\_at\_surface} & m & 176 (143) \\
+\quad Sub-grid terrain variability & \texttt{standard\_deviation\_of\_orography} & m & 22 (26) \\
+\quad Land--sea mask & \texttt{land\_sea\_mask} & fraction & 0.99 (0.04) \\
+\quad Lake cover & \texttt{lake\_cover} & fraction & 0.010 (0.016) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Spatial structures.}
 The loader also prepares the spatial structures that the model families use: the five nearest distinct grid cells of each county; upwind cells, recomputed every hour from the wind; a graph that links counties within 100\,km, with weight $\exp\!\big(-(d/50\,\text{km})^2\big)$ at distance $d$, and a wind-weighted version recomputed every hour; the $18 \times 19$ grid that holds the 152 occupied cells; county contiguity from the Census Bureau; and the NOAA climate division of each county.
